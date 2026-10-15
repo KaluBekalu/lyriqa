@@ -1,0 +1,115 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum ArtistType {
+  SINGER
+  CHOIR
+}
+
+enum Language {
+  AM
+  TI
+  OM
+}
+
+enum SubmissionKind {
+  NEW_SONG
+  CORRECTION
+}
+
+enum SubmissionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Artist {
+  id        String     @id @default(cuid())
+  slug      String     @unique
+  name      String
+  nameLatin String
+  type      ArtistType @default(SINGER)
+  bio       String?
+  imageUrl  String?
+  albums    Album[]
+  songs     Song[]
+  createdAt DateTime   @default(now())
+}
+
+model Album {
+  id         String  @id @default(cuid())
+  slug       String  @unique
+  title      String
+  titleLatin String?
+  year       Int?
+  coverUrl   String?
+  artist     Artist  @relation(fields: [artistId], references: [id])
+  artistId   String
+  songs      Song[]
+}
+
+model Song {
+  id          String         @id @default(cuid())
+  slug        String         @unique
+  title       String
+  titleLatin  String?
+  body        String
+  language    Language       @default(AM)
+  trackNo     Int?
+  durationSec Int?
+  youtubeUrl  String?
+  searchText  String         @default("")
+  artist      Artist         @relation(fields: [artistId], references: [id])
+  artistId    String
+  album       Album?         @relation(fields: [albumId], references: [id])
+  albumId     String?
+  categories  SongCategory[]
+  submissions Submission[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+model Category {
+  id        String         @id @default(cuid())
+  slug      String         @unique
+  name      String
+  nameLatin String
+  songs     SongCategory[]
+}
+
+model SongCategory {
+  song       Song     @relation(fields: [songId], references: [id], onDelete: Cascade)
+  songId     String
+  category   Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  categoryId String
+
+  @@id([songId, categoryId])
+}
+
+model Submission {
+  id               String           @id @default(cuid())
+  kind             SubmissionKind
+  status           SubmissionStatus @default(PENDING)
+  contributorName  String?
+  contributorEmail String?
+  userId           String?
+  payload          Json
+  song             Song?            @relation(fields: [songId], references: [id], onDelete: SetNull)
+  songId           String?
+  adminNote        String?
+  createdAt        DateTime         @default(now())
+  reviewedAt       DateTime?
+}
+
+model AdminUser {
+  id           String @id @default(cuid())
+  email        String @unique
+  passwordHash String
+  name         String
+}
