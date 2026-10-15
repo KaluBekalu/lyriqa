@@ -1,0 +1,128 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { prisma } from "@/lib/db";
+import { LyricsBody } from "@/components/LyricsBody";
+import { DiffView } from "@/components/admin/DiffView";
+import { ReviewButtons } from "@/components/admin/ReviewButtons";
+import { languageLabel } from "@/lib/format";
+import type { CorrectionPayload, NewSongPayload } from "@/lib/review";
+
+export default async function SubmissionDetailPage({
+  params,
+}: PageProps<"/admin/submissions/[id]">) {
+  const { id } = await params;
+  const submission = await prisma.submission.findUnique({
+    where: { id },
+    include: { song: { include: { artist: true } } },
+  });
+  if (!submission) notFound();
+
+  const isNew = submission.kind === "NEW_SONG";
+  const p = submission.payload as unknown as NewSongPayload & CorrectionPayload;
+
+  return (
+    <div className="max-w-4xl">
+      <p className="text-xs uppercase tracking-[0.2em] text-muted">
+        {isNew ? "አዲስ መዝሙር" : "እርማት"} · {submission.status}
+      </p>
+      <h1 className="mt-1 font-serif text-3xl font-bold">
+        {isNew ? p.title : submission.song?.title ?? "(መዝሙሩ ተሰርዟል)"}
+      </h1>
+
+      <dl className="mt-4 grid max-w-xl grid-cols-2 gap-x-8 gap-y-2 border-b border-rule pb-4 text-sm">
+        {isNew && (
+          <>
+            <div>
+              <dt className="text-muted">ዘማሪ</dt>
+              <dd>{p.artistName}</dd>
+            </div>
+            <div>
+              <dt className="text-muted">አልበም</dt>
+              <dd>{p.albumTitle || "—"}</dd>
+            </div>
+            <div>
+              <dt className="text-muted">ቋንቋ</dt>
+              <dd>{languageLabel(p.language)}</dd>
+            </div>
+          </>
+        )}
+        {!isNew && submission.song && (
+          <div>
+            <dt className="text-muted">ዘማሪ</dt>
+            <dd>
+              <Link
+                href={`/songs/${submission.song.slug}`}
+                className="text-accent hover:underline"
+              >
+                {submission.song.artist.name} — አሁን ያለውን ይመልከቱ →
+              </Link>
+            </dd>
+          </div>
+        )}
+        <div>
+          <dt className="text-muted">አስተዋጽዎ ያደረጉ</dt>
+          <dd>
+            {submission.contributorName || "ስም-አልባ"}
+            {submission.contributorEmail && (
+              <span className="text-muted"> · {submission.contributorEmail}</span>
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt className="text-muted">ቀን</dt>
+          <dd>
+            {new Intl.DateTimeFormat("en-GB", {
+              dateStyle: "medium",
+              timeStyle: "short",
+            }).format(submission.createdAt)}
+          </dd>
+        </div>
+        {p.youtubeUrl && (
+          <div className="col-span-2">
+            <dt className="text-muted">YouTube</dt>
+            <dd>
+              <a
+                href={p.youtubeUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="text-accent hover:underline"
+              >
+                {p.youtubeUrl}
+              </a>
+            </dd>
+          </div>
+        )}
+        {submission.adminNote && (
+          <div className="col-span-2">
+            <dt className="text-muted">የአስተዳዳሪ ማስታወሻ</dt>
+            <dd>{submission.adminNote}</dd>
+          </div>
+        )}
+      </dl>
+
+      <div className="mt-8">
+        {isNew ? (
+          <div className="border border-rule p-6">
+            <p className="mb-4 text-xs uppercase tracking-[0.2em] text-muted">
+              ቅድመ-እይታ
+            </p>
+            <LyricsBody body={p.body ?? ""} />
+          </div>
+        ) : submission.song ? (
+          <DiffView
+            before={submission.song.body}
+            after={p.body?.trim() || submission.song.body}
+          />
+        ) : (
+          <p className="text-sm text-muted">የመጀመሪያው መዝሙር ተሰርዟል።</p>
+        )}
+      </div>
+
+      {submission.status === "PENDING" && (
+        <div className="mt-8">
+          <ReviewButtons submissionId={submission.id} />
+        </div>
+      )}
+    </div>
+  );
+}

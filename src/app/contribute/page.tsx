@@ -1,0 +1,57 @@
+import { prisma } from "@/lib/db";
+import { ContributeForm } from "@/components/ContributeForm";
+
+export const metadata = { title: "አበርክት" };
+
+export default async function ContributePage({
+  searchParams,
+}: PageProps<"/contribute">) {
+  const sp = await searchParams;
+  const songSlug = typeof sp.song === "string" ? sp.song : "";
+
+  const song = songSlug
+    ? await prisma.song.findUnique({
+        where: { slug: songSlug },
+        include: { artist: true, album: true },
+      })
+    : null;
+
+  return (
+    <div className="py-10">
+      <h1 className="font-serif text-3xl font-bold">
+        {song ? "እርማት ጠቁም" : "መዝሙር አበርክት"}
+      </h1>
+      <p className="mt-2 max-w-xl text-sm text-muted">
+        {song ? (
+          <>
+            ለ<span className="font-serif text-ink">“{song.title}”</span> እርማት
+            እየጠቆሙ ነው። ለውጦችዎ በአስተዳዳሪ ከተገመገሙ በኋላ ይታተማሉ።
+          </>
+        ) : (
+          <>
+            የሚያውቁትን መዝሙር ያካፍሉ። የላኩት ሁሉ በአስተዳዳሪ ተገምግሞ ከጸደቀ በኋላ
+            ለሁሉም ይታያል። መለያ መክፈት አያስፈልግም።
+          </>
+        )}
+      </p>
+
+      <div className="mt-8">
+        <ContributeForm
+          prefill={
+            song
+              ? {
+                  songSlug: song.slug,
+                  title: song.title,
+                  artistName: song.artist.name,
+                  albumTitle: song.album?.title ?? "",
+                  language: song.language,
+                  body: song.body,
+                  youtubeUrl: song.youtubeUrl ?? "",
+                }
+              : {}
+          }
+        />
+      </div>
+    </div>
+  );
+}

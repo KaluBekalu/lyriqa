@@ -1,0 +1,135 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import type { Stanza } from "@/lib/lyrics";
+
+export function Presenter({
+  title,
+  artistName,
+  stanzas,
+  backHref,
+}: {
+  title: string;
+  artistName: string;
+  stanzas: Stanza[];
+  backHref: string;
+}) {
+  const router = useRouter();
+  const [i, setI] = useState(0);
+  const [scale, setScale] = useState(1);
+
+  const next = useCallback(
+    () => setI((v) => Math.min(v + 1, stanzas.length - 1)),
+    [stanzas.length]
+  );
+  const prev = useCallback(() => setI((v) => Math.max(v - 1, 0)), []);
+
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key === "ArrowRight" || e.key === " " || e.key === "ArrowDown") {
+        e.preventDefault();
+        next();
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        prev();
+      } else if (e.key === "Escape") {
+        router.push(backHref);
+      } else if (e.key === "+" || e.key === "=") {
+        setScale((s) => Math.min(s + 0.1, 1.8));
+      } else if (e.key === "-") {
+        setScale((s) => Math.max(s - 0.1, 0.6));
+      }
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [next, prev, router, backHref]);
+
+  const stanza = stanzas[i];
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex cursor-pointer flex-col bg-paper"
+      onClick={next}
+    >
+      <header className="flex items-baseline justify-between px-8 py-5 text-sm text-muted">
+        <span>
+          <span className="font-serif text-ink">{title}</span> — {artistName}
+        </span>
+        <span className="flex items-center gap-4">
+          <button
+            type="button"
+            className="hover:text-accent"
+            onClick={(e) => {
+              e.stopPropagation();
+              setScale((s) => Math.max(s - 0.1, 0.6));
+            }}
+            aria-label="Smaller text"
+          >
+            A−
+          </button>
+          <button
+            type="button"
+            className="hover:text-accent"
+            onClick={(e) => {
+              e.stopPropagation();
+              setScale((s) => Math.min(s + 0.1, 1.8));
+            }}
+            aria-label="Larger text"
+          >
+            A+
+          </button>
+          <button
+            type="button"
+            className="hover:text-accent"
+            onClick={(e) => {
+              e.stopPropagation();
+              router.push(backHref);
+            }}
+          >
+            ✕ ውጣ (Esc)
+          </button>
+        </span>
+      </header>
+
+      <div className="flex flex-1 items-center justify-center px-10 pb-24 text-center">
+        <div>
+          {stanza.kind === "chorus" && (
+            <p className="mb-6 text-sm uppercase tracking-[0.3em] text-accent">
+              አዝማች · Chorus
+            </p>
+          )}
+          <div
+            className="font-serif leading-relaxed"
+            style={{ fontSize: `calc(clamp(1.8rem, 4.5vw, 3.6rem) * ${scale})` }}
+          >
+            {stanza.lines.map((line, j) => (
+              <p key={j}>{line}</p>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <footer className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-2 pb-6">
+        {stanzas.map((s, j) => (
+          <button
+            key={j}
+            type="button"
+            aria-label={`Stanza ${j + 1}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              setI(j);
+            }}
+            className={`h-2 w-2 rounded-full ${
+              j === i
+                ? "bg-accent"
+                : s.kind === "chorus"
+                  ? "border border-accent bg-transparent"
+                  : "bg-rule"
+            }`}
+          />
+        ))}
+      </footer>
+    </div>
+  );
+}

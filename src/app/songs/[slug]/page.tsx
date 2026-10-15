@@ -1,0 +1,161 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { prisma } from "@/lib/db";
+import { formatDuration, languageLabel } from "@/lib/format";
+import { LyricsBody } from "@/components/LyricsBody";
+import { YouTubeEmbed } from "@/components/YouTubeEmbed";
+import { SongActions } from "@/components/SongActions";
+import { SectionHeading } from "@/components/SectionHeading";
+
+async function getSong(slug: string) {
+  return prisma.song.findUnique({
+    where: { slug },
+    include: {
+      artist: true,
+      album: { include: { songs: { orderBy: { trackNo: "asc" } } } },
+      categories: { include: { category: true } },
+    },
+  });
+}
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/songs/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const song = await getSong(slug);
+  if (!song) return {};
+  return {
+    title: `${song.title} — ${song.artist.name}`,
+    description: `የ"${song.title}" መዝሙር ግጥም በ${song.artist.name}`,
+  };
+}
+
+export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
+  const { slug } = await params;
+  const song = await getSong(slug);
+  if (!song) notFound();
+
+  const otherAlbums = await prisma.album.findMany({
+    where: { artistId: song.artistId, NOT: { id: song.albumId ?? "" } },
+    orderBy: { year: "desc" },
+    take: 6,
+  });
+
+  return (
+    <div className="grid gap-12 py-10 lg:grid-cols-3">
+      <article className="lg:col-span-2">
+        <nav className="mb-6 text-sm text-muted">
+          <Link href={`/artists/${song.artist.slug}`} className="hover:text-accent">
+            {song.artist.name}
+          </Link>
+          {song.album && (
+            <>
+              {" › "}
+              <Link href={`/albums/${song.album.slug}`} className="hover:text-accent">
+                {song.album.title}
+              </Link>
+            </>
+          )}
+        </nav>
+
+        <h1 className="font-serif text-4xl font-bold">{song.title}</h1>
+        {song.titleLatin && (
+          <p className="mt-1 text-lg text-muted">{song.titleLatin}</p>
+        )}
+
+        <p className="mt-4 border-b border-rule pb-4 text-sm text-muted">
+          {[
+            song.album?.year,
+            song.trackNo ? `ትራክ ${song.trackNo}` : null,
+            formatDuration(song.durationSec),
+            languageLabel(song.language),
+          ]
+            .filter(Boolean)
+            .join(" · ")}
+          {song.categories.length > 0 && (
+            <>
+              {" · "}
+              {song.categories.map(({ category }, i) => (
+                <span key={category.slug}>
+                  {i > 0 && ", "}
+                  <Link
+                    href={`/categories/${category.slug}`}
+                    className="hover:text-accent"
+                  >
+                    {category.name}
+                  </Link>
+                </span>
+              ))}
+            </>
+          )}
+        </p>
+
+        <div className="mt-6">
+          <SongActions slug={song.slug} />
+        </div>
+
+        <div className="mt-8">
+          <LyricsBody body={song.body} />
+        </div>
+
+        {song.youtubeUrl && (
+          <div className="mt-10">
+            <YouTubeEmbed url={song.youtubeUrl} />
+          </div>
+        )}
+      </article>
+
+      <aside className="no-print flex flex-col gap-10">
+        {song.album && song.album.songs.length > 1 && (
+          <section>
+            <SectionHeading title={song.album.title} sub="From this album" />
+            {song.album.songs.map((t) => (
+              <div
+                key={t.slug}
+                className="flex items-baseline gap-3 border-b border-rule py-2"
+              >
+                <span className="w-5 shrink-0 text-right text-xs text-muted">
+                  {t.trackNo ?? "·"}
+                </span>
+                {t.slug === song.slug ? (
+                  <span className="font-serif text-accent">{t.title}</span>
+                ) : (
+                  <Link
+                    href={`/songs/${t.slug}`}
+                    className="font-serif hover:text-accent"
+                  >
+                    {t.title}
+                  </Link>
+                )}
+                <span className="ml-auto text-xs text-muted">
+                  {formatDuration(t.durationSec)}
+                </span>
+              </div>
+            ))}
+          </section>
+        )}
+
+        {otherAlbums.length > 0 && (
+          <section>
+            <SectionHeading title={`በ${song.artist.name}`} sub="More albums" />
+            {otherAlbums.map((al) => (
+              <div
+                key={al.slug}
+                className="flex items-baseline justify-between border-b border-rule py-2"
+              >
+                <Link
+                  href={`/albums/${al.slug}`}
+                  className="hover:text-accent"
+                >
+                  {al.title}
+                </Link>
+                <span className="text-xs text-muted">{al.year}</span>
+              </div>
+            ))}
+          </section>
+        )}
+      </aside>
+    </div>
+  );
+}

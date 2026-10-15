@@ -1,26 +1,85 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --paper: #faf7f0;
+  --paper-deep: #f2ecdf;
+  --ink: #1f1b16;
+  --muted: #6b6257;
+  --accent: #8c2f24;
+  --accent-soft: #a8554a;
+  --rule: #e4dcce;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-paper: var(--paper);
+  --color-paper-deep: var(--paper-deep);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-rule: var(--rule);
+  --font-sans: var(--font-ethiopic-sans), system-ui, sans-serif;
+  --font-serif: var(--font-ethiopic-serif), Georgia, serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--paper);
+}
+
+/* Lyrics typesetting */
+.lyrics {
+  font-family: var(--font-serif);
+  font-size: 1.2rem;
+  line-height: 2.1;
+}
+
+.lyrics .stanza + .stanza {
+  margin-top: 1.75rem;
+}
+
+.lyrics .chorus {
+  border-left: 2px solid var(--accent);
+  padding-left: 1.25rem;
+  font-style: italic;
+}
+
+.lyrics .chorus-label {
+  font-family: var(--font-sans);
+  font-style: normal;
+  font-size: 0.7rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin-bottom: 0.25rem;
+}
+
+/* Print: lyrics sheet only */
+@media print {
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+  }
+  .lyrics {
+    font-size: 1rem;
+    line-height: 1.9;
+  }
 }

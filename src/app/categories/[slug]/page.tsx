@@ -1,0 +1,39 @@
+import { notFound } from "next/navigation";
+import { prisma } from "@/lib/db";
+import { SongRow } from "@/components/SongRow";
+
+export default async function CategoryPage({
+  params,
+}: PageProps<"/categories/[slug]">) {
+  const { slug } = await params;
+  const category = await prisma.category.findUnique({
+    where: { slug },
+    include: {
+      songs: {
+        include: {
+          song: { include: { artist: { select: { slug: true, name: true } } } },
+        },
+      },
+    },
+  });
+  if (!category) notFound();
+
+  const songs = category.songs.map((sc) => sc.song);
+
+  return (
+    <div className="py-10">
+      <p className="text-xs uppercase tracking-[0.2em] text-muted">
+        ምድብ · {category.nameLatin}
+      </p>
+      <h1 className="mt-1 font-serif text-3xl font-bold">{category.name}</h1>
+      <div className="mt-8 max-w-3xl">
+        {songs.map((s) => (
+          <SongRow key={s.slug} song={s} showLanguage />
+        ))}
+        {songs.length === 0 && (
+          <p className="py-10 text-muted">በዚህ ምድብ ገና መዝሙር የለም።</p>
+        )}
+      </div>
+    </div>
+  );
+}
