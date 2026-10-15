@@ -11,25 +11,37 @@ export async function GET(req: NextRequest) {
   const normalized = normalizeForSearch(q);
   const skel = skeleton(q);
 
-  const songWhere = {
-    OR: [
-      { searchText: { contains: normalized } },
-      { title: { contains: q } },
-      ...(skel.length >= 2 ? [{ searchText: { contains: skel } }] : []),
-    ],
-  };
+  const songSelect = {
+    slug: true,
+    title: true,
+    titleLatin: true,
+    artist: { select: { name: true } },
+  } as const;
+
+  // Exact (normalized) matches rank first; vowel-skeleton matches are a
+  // forgiving fallback for Latin spelling variants.
+  async function searchSongs() {
+    const exact = await prisma.song.findMany({
+      where: {
+        OR: [{ searchText: { contains: normalized } }, { title: { contains: q } }],
+      },
+      take: 8,
+      select: songSelect,
+    });
+    if (exact.length >= 8 || skel.length < 3) return exact;
+    const fuzzy = await prisma.song.findMany({
+      where: {
+        searchText: { contains: skel },
+        slug: { notIn: exact.map((s) => s.slug) },
+      },
+      take: 8 - exact.length,
+      select: songSelect,
+    });
+    return [...exact, ...fuzzy];
+  }
 
   const [songs, artists, albums] = await Promise.all([
-    prisma.song.findMany({
-      where: songWhere,
-      take: 8,
-      select: {
-        slug: true,
-        title: true,
-        titleLatin: true,
-        artist: { select: { name: true } },
-      },
-    }),
+    searchSongs(),
     prisma.artist.findMany({
       where: {
         OR: [

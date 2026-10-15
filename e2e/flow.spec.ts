@@ -1,0 +1,73 @@
+import { test, expect } from "@playwright/test";
+
+const STAMP = `e2e-${process.env.E2E_STAMP ?? "run"}`;
+const TITLE = `የሙከራ መዝሙር ${STAMP}`;
+const ARTIST = `የሙከራ ዘማሪ ${STAMP}`;
+
+test.describe.configure({ mode: "serial" });
+
+test("search works in Ge'ez and Latin", async ({ page }) => {
+  await page.goto("/");
+  const box = page.getByRole("searchbox").last();
+  await box.fill("eyulign");
+  await expect(page.getByRole("link", { name: /እዩልኝ/ }).first()).toBeVisible();
+  await box.fill("እዩልኝ");
+  await expect(page.getByRole("link", { name: /እዩልኝ/ }).first()).toBeVisible();
+});
+
+test("song page renders lyrics with chorus styling", async ({ page }) => {
+  await page.goto("/songs/eyulign");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("እዩልኝ");
+  await expect(page.locator(".lyrics .chorus").first()).toBeVisible();
+});
+
+test("presentation mode navigates stanzas", async ({ page }) => {
+  await page.goto("/songs/eyulign/present");
+  const first = await page.locator(".font-serif.leading-relaxed").textContent();
+  await page.keyboard.press("ArrowRight");
+  const second = await page.locator(".font-serif.leading-relaxed").textContent();
+  expect(second).not.toBe(first);
+});
+
+test("favorites persist via localStorage", async ({ page }) => {
+  await page.goto("/songs/eyulign");
+  await page.getByRole("button", { name: /አስቀምጥ/ }).click();
+  await page.goto("/favorites");
+  await expect(page.getByRole("link", { name: "እዩልኝ" })).toBeVisible();
+});
+
+test("contribute → admin approve → published", async ({ page }) => {
+  // 1. Public submission
+  await page.goto("/contribute");
+  await page.getByLabel(/የመዝሙሩ ርዕስ/).fill(TITLE);
+  await page.getByLabel(/ዘማሪ \/ መዘምራን/).fill(ARTIST);
+  await page
+    .getByLabel(/^ግጥም/)
+    .fill("የመጀመሪያ መስመር\nሁለተኛ መስመር\n\n[chorus]\nአዝማች መስመር");
+  await page.getByRole("button", { name: /መዝሙሩን ላክ/ }).click();
+  await expect(page.getByText(/እናመሰግናለን/)).toBeVisible();
+
+  // 2. Admin login
+  await page.goto("/admin");
+  await expect(page).toHaveURL(/\/admin\/login/);
+  await page.getByLabel("ኢሜይል").fill("admin@mezmur.local");
+  await page.getByLabel("የይለፍ ቃል").fill("change-me-now");
+  await page.getByRole("button", { name: "ግባ" }).click();
+  await expect(page.getByRole("heading", { name: "ዳሽቦርድ" })).toBeVisible();
+
+  // 3. Open the pending submission and approve
+  await page.goto("/admin/submissions");
+  await page.getByRole("link", { name: new RegExp(STAMP) }).first().click();
+  await page.getByRole("button", { name: /አጽድቅ እና አትም/ }).click();
+  // wait for the post-approve redirect back to the queue (exact URL — the
+  // detail page /admin/submissions/<id> must not satisfy this)
+  await expect(page).toHaveURL(/\/admin\/submissions$/, { timeout: 15_000 });
+
+  // 4. Published publicly, with auto-created artist
+  await page.goto(`/search?q=${encodeURIComponent(STAMP)}`);
+  const songLink = page.getByRole("link", { name: new RegExp(TITLE) }).first();
+  await expect(songLink).toBeVisible();
+  await songLink.click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(TITLE);
+  await expect(page.getByRole("link", { name: ARTIST }).first()).toBeVisible();
+});

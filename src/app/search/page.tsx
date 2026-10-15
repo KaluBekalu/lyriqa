@@ -16,21 +16,30 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
   const normalized = normalizeForSearch(q);
   const skel = skeleton(q);
 
+  async function searchSongs() {
+    const include = { artist: { select: { slug: true, name: true } } } as const;
+    const exact = await prisma.song.findMany({
+      where: {
+        OR: [{ searchText: { contains: normalized } }, { title: { contains: q } }],
+      },
+      take: 50,
+      include,
+    });
+    if (skel.length < 3) return exact;
+    const fuzzy = await prisma.song.findMany({
+      where: {
+        searchText: { contains: skel },
+        slug: { notIn: exact.map((s) => s.slug) },
+      },
+      take: 50 - exact.length,
+      include,
+    });
+    return [...exact, ...fuzzy];
+  }
+
   const [songs, artists, albums] = q
     ? await Promise.all([
-        prisma.song.findMany({
-          where: {
-            OR: [
-              { searchText: { contains: normalized } },
-              { title: { contains: q } },
-              ...(skel.length >= 2
-                ? [{ searchText: { contains: skel } }]
-                : []),
-            ],
-          },
-          take: 50,
-          include: { artist: { select: { slug: true, name: true } } },
-        }),
+        searchSongs(),
         prisma.artist.findMany({
           where: {
             OR: [
