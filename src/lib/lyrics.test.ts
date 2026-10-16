@@ -82,3 +82,49 @@ describe("አዝ chorus markers (wikimezmur convention)", () => {
     expect(out.map((s) => s.kind)).toEqual(["verse", "chorus"]);
   });
 });
+
+describe("chorus expansion by repetition (ሲነጋ case)", () => {
+  // Marker starts the chorus but blank-line transcription dumps the
+  // continuation into the next verse. The repeat reveals the true extent.
+  const body = [
+    "አዝ፦ ሲነጋም ሲመሽም", "",
+    "ሁልጊዜ የማስታውሰው", "",
+    "ከልቤ የማይጠፋው", "",
+    "ዘላለማዊው ፍቅርህ ነው (፪x)", "",
+    "እንዴት ደረሳል ያደረግህልኝ?", "",
+    "በቀራንዮ የከፈልክልኝ", "",
+    "ፍቅርህ በሕይወቴ ዛሬም ትኩስ ነው", "",
+    "አዝ፦ ሲነጋም ሲመሽም", "",
+    "ሁልጊዜ የማስታውሰው", "",
+    "ከልቤ የማይጠፋው", "",
+    "ዘላለማዊው ፍቅርህ ነው (2x)",
+  ].join("\n");
+
+  it("extends the chorus to the full repeated block", () => {
+    const out = parseLyrics(body);
+    const choruses = out.filter((s) => s.kind === "chorus");
+    expect(choruses).toHaveLength(2);
+    expect(choruses[0].lines).toEqual([
+      "ሲነጋም ሲመሽም",
+      "ሁልጊዜ የማስታውሰው",
+      "ከልቤ የማይጠፋው",
+      "ዘላለማዊው ፍቅርህ ነው (፪x)",
+    ]);
+    // the verse keeps only its own lines
+    const verse = out.find((s) => s.kind === "verse")!;
+    expect(verse.lines[0]).toBe("እንዴት ደረሳል ያደረግህልኝ?");
+  });
+
+  it("repeat-count markers (፪x vs 2x) do not break matching", () => {
+    const out = parseLyrics(body);
+    const choruses = out.filter((s) => s.kind === "chorus");
+    expect(choruses[1].lines).toHaveLength(4);
+  });
+
+  it("single-occurrence markers stay as-is", () => {
+    const one = parseLyrics("አዝ፦ አዝማች መስመር\n\nመስመር አንድ\n\nመስመር ሁለት\n\nመስመር ሶስት");
+    const ch = one.filter((s) => s.kind === "chorus");
+    expect(ch).toHaveLength(1);
+    expect(ch[0].lines).toEqual(["አዝማች መስመር"]);
+  });
+});
