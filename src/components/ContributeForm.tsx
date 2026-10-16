@@ -19,12 +19,9 @@ const inputCls =
   "w-full border border-rule bg-white/60 px-3 py-2 text-sm focus:border-accent focus:outline-none";
 const labelCls = "mb-1 block text-sm font-medium";
 
-function Err({ errors, k, t }: { errors?: Record<string, string>; k: string; t: ReturnType<typeof useTranslations<"contribute">> }) {
+function Err({ errors, k }: { errors?: Record<string, string>; k: string }) {
   if (!errors?.[k]) return null;
-  const raw = errors[k];
-  // Errors from submit.ts are already translated strings; validate.ts returns keys
-  const msg = raw.startsWith("errors.") ? t(raw as Parameters<typeof t>[0]) : raw;
-  return <p className="mt-1 text-xs text-accent">{msg}</p>;
+  return <p className="mt-1 text-xs text-accent">{errors[k]}</p>;
 }
 
 export function ContributeForm({ prefill = {} as Prefill }) {
@@ -85,7 +82,7 @@ export function ContributeForm({ prefill = {} as Prefill }) {
           className={inputCls}
           placeholder={t("titlePlaceholder")}
         />
-        <Err errors={errors} k="title" t={t} />
+        <Err errors={errors} k="title" />
       </div>
 
       <div className="grid gap-5 sm:grid-cols-2">
@@ -100,7 +97,7 @@ export function ContributeForm({ prefill = {} as Prefill }) {
             readOnly={isCorrection}
             className={`${inputCls} ${isCorrection ? "opacity-60" : ""}`}
           />
-          <Err errors={errors} k="artistName" t={t} />
+          <Err errors={errors} k="artistName" />
         </div>
       </div>
 
@@ -118,7 +115,7 @@ export function ContributeForm({ prefill = {} as Prefill }) {
           <option value="TI">{tLang("TI")}</option>
           <option value="OM">{tLang("OM")}</option>
         </select>
-        <Err errors={errors} k="language" t={t} />
+        <Err errors={errors} k="language" />
       </div>
 
       <div>
@@ -128,7 +125,7 @@ export function ContributeForm({ prefill = {} as Prefill }) {
         <LyricsEditor
           name="body"
           initialBody={prefill.body ?? ""}
-          error={errors?.body ? (errors.body.startsWith("errors.") ? t(errors.body as Parameters<typeof t>[0]) : errors.body) : undefined}
+          error={errors?.body}
         />
       </div>
 
@@ -157,7 +154,7 @@ export function ContributeForm({ prefill = {} as Prefill }) {
                 className={inputCls}
                 placeholder={t("youtubePlaceholder")}
               />
-              <Err errors={errors} k="youtubeUrl" t={t} />
+              <Err errors={errors} k="youtubeUrl" />
             </div>
           </div>
         <p className="mb-0 text-sm text-muted">
@@ -175,7 +172,7 @@ export function ContributeForm({ prefill = {} as Prefill }) {
               {t("emailLabel")}
             </label>
             <input id="contributorEmail" name="contributorEmail" className={inputCls} />
-            <Err errors={errors} k="contributorEmail" t={t} />
+            <Err errors={errors} k="contributorEmail" />
           </div>
         </div>
         </div>
@@ -185,7 +182,7 @@ export function ContributeForm({ prefill = {} as Prefill }) {
         <input type="checkbox" name="rightsAffirmed" className="mt-1.5 accent-[#96271a]" />
         <span>{t("rightsCheckbox")}</span>
       </label>
-      <Err errors={errors} k="rightsAffirmed" t={t} />
+      <Err errors={errors} k="rightsAffirmed" />
 
       <button
         type="submit"
