@@ -40,6 +40,9 @@ model Artist {
   albums    Album[]
   songs     Song[]
   createdAt DateTime   @default(now())
+
+  @@index([name(ops: raw("gin_trgm_ops"))], map: "Artist_name_trgm_idx", type: Gin)
+  @@index([nameLatin(ops: raw("gin_trgm_ops"))], map: "Artist_nameLatin_trgm_idx", type: Gin)
 }
 
 model Album {
@@ -52,6 +55,9 @@ model Album {
   artist     Artist  @relation(fields: [artistId], references: [id])
   artistId   String
   songs      Song[]
+
+  @@index([title(ops: raw("gin_trgm_ops"))], map: "Album_title_trgm_idx", type: Gin)
+  @@index([titleLatin(ops: raw("gin_trgm_ops"))], map: "Album_titleLatin_trgm_idx", type: Gin)
 }
 
 model Song {
@@ -79,6 +85,10 @@ model Song {
   submissions Submission[]
   createdAt   DateTime       @default(now())
   updatedAt   DateTime       @updatedAt
+
+  @@index([searchText(ops: raw("gin_trgm_ops"))], map: "Song_searchText_trgm_idx", type: Gin)
+  @@index([title(ops: raw("gin_trgm_ops"))], map: "Song_title_trgm_idx", type: Gin)
+  @@index([titleLatin(ops: raw("gin_trgm_ops"))], map: "Song_titleLatin_trgm_idx", type: Gin)
 }
 
 model CategoryGroup {
