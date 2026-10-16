@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { languageLabel } from "@/lib/format";
+import { languageTag } from "@/lib/format";
 import { NoLyricsBadge } from "./badges";
 
 export type SongRowData = {
@@ -31,7 +31,7 @@ export function SongRow({
   const sub = latinFirst ? song.title : song.titleLatin;
 
   return (
-    <div className="group flex items-baseline justify-between gap-4 border-b border-rule py-3">
+    <div className="row-hover group relative -mx-3 flex items-baseline justify-between gap-4 border-b border-rule px-3 py-3">
       <div className="flex min-w-0 items-baseline gap-3">
         {index !== undefined && (
           <span className="w-5 shrink-0 text-right font-serif text-sm text-accent/70">
@@ -41,16 +41,16 @@ export function SongRow({
         <div className="min-w-0">
           <Link
             href={`/songs/${song.slug}`}
-            className="font-serif text-lg font-semibold hover:text-accent"
+            className="font-serif text-lg font-semibold group-hover:text-accent after:absolute after:inset-0 after:content-['']"
           >
             {lead}
           </Link>
           {sub && (
             <span className="ml-2 truncate text-sm text-muted">{sub}</span>
           )}
-          {showLanguage && song.language && song.language !== "AM" && (
+          {showLanguage && song.language && (
             <span className="ml-2 border border-ink/40 px-1.5 py-0.5 text-[0.65rem] text-muted">
-              {languageLabel(song.language)}
+              {languageTag(song.language)}
             </span>
           )}
           {song.lyricsVisible === false && (
@@ -62,7 +62,7 @@ export function SongRow({
       </div>
       <Link
         href={`/artists/${song.artist.slug}`}
-        className="shrink-0 text-sm text-muted hover:text-accent"
+        className="relative z-10 shrink-0 text-sm text-muted hover:text-accent"
       >
         {song.artist.name}
       </Link>

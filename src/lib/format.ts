@@ -14,3 +14,14 @@ export const LANGUAGE_LABEL: Record<string, string> = {
 export function languageLabel(code: string): string {
   return LANGUAGE_LABEL[code] ?? code;
 }
+
+/** Compact per-row language tag labels (full labels stay in filters). */
+export const LANGUAGE_TAG: Record<string, string> = {
+  AM: "አማርኛ",
+  TI: "ትግርኛ",
+  OM: "Oromoo",
+};
+
+export function languageTag(code: string): string {
+  return LANGUAGE_TAG[code] ?? code;
+}

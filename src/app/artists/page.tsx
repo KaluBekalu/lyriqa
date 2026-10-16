@@ -112,12 +112,12 @@ export default async function ArtistsPage({
           return (
             <div
               key={a.slug}
-              className="flex items-baseline justify-between gap-4 border-b border-rule py-2.5"
+              className="row-hover group relative -mx-3 flex items-baseline justify-between gap-4 border-b border-rule px-3 py-2.5"
             >
               <div className="min-w-0">
                 <Link
                   href={`/artists/${a.slug}`}
-                  className="font-serif text-lg font-semibold hover:text-accent"
+                  className="font-serif text-lg font-semibold group-hover:text-accent after:absolute after:inset-0 after:content-['']"
                 >
                   {lead}
                 </Link>

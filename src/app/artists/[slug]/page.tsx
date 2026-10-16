@@ -49,14 +49,14 @@ export default async function ArtistPage({
               {album.songs.map((t) => (
                 <div
                   key={t.slug}
-                  className="flex items-baseline gap-3 border-b border-rule py-2.5"
+                  className="row-hover group relative -mx-3 flex items-baseline gap-3 border-b border-rule px-3 py-2.5"
                 >
                   <span className="w-6 shrink-0 text-right text-xs text-muted">
                     {t.trackNo ?? "·"}
                   </span>
                   <Link
                     href={`/songs/${t.slug}`}
-                    className="font-serif hover:text-accent"
+                    className="font-serif group-hover:text-accent after:absolute after:inset-0 after:content-['']"
                   >
                     {t.title}
                   </Link>

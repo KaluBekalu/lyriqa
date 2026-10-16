@@ -153,7 +153,7 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
             {song.album.songs.map((t) => (
               <div
                 key={t.slug}
-                className="flex items-baseline gap-3 border-b border-rule py-2"
+                className="row-hover group relative -mx-2 flex items-baseline gap-3 border-b border-rule px-2 py-2"
               >
                 <span className="w-5 shrink-0 text-right text-xs text-muted">
                   {t.trackNo ?? "·"}
@@ -163,7 +163,7 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
                 ) : (
                   <Link
                     href={`/songs/${t.slug}`}
-                    className="font-serif hover:text-accent"
+                    className="font-serif group-hover:text-accent after:absolute after:inset-0 after:content-['']"
                   >
                     {t.title}
                   </Link>
