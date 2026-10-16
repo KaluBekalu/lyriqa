@@ -27,7 +27,19 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="am" className={`${serif.variable} ${sans.variable} h-full`}>
+    <html
+      lang="am"
+      className={`${serif.variable} ${sans.variable} h-full`}
+      suppressHydrationWarning
+    >
+      <head>
+        {/* apply the saved reader-font before first paint to avoid a flash */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var f=localStorage.getItem("lyriqa:font");if(f&&f!=="menbere")document.documentElement.dataset.font=f;}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="min-h-full flex flex-col">
         <SiteHeader />
         <main className="mx-auto w-full max-w-5xl flex-1 px-5">{children}</main>

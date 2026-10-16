@@ -1,5 +1,34 @@
 @import "tailwindcss";
 
+/* ── Self-hosted Ethiopic faces (font.et, SIL OFL) ───────────── */
+@font-face {
+  font-family: "Menbere";
+  src: url("/fonts/menbere.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Sadiss";
+  src: url("/fonts/sadiss.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Brana";
+  src: url("/fonts/brana.woff2") format("woff2");
+  font-display: swap;
+}
+
+/* Reader font setting: Menbere default; html[data-font] switches. */
+:root {
+  --reader-font: "Menbere";
+}
+html[data-font="sadiss"] {
+  --reader-font: "Sadiss";
+}
+html[data-font="brana"] {
+  --reader-font: "Brana";
+}
+
 :root {
   --paper: #f6efe0;
   --paper-deep: #ede2c8;
@@ -25,7 +54,7 @@
   --color-indigo: var(--indigo);
   --color-rule: var(--rule);
   --font-sans: var(--font-ethiopic-sans), system-ui, sans-serif;
-  --font-serif: var(--font-ethiopic-serif), Georgia, serif;
+  --font-serif: var(--reader-font), var(--font-ethiopic-serif), Georgia, serif;
 }
 
 body {

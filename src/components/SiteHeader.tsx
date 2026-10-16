@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { HeaderSearch } from "./HeaderSearch";
+import { FontSetting } from "./FontSetting";
 
 const NAV = [
   { href: "/songs", label: "መዝሙሮች", sub: "Songs" },
@@ -34,8 +35,11 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
-        <div className="ml-auto w-full max-w-50 sm:max-w-60">
-          <HeaderSearch />
+        <div className="ml-auto flex w-full max-w-64 items-center gap-2 sm:max-w-72">
+          <div className="flex-1">
+            <HeaderSearch />
+          </div>
+          <FontSetting />
         </div>
       </div>
       <nav className="flex items-center gap-5 overflow-x-auto border-t border-paper/15 px-5 py-2 sm:hidden">
