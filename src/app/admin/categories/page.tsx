@@ -1,40 +1,47 @@
 export const dynamic = "force-dynamic";
 
 import { prisma } from "@/lib/db";
-import { CategoryGroupManager } from "@/components/admin/CategoryGroupManager";
+import { GroupCards } from "@/components/admin/GroupCards";
 
 export const metadata = { title: "Admin · ምድቦች" };
+
+const fmt = new Intl.DateTimeFormat("en-CA");
 
 export default async function AdminCategoriesPage() {
   const groups = await prisma.categoryGroup.findMany({
     orderBy: { nameLatin: "asc" },
     include: {
-      categories: {
-        orderBy: { nameLatin: "asc" },
-        include: { _count: { select: { songs: true } } },
-      },
+      _count: { select: { categories: true } },
+      createdBy: { select: { name: true } },
     },
   });
+
+  // distinct songs per group (a song in two categories counts once)
+  const songCounts = await Promise.all(
+    groups.map((g) =>
+      prisma.song.count({
+        where: { categories: { some: { category: { groupId: g.id } } } },
+      })
+    )
+  );
 
   return (
     <div>
       <h1 className="font-serif text-3xl font-bold">ምድቦች</h1>
       <p className="mt-1 text-sm text-muted">
-        ምድቦች በቡድን (ገጽታ፣ ቅኝት፣ ምት፣ ዘውግ…) ይደራጃሉ። መዝሙር መጨመር/ማስወገድ በየምድቡ ገጽ ነው።
+        ምድቦች በቡድን (ገጽታ፣ ቅኝት፣ ምት፣ ዘውግ…) ይደራጃሉ። ቡድን ይክፈቱ፤ ምድቦቹን እና መዝሙሮቹን ያስተዳድሩ።
       </p>
       <div className="mt-8">
-        <CategoryGroupManager
-          groups={groups.map((g) => ({
+        <GroupCards
+          groups={groups.map((g, i) => ({
             id: g.id,
             name: g.name,
             nameLatin: g.nameLatin,
             singleChoice: g.singleChoice,
-            categories: g.categories.map((c) => ({
-              id: c.id,
-              name: c.name,
-              nameLatin: c.nameLatin,
-              songCount: c._count.songs,
-            })),
+            categoryCount: g._count.categories,
+            songCount: songCounts[i],
+            createdAt: fmt.format(g.createdAt),
+            creatorName: g.createdBy?.name ?? null,
           }))}
         />
       </div>
