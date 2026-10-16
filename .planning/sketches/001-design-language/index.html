@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sketch 001 — Lyriqa design language</title>
+<link rel="stylesheet" href="../themes/default.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Ethiopic:wght@400;600;700;900&family=Noto+Sans+Ethiopic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { padding-top: 46px; font-family: var(--font-ethiopic-sans); }
+  .variant { display: none; min-height: 100vh; }
+  .variant.active { display: block; }
+  .variant-tab { border: 1px solid #ccc; background: #fff; padding: 5px 12px; font: 13px system-ui; cursor: pointer; }
+  .variant-tab.active { background: #111; color: #fff; border-color: #111; }
+
+  /* ════ A: ZEMA POSTER — ethio-jazz record sleeve ════ */
+  .va { background: #EFE4C9; color: #1E1710; font-family: var(--font-ethiopic-sans); }
+  .va .bar { display: flex; align-items: center; gap: 28px; padding: 18px 32px; background: #1E1710; color: #EFE4C9; }
+  .va .logo { font-family: var(--font-ethiopic-serif); font-weight: 900; font-size: 26px; color: #E8A33D; letter-spacing: -0.5px; }
+  .va .bar a { color: #EFE4C9; text-decoration: none; font-size: 14px; }
+  .va .bar a:hover { color: #E8A33D; }
+  .va .hero { position: relative; padding: 56px 32px 40px; overflow: hidden;
+    background:
+      radial-gradient(circle at 85% 20%, #C8502E 0 180px, transparent 181px),
+      radial-gradient(circle at 88% 24%, #E8A33D 0 120px, transparent 121px),
+      radial-gradient(circle at 91% 27%, #2E6E65 0 70px, transparent 71px),
+      #EFE4C9; }
+  .va .kicker { display: inline-block; background: #2E6E65; color: #EFE4C9; padding: 4px 14px; font-size: 12px; letter-spacing: 3px; text-transform: uppercase; transform: rotate(-2deg); }
+  .va h1 { font-family: var(--font-ethiopic-serif); font-weight: 900; font-size: clamp(64px, 11vw, 130px); line-height: 0.95; margin: 18px 0 8px; color: #1E1710; text-shadow: 5px 5px 0 #C8502E; }
+  .va .byline { font-size: 22px; font-weight: 700; color: #C8502E; }
+  .va .meta { margin-top: 14px; font-size: 14px; color: #5b4a33; }
+  .va .actions { display: flex; gap: 10px; margin-top: 24px; flex-wrap: wrap; }
+  .va .actions button { font-family: inherit; font-size: 14px; font-weight: 700; padding: 10px 18px; background: #1E1710; color: #EFE4C9; border: none; cursor: pointer; transform: rotate(-1deg); }
+  .va .actions button:nth-child(2) { background: #C8502E; transform: rotate(1deg); }
+  .va .actions button:nth-child(3) { background: #2E6E65; transform: rotate(-1.5deg); }
+  .va .actions button:hover { transform: rotate(0deg) scale(1.04); }
+  .va .cols { display: grid; grid-template-columns: 1.6fr 1fr; gap: 48px; padding: 48px 32px; max-width: 1100px; }
+  .va .lyr { font-family: var(--font-ethiopic-serif); font-size: 21px; line-height: 2.1; }
+  .va .stanza { margin-bottom: 30px; }
+  .va .chorus { background: #1E1710; color: #EFE4C9; padding: 22px 26px; transform: rotate(-0.6deg); box-shadow: 8px 8px 0 #C8502E; }
+  .va .chorus .lbl { font-family: var(--font-ethiopic-sans); font-size: 11px; letter-spacing: 3px; color: #E8A33D; text-transform: uppercase; margin-bottom: 8px; }
+  .va .side h2 { font-family: var(--font-ethiopic-serif); font-size: 18px; border-bottom: 4px solid #1E1710; padding-bottom: 6px; margin-bottom: 14px; }
+  .va .track { display: flex; gap: 12px; padding: 10px 0; border-bottom: 2px dashed #c9b989; font-size: 16px; }
+  .va .tno { font-weight: 900; color: #C8502E; width: 22px; }
+  .va .tdur { margin-left: auto; color: #5b4a33; font-size: 13px; }
+
+  /* ════ B: MIDNIGHT VINYL — dark, gold, candlelit ════ */
+  .vb { background: #121014; color: #EDE6D6; font-family: var(--font-ethiopic-sans); }
+  .vb .bar { display: flex; align-items: center; gap: 28px; padding: 18px 32px; border-bottom: 1px solid #2a2530; }
+  .vb .logo { font-family: var(--font-ethiopic-serif); font-weight: 700; font-size: 24px; color: #D9A441; }
+  .vb .bar a { color: #9c93a3; text-decoration: none; font-size: 14px; }
+  .vb .bar a:hover { color: #D9A441; }
+  .vb .hero { position: relative; padding: 72px 32px 48px; max-width: 1100px; }
+  .vb .vinyl { position: absolute; right: -120px; top: -60px; width: 420px; height: 420px; border-radius: 50%;
+    background: repeating-radial-gradient(circle, #1b171f 0 3px, #15121a 3px 6px); border: 1px solid #2a2530; }
+  .vb .vinyl::after { content: ""; position: absolute; inset: 42%; border-radius: 50%; background: #D9A441; }
+  .vb .kicker { font-size: 12px; letter-spacing: 4px; text-transform: uppercase; color: #D9A441; }
+  .vb h1 { font-family: var(--font-ethiopic-serif); font-weight: 700; font-size: clamp(54px, 8vw, 96px); line-height: 1.05; margin: 14px 0 6px; }
+  .vb .byline { font-size: 19px; color: #9c93a3; }
+  .vb .byline b { color: #EDE6D6; font-weight: 500; }
+  .vb .meta { margin-top: 12px; font-size: 13px; color: #6f6678; letter-spacing: 1px; }
+  .vb .actions { display: flex; gap: 12px; margin-top: 28px; flex-wrap: wrap; }
+  .vb .actions button { font-family: inherit; font-size: 13px; letter-spacing: 1px; padding: 11px 20px; background: transparent; color: #EDE6D6; border: 1px solid #453e4e; border-radius: 999px; cursor: pointer; }
+  .vb .actions button:first-child { background: #D9A441; color: #121014; border-color: #D9A441; font-weight: 700; }
+  .vb .actions button:hover { border-color: #D9A441; color: #D9A441; }
+  .vb .actions button:first-child:hover { color: #121014; filter: brightness(1.1); }
+  .vb .cols { display: grid; grid-template-columns: 1.6fr 1fr; gap: 56px; padding: 40px 32px 72px; max-width: 1100px; }
+  .vb .lyr { font-family: var(--font-ethiopic-serif); font-size: 21px; line-height: 2.25; color: #EDE6D6; }
+  .vb .stanza { margin-bottom: 34px; }
+  .vb .chorus { border-left: 2px solid #D9A441; padding-left: 24px; color: #F4E8C8; }
+  .vb .chorus .lbl { font-family: var(--font-ethiopic-sans); font-size: 11px; letter-spacing: 3px; color: #D9A441; text-transform: uppercase; margin-bottom: 8px; }
+  .vb .side h2 { font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: #6f6678; margin-bottom: 16px; }
+  .vb .track { display: flex; gap: 14px; padding: 12px 0; border-bottom: 1px solid #241f2b; font-size: 16px; }
+  .vb .track a { color: #EDE6D6; text-decoration: none; font-family: var(--font-ethiopic-serif); }
+  .vb .track a:hover { color: #D9A441; }
+  .vb .tno { color: #D9A441; width: 22px; font-size: 13px; padding-top: 3px; }
+  .vb .tdur { margin-left: auto; color: #6f6678; font-size: 13px; }
+
+  /* ════ C: KITAB — radical typographic minimalism ════ */
+  .vc { background: #FCFBF7; color: #171512; font-family: var(--font-ethiopic-sans); }
+  .vc .bar { display: flex; align-items: baseline; gap: 32px; padding: 26px 48px; }
+  .vc .logo { font-family: var(--font-ethiopic-serif); font-weight: 700; font-size: 20px; }
+  .vc .logo i { font-style: normal; color: #A3271C; }
+  .vc .bar a { color: #171512; opacity: 0.45; text-decoration: none; font-size: 14px; }
+  .vc .bar a:hover { opacity: 1; }
+  .vc .wrap { max-width: 680px; margin: 0 auto; padding: 72px 24px 96px; }
+  .vc .kicker { font-size: 12px; letter-spacing: 4px; color: #A3271C; }
+  .vc h1 { font-family: var(--font-ethiopic-serif); font-weight: 700; font-size: clamp(44px, 6vw, 72px); line-height: 1.1; margin: 20px 0 6px; }
+  .vc .byline { font-size: 17px; opacity: 0.55; }
+  .vc .meta { margin-top: 10px; font-size: 13px; opacity: 0.4; }
+  .vc .actions { display: flex; gap: 22px; margin: 36px 0 0; font-size: 14px; }
+  .vc .actions button { font-family: inherit; font-size: 14px; background: none; border: none; padding: 0; color: #A3271C; cursor: pointer; border-bottom: 1px solid transparent; }
+  .vc .actions button:hover { border-bottom-color: #A3271C; }
+  .vc hr { border: 0; border-top: 1px solid #e8e4da; margin: 44px 0; }
+  .vc .lyr { font-family: var(--font-ethiopic-serif); font-size: 22px; line-height: 2.3; }
+  .vc .stanza { margin-bottom: 40px; }
+  .vc .chorus { position: relative; }
+  .vc .chorus .lbl { position: absolute; left: -110px; top: 8px; width: 90px; text-align: right; font-family: var(--font-ethiopic-sans); font-size: 11px; letter-spacing: 2px; color: #A3271C; text-transform: uppercase; }
+  .vc .chorus p { color: #A3271C; }
+  .vc .side { margin-top: 72px; }
+  .vc .side h2 { font-size: 12px; letter-spacing: 4px; text-transform: uppercase; opacity: 0.4; margin-bottom: 18px; font-weight: 400; }
+  .vc .track { display: flex; gap: 16px; padding: 10px 0; font-size: 16px; }
+  .vc .track a { color: #171512; text-decoration: none; font-family: var(--font-ethiopic-serif); }
+  .vc .track a:hover { color: #A3271C; }
+  .vc .tno { opacity: 0.35; width: 20px; font-size: 13px; padding-top: 4px; }
+  .vc .tdur { margin-left: auto; opacity: 0.35; font-size: 13px; }
+
+  @media (max-width: 800px) { .va .cols, .vb .cols { grid-template-columns: 1fr; } .vc .chorus .lbl { position: static; width: auto; text-align: left; display: block; margin-bottom: 6px; } }
+</style>
+</head>
+<body>
+
+<div id="variant-nav" style="position:fixed;top:0;left:0;right:0;z-index:9998;background:#fff;border-bottom:1px solid #e5e5e5;padding:8px 16px;display:flex;gap:8px;font-family:system-ui;">
+  <button class="variant-tab active" onclick="showVariant('a', event)">A: Zema Poster</button>
+  <button class="variant-tab" onclick="showVariant('b', event)">B: Midnight Vinyl</button>
+  <button class="variant-tab" onclick="showVariant('c', event)">C: Kitab</button>
+</div>
+
+<!-- ════════ VARIANT A ════════ -->
+<div id="variant-a" class="variant active va">
+  <div class="bar">
+    <span class="logo">ሊሪቃ</span>
+    <a href="#">መዝሙሮች</a><a href="#">ዘማርያን</a><a href="#">ምድቦች</a><a href="#">አበርክት</a>
+  </div>
+  <div class="hero">
+    <span class="kicker">ምስጋና · 2022</span>
+    <h1>እዩልኝ</h1>
+    <p class="byline">ሩት ተስፋዬ — Eyulign</p>
+    <p class="meta">ትራክ 1 · 7:50 · አማርኛ</p>
+    <div class="actions">
+      <button>☆ አስቀምጥ</button><button>▶ አቅርብ</button><button>⧉ አጋራ</button>
+    </div>
+  </div>
+  <div class="cols">
+    <div class="lyr">
+      <div class="stanza">
+        <p>የሠራልኝን ሁሉ ልንገራችሁ</p><p>የተሸከመኝን ጌታ ላሳያችሁ</p>
+        <p>ከወደቅሁበት ያነሳኝን</p><p>ስሙን ልመስክር ፊቱ ቆሜ</p>
+      </div>
+      <div class="stanza chorus">
+        <p class="lbl">አዝማች · Chorus</p>
+        <p>እዩልኝ እዩልኝ ያደረገልኝን</p><p>እዩልኝ እዩልኝ የከፈለልኝን</p>
+        <p>ዋጋ የከፈለ ስለ እኔ ሕይወት</p><p>እዩልኝ ጌታዬን አመስግኑልኝ</p>
+      </div>
+      <div class="stanza">
+        <p>ሌሊቱ ሲረዝም ብቻዬን ስቀር</p><p>እርሱ ነበር ከእኔ ጋር የቆመ</p>
+        <p>እንባዬን አብሶ ተስፋ የሰጠኝ</p><p>ዛሬ በደስታ አቆመኝ እነሆ</p>
+      </div>
+    </div>
+    <div class="side">
+      <h2>ከዚህ አልበም</h2>
+      <div class="track"><span class="tno">1</span><span>እዩልኝ</span><span class="tdur">7:50</span></div>
+      <div class="track"><span class="tno">2</span><span>ቅዱስ ቅዱስ</span><span class="tdur">6:28</span></div>
+      <div class="track"><span class="tno">3</span><span>አንተን ሳላይ</span><span class="tdur">5:52</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ VARIANT B ════════ -->
+<div id="variant-b" class="variant vb">
+  <div class="bar">
+    <span class="logo">ሊሪቃ</span>
+    <a href="#">መዝሙሮች</a><a href="#">ዘማርያን</a><a href="#">ምድቦች</a><a href="#">አበርክት</a>
+  </div>
+  <div class="hero">
+    <div class="vinyl"></div>
+    <p class="kicker">ምስጋና · አማርኛ</p>
+    <h1>እዩልኝ</h1>
+    <p class="byline"><b>ሩት ተስፋዬ</b> · Eyulign · 2022</p>
+    <p class="meta">TRACK 1 — 7:50</p>
+    <div class="actions">
+      <button>▶ አቅርብ / Present</button><button>☆ አስቀምጥ</button><button>⧉ አጋራ</button>
+    </div>
+  </div>
+  <div class="cols">
+    <div class="lyr">
+      <div class="stanza">
+        <p>የሠራልኝን ሁሉ ልንገራችሁ</p><p>የተሸከመኝን ጌታ ላሳያችሁ</p>
+        <p>ከወደቅሁበት ያነሳኝን</p><p>ስሙን ልመስክር ፊቱ ቆሜ</p>
+      </div>
+      <div class="stanza chorus">
+        <p class="lbl">አዝማች</p>
+        <p>እዩልኝ እዩልኝ ያደረገልኝን</p><p>እዩልኝ እዩልኝ የከፈለልኝን</p>
+        <p>ዋጋ የከፈለ ስለ እኔ ሕይወት</p><p>እዩልኝ ጌታዬን አመስግኑልኝ</p>
+      </div>
+      <div class="stanza">
+        <p>ሌሊቱ ሲረዝም ብቻዬን ስቀር</p><p>እርሱ ነበር ከእኔ ጋር የቆመ</p>
+        <p>እንባዬን አብሶ ተስፋ የሰጠኝ</p><p>ዛሬ በደስታ አቆመኝ እነሆ</p>
+      </div>
+    </div>
+    <div class="side">
+      <h2>From this album</h2>
+      <div class="track"><span class="tno">01</span><a href="#">እዩልኝ</a><span class="tdur">7:50</span></div>
+      <div class="track"><span class="tno">02</span><a href="#">ቅዱስ ቅዱስ</a><span class="tdur">6:28</span></div>
+      <div class="track"><span class="tno">03</span><a href="#">አንተን ሳላይ</a><span class="tdur">5:52</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ VARIANT C ════════ -->
+<div id="variant-c" class="variant vc">
+  <div class="bar">
+    <span class="logo">Lyriqa<i>.</i></span>
+    <a href="#">መዝሙሮች</a><a href="#">ዘማርያን</a><a href="#">ምድቦች</a><a href="#">አበርክት</a>
+  </div>
+  <div class="wrap">
+    <p class="kicker">ምስጋና</p>
+    <h1>እዩልኝ</h1>
+    <p class="byline">ሩት ተስፋዬ · Eyulign · 2022 · 7:50</p>
+    <div class="actions">
+      <button>አስቀምጥ</button><button>አቅርብ</button><button>አትም</button><button>አጋራ</button>
+    </div>
+    <hr>
+    <div class="lyr">
+      <div class="stanza">
+        <p>የሠራልኝን ሁሉ ልንገራችሁ</p><p>የተሸከመኝን ጌታ ላሳያችሁ</p>
+        <p>ከወደቅሁበት ያነሳኝን</p><p>ስሙን ልመስክር ፊቱ ቆሜ</p>
+      </div>
+      <div class="stanza chorus">
+        <p class="lbl">አዝማች</p>
+        <p>እዩልኝ እዩልኝ ያደረገልኝን</p><p>እዩልኝ እዩልኝ የከፈለልኝን</p>
+        <p>ዋጋ የከፈለ ስለ እኔ ሕይወት</p><p>እዩልኝ ጌታዬን አመስግኑልኝ</p>
+      </div>
+      <div class="stanza">
+        <p>ሌሊቱ ሲረዝም ብቻዬን ስቀር</p><p>እርሱ ነበር ከእኔ ጋር የቆመ</p>
+        <p>እንባዬን አብሶ ተስፋ የሰጠኝ</p><p>ዛሬ በደስታ አቆመኝ እነሆ</p>
+      </div>
+    </div>
+    <div class="side">
+      <h2>ከዚህ አልበም</h2>
+      <div class="track"><span class="tno">1</span><a href="#">እዩልኝ</a><span class="tdur">7:50</span></div>
+      <div class="track"><span class="tno">2</span><a href="#">ቅዱስ ቅዱስ</a><span class="tdur">6:28</span></div>
+      <div class="track"><span class="tno">3</span><a href="#">አንተን ሳላይ</a><span class="tdur">5:52</span></div>
+    </div>
+  </div>
+</div>
+
+<div id="sketch-tools" style="position:fixed;bottom:12px;right:12px;z-index:9999;font-family:system-ui;font-size:12px;background:rgba(0,0,0,0.7);color:white;padding:8px 12px;border-radius:8px;opacity:0.4;transition:opacity 0.2s;" onmouseenter="this.style.opacity='1'" onmouseleave="this.style.opacity='0.4'">
+  <button onclick="setW('375px')" style="background:none;border:1px solid #666;color:#fff;cursor:pointer;padding:2px 6px;">📱</button>
+  <button onclick="setW('768px')" style="background:none;border:1px solid #666;color:#fff;cursor:pointer;padding:2px 6px;">⬒</button>
+  <button onclick="setW('')" style="background:none;border:1px solid #666;color:#fff;cursor:pointer;padding:2px 6px;">🖥</button>
+</div>
+
+<script>
+function showVariant(id, ev) {
+  document.querySelectorAll('.variant').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.variant-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('variant-' + id).classList.add('active');
+  ev.target.classList.add('active');
+}
+function setW(w) {
+  document.querySelectorAll('.variant').forEach(v => {
+    v.style.maxWidth = w; v.style.margin = w ? '0 auto' : '';
+    v.style.borderLeft = w ? '1px solid #ccc' : ''; v.style.borderRight = w ? '1px solid #ccc' : '';
+  });
+}
+</script>
+</body>
+</html>
