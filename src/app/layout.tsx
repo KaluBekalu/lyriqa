@@ -43,7 +43,8 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
           }}
         />
       </head>
-      <body className="min-h-full flex flex-col">
+      {/* suppress: browser extensions inject inline styles on <body> pre-hydration */}
+      <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <NextIntlClientProvider>
           <SiteHeader />
           <main className="mx-auto w-full max-w-5xl flex-1 px-5">{children}</main>
