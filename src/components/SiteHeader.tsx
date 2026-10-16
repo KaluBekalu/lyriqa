@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { HeaderSearch } from "./HeaderSearch";
 import { FontSetting } from "./FontSetting";
 
@@ -51,6 +52,9 @@ const NAV = [
 
 export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
+  const pathname = usePathname();
+  const isActive = (href: string) =>
+    pathname === href || pathname.startsWith(`${href}/`);
 
   useEffect(() => {
     let raf = 0;
@@ -102,7 +106,8 @@ export function SiteHeader() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="p-1 text-paper/80 hover:text-gold"
+                className={`p-1 hover:text-gold ${isActive(item.href) ? "text-gold" : "text-paper/80"}`}
+                aria-current={isActive(item.href) ? "page" : undefined}
                 aria-label={`${item.label} · ${item.sub}`}
                 title={`${item.label} · ${item.sub}`}
               >
@@ -112,9 +117,10 @@ export function SiteHeader() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="group leading-tight hover:text-gold"
+                className={`group leading-tight hover:text-gold ${isActive(item.href) ? "text-gold" : ""}`}
+                aria-current={isActive(item.href) ? "page" : undefined}
               >
-                <span className="block text-sm font-medium">{item.label}</span>
+                <span className={`block text-sm font-medium ${isActive(item.href) ? "border-b-2 border-gold pb-0.5" : ""}`}>{item.label}</span>
                 <span className="block text-[0.7rem] uppercase tracking-[0.15em] text-paper/60 group-hover:text-gold/70">
                   {item.sub}
                 </span>
@@ -142,7 +148,8 @@ export function SiteHeader() {
             <Link
               key={item.href}
               href={item.href}
-              className="whitespace-nowrap py-1.5 text-base hover:text-gold"
+              className={`whitespace-nowrap py-1.5 text-base hover:text-gold ${isActive(item.href) ? "text-gold underline underline-offset-4" : ""}`}
+              aria-current={isActive(item.href) ? "page" : undefined}
             >
               {item.label}
             </Link>
@@ -155,7 +162,8 @@ export function SiteHeader() {
             <Link
               key={item.href}
               href={item.href}
-              className="p-1 text-paper/80 hover:text-gold"
+              className={`p-1 hover:text-gold ${isActive(item.href) ? "text-gold" : "text-paper/80"}`}
+              aria-current={isActive(item.href) ? "page" : undefined}
               aria-label={`${item.label} · ${item.sub}`}
             >
               {ICONS[item.icon]}
