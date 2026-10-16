@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { isFavorite, toggleFavorite } from "@/lib/favorites";
 
 const SIZE_KEY = "lyriqa:lyrics-size";
@@ -19,6 +20,7 @@ export function SongActions({
   slug: string;
   presentable?: boolean;
 }) {
+  const t = useTranslations("song");
   const [fav, setFav] = useState(false);
   const [copied, setCopied] = useState(false);
   const [size, setSize] = useState("base");
@@ -46,15 +48,15 @@ export function SongActions({
         className={`${btn} ${fav ? "btn-active" : ""}`}
         onClick={() => setFav(toggleFavorite(slug))}
       >
-        {fav ? "★ ተወዳጅ" : "☆ አስቀምጥ"}
+        {fav ? t("favorited") : t("favorite")}
       </button>
       {presentable && (
         <Link href={`/songs/${slug}/present`} className={btn}>
-          ▣ አቅርብ / Present
+          {t("present")}
         </Link>
       )}
       <button type="button" className={btn} onClick={() => window.print()}>
-        ⎙ አትም / Print
+        {t("print")}
       </button>
       <button
         type="button"
@@ -65,18 +67,18 @@ export function SongActions({
           setTimeout(() => setCopied(false), 1500);
         }}
       >
-        {copied ? "✓ ተቀድቷል" : "⧉ አጋራ / Share"}
+        {copied ? t("copied") : t("share")}
       </button>
       <Link href={`/contribute?song=${slug}`} className={btn}>
-        ✎ እርማት ጠቁም
+        {t("suggestEdit")}
       </Link>
       {presentable && (
         <button
           type="button"
           className={btn}
           onClick={cycleSize}
-          title="የግጥም ፊደል መጠን"
-          aria-label="Lyrics text size"
+          title={t("textSizeTitle")}
+          aria-label={t("textSizeAria")}
         >
           {size === "base" ? "A" : size === "lg" ? "A+" : "A++"}
         </button>

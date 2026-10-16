@@ -13,6 +13,88 @@
   },
   "common": {
     "back": "ተመለስ",
-    "loading": "በመጫን ላይ…"
+    "loading": "በመጫን ላይ…",
+    "confirmTitle": "እርግጠኛ ነዎት?",
+    "confirmOk": "አዎ፣ ቀጥል"
+  },
+  "footer": {
+    "brand": "Lyriqa · ሊሪቃ",
+    "subtitle": "የመዝሙር ግጥሞች ቤተ መዛግብት · a community mezmur lyrics library",
+    "contribute": "አበርክት / Contribute",
+    "about": "ስለ እኛ / About",
+    "rights": "የመብት ጥያቄ / Rights"
+  },
+  "pager": {
+    "prev": "ቀዳሚ",
+    "next": "ቀጣይ",
+    "pageOf": "ገጽ <page></page> ከ <pages></pages>"
+  },
+  "badges": {
+    "song": "መዝሙር",
+    "artist": "ዘማሪ",
+    "album": "አልበም",
+    "noLyrics": "ግጥም በቅርቡ",
+    "noLyricsTitle": "ግጥሙ በመብት ማጣራት ላይ ነው"
+  },
+  "settings": {
+    "fontLabel": "Font setting",
+    "fontTitle": "የፊደል ቅርጽ ይምረጡ",
+    "fontHeading": "የፊደል ቅርጽ · Typeface"
+  },
+  "search": {
+    "placeholder": "መዝሙር፣ ዘማሪ ወይም ግጥም ይፈልጉ… (Ge'ez or Latin)",
+    "placeholderCompact": "ፈልግ ( / )",
+    "ariaLabel": "ፈልግ",
+    "headingArtists": "ዘማርያን · Artists",
+    "headingSongs": "መዝሙሮች · Songs",
+    "headingAlbums": "አልበሞች · Albums",
+    "songCount": "{count} መዝሙር",
+    "viewAll": "ሁሉንም ውጤቶች ይመልከቱ →",
+    "sortLabel": "ቅደም ተከተል፦",
+    "pageSizeLabel": "በገጽ፦"
+  },
+  "song": {
+    "favorite": "☆ አስቀምጥ",
+    "favorited": "★ ተወዳጅ",
+    "present": "▣ አቅርብ / Present",
+    "print": "⎙ አትም / Print",
+    "share": "⧉ አጋራ / Share",
+    "copied": "✓ ተቀድቷል",
+    "suggestEdit": "✎ እርማት ጠቁም",
+    "textSizeTitle": "የግጥም ፊደል መጠን",
+    "textSizeAria": "Lyrics text size",
+    "peekHidden": "ግጥሙ ገና አልታተመም — ዝርዝሩን ለማየት ይጫኑ",
+    "peekMore": "⋯ ተጨማሪ ለማንበብ ይጫኑ",
+    "chorus": "አዝማች · Chorus",
+    "textSmaller": "Smaller text",
+    "textLarger": "Larger text",
+    "exit": "✕ ውጣ (Esc)",
+    "stanza": "ክፍል {n}",
+    "howToHeading": "እንዴት እንደሚጻፍ፦",
+    "howTo1": "እያንዳንዱን ቁጥር (አንጓ) እንደ የራሱ ክፍል ያስገቡ — በክፍሉ ውስጥ አንድ መስመር በአንድ ረድፍ።",
+    "howTo2": "አዝማቹን «አዝማች» ብለው ምልክት ያድርጉ — በገጹ ላይ በልዩ ቅርጽ ይታያል።",
+    "howTo3": "ክፍል የሚደጋገም ከሆነ ×2, ×3… ይምረጡ — እንደገና መጻፍ አያስፈልግም።",
+    "howTo4": "ክፍሎችን በመጎተት ወይም በ↑↓ ቅደም ተከተላቸውን ይቀይሩ።",
+    "dragToReorder": "ይጎትቱ / drag to reorder",
+    "verse": "ቁጥር · Verse",
+    "sectionTypeAria": "Section type",
+    "repeatCountAria": "Repeat count",
+    "repeatTitle": "ስንት ጊዜ ይዘመራል",
+    "moveUp": "ወደ ላይ",
+    "moveDown": "ወደ ታች",
+    "duplicate": "ቅዳ",
+    "delete": "አስወግድ",
+    "versePlaceholder": "የቁጥሩ መስመሮች…",
+    "chorusPlaceholder": "የአዝማቹ መስመሮች…",
+    "addVerse": "+ ቁጥር ጨምር",
+    "addChorus": "+ አዝማች ጨምር"
+  },
+  "languages": {
+    "AM": "አማርኛ",
+    "TI": "ትግርኛ",
+    "OM": "Afaan Oromoo",
+    "tagAM": "አማርኛ",
+    "tagTI": "ትግርኛ",
+    "tagOM": "Oromoo"
   }
 }

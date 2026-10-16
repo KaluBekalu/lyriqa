@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { parseLyrics } from "@/lib/lyrics";
 
 export type EditorSection = {
@@ -61,6 +62,7 @@ export function LyricsEditor({
   initialBody?: string;
   error?: string;
 }) {
+  const t = useTranslations("song");
   const [sections, setSections] = useState<EditorSection[]>(() =>
     bodyToSections(initialBody)
   );
@@ -97,12 +99,12 @@ export function LyricsEditor({
     <div>
       {/* clear writing instructions */}
       <div className="mb-4 border-l-2 border-gold bg-paper-deep/40 p-4 text-sm leading-6">
-        <p className="font-medium">እንዴት እንደሚጻፍ፦</p>
+        <p className="font-medium">{t("howToHeading")}</p>
         <ul className="mt-1 list-inside list-disc text-muted">
-          <li>እያንዳንዱን ቁጥር (አንጓ) እንደ የራሱ ክፍል ያስገቡ — በክፍሉ ውስጥ አንድ መስመር በአንድ ረድፍ።</li>
-          <li>አዝማቹን «አዝማች» ብለው ምልክት ያድርጉ — በገጹ ላይ በልዩ ቅርጽ ይታያል።</li>
-          <li>ክፍል የሚደጋገም ከሆነ ×2, ×3… ይምረጡ — እንደገና መጻፍ አያስፈልግም።</li>
-          <li>ክፍሎችን በመጎተት ወይም በ↑↓ ቅደም ተከተላቸውን ይቀይሩ።</li>
+          <li>{t("howTo1")}</li>
+          <li>{t("howTo2")}</li>
+          <li>{t("howTo3")}</li>
+          <li>{t("howTo4")}</li>
         </ul>
       </div>
 
@@ -138,7 +140,7 @@ export function LyricsEditor({
             >
               <span
                 className="cursor-grab select-none text-muted"
-                title="ይጎትቱ / drag to reorder"
+                title={t("dragToReorder")}
                 aria-hidden
               >
                 ⠿
@@ -149,17 +151,17 @@ export function LyricsEditor({
                   update(s.id, { kind: e.target.value as "verse" | "chorus" })
                 }
                 className="border border-rule bg-paper px-2 py-0.5 text-sm"
-                aria-label="Section type"
+                aria-label={t("sectionTypeAria")}
               >
-                <option value="verse">ቁጥር · Verse</option>
-                <option value="chorus">አዝማች · Chorus</option>
+                <option value="verse">{t("verse")}</option>
+                <option value="chorus">{t("chorus")}</option>
               </select>
               <select
                 value={s.repeat}
                 onChange={(e) => update(s.id, { repeat: Number(e.target.value) })}
                 className="border border-rule bg-paper px-2 py-0.5 text-sm"
-                aria-label="Repeat count"
-                title="ስንት ጊዜ ይዘመራል"
+                aria-label={t("repeatCountAria")}
+                title={t("repeatTitle")}
               >
                 {[1, 2, 3, 4, 5, 6].map((n) => (
                   <option key={n} value={n}>
@@ -168,10 +170,10 @@ export function LyricsEditor({
                 ))}
               </select>
               <span className="ml-auto flex items-center gap-1 text-sm">
-                <button type="button" onClick={() => move(i, i - 1)} className="px-1.5 py-0.5 text-muted hover:text-accent" aria-label="Move up" title="ወደ ላይ">↑</button>
-                <button type="button" onClick={() => move(i, i + 1)} className="px-1.5 py-0.5 text-muted hover:text-accent" aria-label="Move down" title="ወደ ታች">↓</button>
-                <button type="button" onClick={() => duplicate(s.id)} className="px-1.5 py-0.5 text-muted hover:text-accent" aria-label="Duplicate section" title="ቅዳ">⧉</button>
-                <button type="button" onClick={() => remove(s.id)} className="px-1.5 py-0.5 text-muted hover:text-accent disabled:opacity-30" disabled={sections.length === 1} aria-label="Delete section" title="አስወግድ">✕</button>
+                <button type="button" onClick={() => move(i, i - 1)} className="px-1.5 py-0.5 text-muted hover:text-accent" aria-label={t("moveUp")} title={t("moveUp")}>↑</button>
+                <button type="button" onClick={() => move(i, i + 1)} className="px-1.5 py-0.5 text-muted hover:text-accent" aria-label={t("moveDown")} title={t("moveDown")}>↓</button>
+                <button type="button" onClick={() => duplicate(s.id)} className="px-1.5 py-0.5 text-muted hover:text-accent" aria-label={t("duplicate")} title={t("duplicate")}>⧉</button>
+                <button type="button" onClick={() => remove(s.id)} className="px-1.5 py-0.5 text-muted hover:text-accent disabled:opacity-30" disabled={sections.length === 1} aria-label={t("delete")} title={t("delete")}>✕</button>
               </span>
             </div>
             <textarea
@@ -179,7 +181,7 @@ export function LyricsEditor({
               onChange={(e) => update(s.id, { text: e.target.value })}
               rows={Math.max(3, s.text.split("\n").length)}
               placeholder={
-                s.kind === "chorus" ? "የአዝማቹ መስመሮች…" : "የቁጥሩ መስመሮች…"
+                s.kind === "chorus" ? t("chorusPlaceholder") : t("versePlaceholder")
               }
               className="w-full resize-y bg-transparent px-3 py-2 font-serif leading-7 focus:outline-none"
             />
@@ -191,10 +193,10 @@ export function LyricsEditor({
 
       <div className="mt-3 flex gap-2">
         <button type="button" onClick={() => add("verse")} className="btn text-sm">
-          + ቁጥር ጨምር
+          {t("addVerse")}
         </button>
         <button type="button" onClick={() => add("chorus")} className="btn text-sm">
-          + አዝማች ጨምር
+          {t("addChorus")}
         </button>
       </div>
     </div>

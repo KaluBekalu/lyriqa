@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import type { Stanza } from "@/lib/lyrics";
 
 export function Presenter({
@@ -15,6 +16,7 @@ export function Presenter({
   stanzas: Stanza[];
   backHref: string;
 }) {
+  const t = useTranslations("song");
   const router = useRouter();
   const [i, setI] = useState(0);
   const [scale, setScale] = useState(1);
@@ -64,7 +66,7 @@ export function Presenter({
               e.stopPropagation();
               setScale((s) => Math.max(s - 0.1, 0.6));
             }}
-            aria-label="Smaller text"
+            aria-label={t("textSmaller")}
           >
             A−
           </button>
@@ -75,7 +77,7 @@ export function Presenter({
               e.stopPropagation();
               setScale((s) => Math.min(s + 0.1, 1.8));
             }}
-            aria-label="Larger text"
+            aria-label={t("textLarger")}
           >
             A+
           </button>
@@ -87,7 +89,7 @@ export function Presenter({
               router.push(backHref);
             }}
           >
-            ✕ ውጣ (Esc)
+            {t("exit")}
           </button>
         </span>
       </header>
@@ -96,7 +98,7 @@ export function Presenter({
         <div>
           {stanza.kind === "chorus" && (
             <p className="mb-6 text-sm uppercase tracking-[0.3em] text-accent">
-              አዝማች · Chorus
+              {t("chorus")}
             </p>
           )}
           <div
@@ -115,7 +117,7 @@ export function Presenter({
           <button
             key={j}
             type="button"
-            aria-label={`Stanza ${j + 1}`}
+            aria-label={t("stanza", { n: j + 1 })}
             onClick={(e) => {
               e.stopPropagation();
               setI(j);

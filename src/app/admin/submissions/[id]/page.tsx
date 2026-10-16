@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db";
 import { LyricsBody } from "@/components/LyricsBody";
 import { DiffView } from "@/components/admin/DiffView";
 import { ReviewButtons } from "@/components/admin/ReviewButtons";
-import { languageLabel } from "@/lib/format";
+import { getTranslations } from "next-intl/server";
 import { BackButton } from "@/components/BackButton";
 import type { CorrectionPayload, NewSongPayload } from "@/lib/review";
 
@@ -18,6 +18,7 @@ export default async function SubmissionDetailPage({
   });
   if (!submission) notFound();
 
+  const tLang = await getTranslations("languages");
   const isNew = submission.kind === "NEW_SONG";
   const p = submission.payload as unknown as NewSongPayload & CorrectionPayload;
 
@@ -46,7 +47,7 @@ export default async function SubmissionDetailPage({
             </div>
             <div>
               <dt className="text-muted">ቋንቋ</dt>
-              <dd>{languageLabel(p.language)}</dd>
+              <dd>{["AM", "TI", "OM"].includes(p.language) ? tLang(p.language as "AM" | "TI" | "OM") : p.language}</dd>
             </div>
           </>
         )}

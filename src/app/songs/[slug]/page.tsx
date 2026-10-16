@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
-import { formatDuration, languageLabel } from "@/lib/format";
+import { formatDuration } from "@/lib/format";
+import { getTranslations } from "next-intl/server";
 import { LyricsBody } from "@/components/LyricsBody";
 import { YouTubeEmbed } from "@/components/YouTubeEmbed";
 import { SongActions } from "@/components/SongActions";
@@ -37,6 +38,7 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
   const { slug } = await params;
   const song = await getSong(slug);
   if (!song) notFound();
+  const tLang = await getTranslations("languages");
 
   const otherAlbums = await prisma.album.findMany({
     where: { artistId: song.artistId, NOT: { id: song.albumId ?? "" } },
@@ -77,7 +79,7 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
             song.album?.year,
             song.trackNo ? `ትራክ ${song.trackNo}` : null,
             formatDuration(song.durationSec),
-            languageLabel(song.language),
+            ["AM", "TI", "OM"].includes(song.language) ? tLang(song.language as "AM" | "TI" | "OM") : song.language,
           ]
             .filter(Boolean)
             .join(" · ")}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 
 const FONT_KEY = "lyriqa:font";
 
@@ -11,6 +12,7 @@ const FONTS = [
 ] as const;
 
 export function FontSetting() {
+  const t = useTranslations("settings");
   const [current, setCurrent] = useState("menbere");
   const [open, setOpen] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -38,15 +40,15 @@ export function FontSetting() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         className="border border-paper/30 px-2 py-1 text-sm text-paper/80 hover:border-gold hover:text-gold"
-        aria-label="Font setting"
-        title="የፊደል ቅርጽ ይምረጡ"
+        aria-label={t("fontLabel")}
+        title={t("fontTitle")}
       >
         ፊደል <span className="text-xs">Aa</span>
       </button>
       {open && (
         <div className="absolute right-0 top-full z-30 mt-1 w-44 border border-rule bg-paper text-ink">
           <p className="border-b border-rule px-3 pb-1 pt-2 text-[0.6rem] uppercase tracking-[0.2em] text-muted">
-            የፊደል ቅርጽ · Typeface
+            {t("fontHeading")}
           </p>
           {FONTS.map((f) => (
             <button

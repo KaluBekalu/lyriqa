@@ -13,6 +13,88 @@
   },
   "common": {
     "back": "Back",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "confirmTitle": "Are you sure?",
+    "confirmOk": "Yes, continue"
+  },
+  "footer": {
+    "brand": "Lyriqa · ሊሪቃ",
+    "subtitle": "A community mezmur lyrics library",
+    "contribute": "Contribute",
+    "about": "About",
+    "rights": "Rights"
+  },
+  "pager": {
+    "prev": "Prev",
+    "next": "Next",
+    "pageOf": "Page <page></page> of <pages></pages>"
+  },
+  "badges": {
+    "song": "Song",
+    "artist": "Artist",
+    "album": "Album",
+    "noLyrics": "Lyrics soon",
+    "noLyricsTitle": "Lyrics pending rights clearance"
+  },
+  "settings": {
+    "fontLabel": "Font setting",
+    "fontTitle": "Choose typeface",
+    "fontHeading": "Typeface"
+  },
+  "search": {
+    "placeholder": "Search songs, artists, or lyrics… (Ge'ez or Latin)",
+    "placeholderCompact": "Search ( / )",
+    "ariaLabel": "Search",
+    "headingArtists": "Artists",
+    "headingSongs": "Songs",
+    "headingAlbums": "Albums",
+    "songCount": "{count} songs",
+    "viewAll": "View all results →",
+    "sortLabel": "Sort:",
+    "pageSizeLabel": "Per page:"
+  },
+  "song": {
+    "favorite": "☆ Save",
+    "favorited": "★ Favorited",
+    "present": "▣ Present",
+    "print": "⎙ Print",
+    "share": "⧉ Share",
+    "copied": "✓ Copied",
+    "suggestEdit": "✎ Suggest edit",
+    "textSizeTitle": "Lyrics text size",
+    "textSizeAria": "Lyrics text size",
+    "peekHidden": "Lyrics not yet published — click to view details",
+    "peekMore": "⋯ Click to read more",
+    "chorus": "Chorus",
+    "textSmaller": "Smaller text",
+    "textLarger": "Larger text",
+    "exit": "✕ Exit (Esc)",
+    "stanza": "Stanza {n}",
+    "howToHeading": "How to write:",
+    "howTo1": "Enter each verse as its own section — one line per row.",
+    "howTo2": "Mark the chorus as \"Chorus\" — it will appear styled differently on the page.",
+    "howTo3": "If a section repeats, choose ×2, ×3… — no need to write it again.",
+    "howTo4": "Drag sections or use ↑↓ to reorder them.",
+    "dragToReorder": "Drag to reorder",
+    "verse": "Verse",
+    "sectionTypeAria": "Section type",
+    "repeatCountAria": "Repeat count",
+    "repeatTitle": "How many times sung",
+    "moveUp": "Move up",
+    "moveDown": "Move down",
+    "duplicate": "Duplicate",
+    "delete": "Delete",
+    "versePlaceholder": "Verse lines…",
+    "chorusPlaceholder": "Chorus lines…",
+    "addVerse": "+ Add verse",
+    "addChorus": "+ Add chorus"
+  },
+  "languages": {
+    "AM": "Amharic",
+    "TI": "Tigrinya",
+    "OM": "Afaan Oromoo",
+    "tagAM": "Amharic",
+    "tagTI": "Tigrinya",
+    "tagOM": "Oromoo"
   }
 }
