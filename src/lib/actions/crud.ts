@@ -33,25 +33,13 @@ export async function upsertSong(formData: FormData): Promise<CrudResult> {
   const searchText = buildSearchText(title, titleLatin, artist.name, artist.nameLatin, body);
   const data = { title, titleLatin, body, language, youtubeUrl, artistId, albumId, trackNo, lyricsVisible, searchText };
 
-  const categoryIds = formData.getAll("categoryIds").map(String).filter(Boolean);
-
-  let songId = id;
   if (id) {
     await prisma.song.update({ where: { id }, data });
   } else {
     let slug = slugify(titleLatin ?? title);
     while (await prisma.song.findUnique({ where: { slug } })) slug = `${slug}-2`;
-    const created = await prisma.song.create({ data: { ...data, slug } });
-    songId = created.id;
+    await prisma.song.create({ data: { ...data, slug } });
   }
-
-  await prisma.$transaction([
-    prisma.songCategory.deleteMany({ where: { songId } }),
-    prisma.songCategory.createMany({
-      data: categoryIds.map((categoryId) => ({ songId, categoryId })),
-      skipDuplicates: true,
-    }),
-  ]);
 
   revalidatePath("/", "layout");
   return { ok: true };
@@ -107,9 +95,11 @@ export async function upsertCategory(formData: FormData): Promise<CrudResult> {
   if (id) {
     await prisma.category.update({ where: { id }, data: { name, nameLatin } });
   } else {
+    const groupId = String(formData.get("groupId") ?? "");
+    if (!groupId) return { error: "ቡድን ያስፈልጋል።" };
     let slug = slugify(nameLatin);
     while (await prisma.category.findUnique({ where: { slug } })) slug = `${slug}-2`;
-    await prisma.category.create({ data: { slug, name, nameLatin, groupId: 'seed-group-theme' } });
+    await prisma.category.create({ data: { slug, name, nameLatin, groupId } });
   }
   revalidatePath("/", "layout");
   return { ok: true };
@@ -119,6 +109,80 @@ export async function deleteCategory(id: string): Promise<CrudResult> {
   await requireAdmin();
   // join rows cascade; songs themselves are untouched
   await prisma.category.delete({ where: { id } });
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function upsertCategoryGroup(formData: FormData): Promise<CrudResult> {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const name = String(formData.get("name") ?? "").trim();
+  const nameLatin = String(formData.get("nameLatin") ?? "").trim();
+  const singleChoice = formData.get("singleChoice") === "on";
+  if (!name || !nameLatin) return { error: "ስም (ግዕዝ) እና Latin ስም ያስፈልጋሉ።" };
+
+  if (id) {
+    await prisma.categoryGroup.update({
+      where: { id },
+      data: { name, nameLatin, singleChoice },
+    });
+  } else {
+    let slug = slugify(nameLatin);
+    while (await prisma.categoryGroup.findUnique({ where: { slug } })) slug = `${slug}-2`;
+    await prisma.categoryGroup.create({ data: { slug, name, nameLatin, singleChoice } });
+  }
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function deleteCategoryGroup(id: string): Promise<CrudResult> {
+  await requireAdmin();
+  const count = await prisma.category.count({ where: { groupId: id } });
+  if (count > 0) {
+    return { error: `ቡድኑ ${count} ምድቦች አሉት — መጀመሪያ ምድቦቹን ይሰርዙ።` };
+  }
+  await prisma.categoryGroup.delete({ where: { id } });
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function addSongToCategory(
+  songId: string,
+  categoryId: string
+): Promise<CrudResult> {
+  await requireAdmin();
+  const category = await prisma.category.findUnique({
+    where: { id: categoryId },
+    include: { group: true },
+  });
+  if (!category) return { error: "ምድቡ አልተገኘም።" };
+
+  const existing = await prisma.songCategory.findUnique({
+    where: { songId_categoryId: { songId, categoryId } },
+  });
+  if (existing) return { ok: true }; // idempotent
+
+  if (category.group.singleChoice) {
+    // move: a song holds one category per single-choice group — atomically
+    await prisma.$transaction([
+      prisma.songCategory.deleteMany({
+        where: { songId, category: { groupId: category.groupId } },
+      }),
+      prisma.songCategory.create({ data: { songId, categoryId } }),
+    ]);
+  } else {
+    await prisma.songCategory.create({ data: { songId, categoryId } });
+  }
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function removeSongFromCategory(
+  songId: string,
+  categoryId: string
+): Promise<CrudResult> {
+  await requireAdmin();
+  await prisma.songCategory.deleteMany({ where: { songId, categoryId } });
   revalidatePath("/", "layout");
   return { ok: true };
 }
