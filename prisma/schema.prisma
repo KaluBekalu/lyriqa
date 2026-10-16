@@ -81,11 +81,22 @@ model Song {
   updatedAt   DateTime       @updatedAt
 }
 
+model CategoryGroup {
+  id           String     @id @default(cuid())
+  slug         String     @unique
+  name         String // ግዕዝ, e.g. ቅኝት
+  nameLatin    String // e.g. Scale
+  singleChoice Boolean    @default(false)
+  categories   Category[]
+}
+
 model Category {
   id        String         @id @default(cuid())
   slug      String         @unique
   name      String
   nameLatin String
+  group     CategoryGroup  @relation(fields: [groupId], references: [id])
+  groupId   String
   songs     SongCategory[]
 }
 

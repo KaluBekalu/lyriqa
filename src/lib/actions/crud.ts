@@ -109,7 +109,7 @@ export async function upsertCategory(formData: FormData): Promise<CrudResult> {
   } else {
     let slug = slugify(nameLatin);
     while (await prisma.category.findUnique({ where: { slug } })) slug = `${slug}-2`;
-    await prisma.category.create({ data: { slug, name, nameLatin } });
+    await prisma.category.create({ data: { slug, name, nameLatin, groupId: 'seed-group-theme' } });
   }
   revalidatePath("/", "layout");
   return { ok: true };

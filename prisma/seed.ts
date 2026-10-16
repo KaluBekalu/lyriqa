@@ -14,7 +14,7 @@ async function main() {
     await prisma.category.upsert({
       where: { slug: c.slug },
       update: { name: c.name, nameLatin: c.nameLatin },
-      create: c,
+      create: { ...c, groupId: 'seed-group-theme' },
     });
   }
 
