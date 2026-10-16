@@ -5,7 +5,11 @@
     "themes": "ምድቦች",
     "contribute": "አበርክት",
     "siteTitle": "Lyriqa",
-    "tagline": "ሊሪቃ · የመዝሙር ግጥሞች"
+    "tagline": "ሊሪቃ · የመዝሙር ግጥሞች",
+    "songsSub": "Songs",
+    "artistsSub": "Artists",
+    "themesSub": "Themes",
+    "contributeSub": "Contribute"
   },
   "common": {
     "back": "ተመለስ",

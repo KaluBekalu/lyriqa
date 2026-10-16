@@ -5,7 +5,11 @@
     "themes": "Themes",
     "contribute": "Contribute",
     "siteTitle": "Lyriqa",
-    "tagline": "Lyriqa · Mezmur Lyrics"
+    "tagline": "Lyriqa · Mezmur Lyrics",
+    "songsSub": "መዝሙሮች",
+    "artistsSub": "ዘማርያን",
+    "themesSub": "ምድቦች",
+    "contributeSub": "አበርክት"
   },
   "common": {
     "back": "Back",

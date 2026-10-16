@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { HeaderSearch } from "./HeaderSearch";
 import { FontSetting } from "./FontSetting";
+import { LocaleToggle } from "./LocaleToggle";
 
 const STROKE = {
   fill: "none",
@@ -44,15 +46,16 @@ const ICONS = {
 } as const;
 
 const NAV = [
-  { href: "/songs", label: "መዝሙሮች", sub: "Songs", icon: "songs" },
-  { href: "/artists", label: "ዘማርያን", sub: "Artists", icon: "artists" },
-  { href: "/categories", label: "ምድቦች", sub: "Themes", icon: "themes" },
-  { href: "/contribute", label: "አበርክት", sub: "Contribute", icon: "contribute" },
+  { href: "/songs", key: "songs", subKey: "songsSub", icon: "songs" },
+  { href: "/artists", key: "artists", subKey: "artistsSub", icon: "artists" },
+  { href: "/categories", key: "themes", subKey: "themesSub", icon: "themes" },
+  { href: "/contribute", key: "contribute", subKey: "contributeSub", icon: "contribute" },
 ] as const;
 
 export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
+  const t = useTranslations("nav");
   const isActive = (href: string) =>
     pathname === href || pathname.startsWith(`${href}/`);
 
@@ -93,7 +96,7 @@ export function SiteHeader() {
           </span>
           {!scrolled && (
             <span className="mt-1 block text-[0.7rem] uppercase tracking-[0.3em] text-gold">
-              ሊሪቃ · የመዝሙር ግጥሞች
+              {t("tagline")}
             </span>
           )}
         </Link>
@@ -108,8 +111,8 @@ export function SiteHeader() {
                 href={item.href}
                 className={`p-1 hover:text-gold ${isActive(item.href) ? "text-gold" : "text-paper/80"}`}
                 aria-current={isActive(item.href) ? "page" : undefined}
-                aria-label={`${item.label} · ${item.sub}`}
-                title={`${item.label} · ${item.sub}`}
+                aria-label={`${t(item.key)} · ${t(item.subKey)}`}
+                title={`${t(item.key)} · ${t(item.subKey)}`}
               >
                 {ICONS[item.icon]}
               </Link>
@@ -120,9 +123,9 @@ export function SiteHeader() {
                 className={`group leading-tight hover:text-gold ${isActive(item.href) ? "text-gold" : ""}`}
                 aria-current={isActive(item.href) ? "page" : undefined}
               >
-                <span className={`block text-sm font-medium ${isActive(item.href) ? "border-b-2 border-gold pb-0.5" : ""}`}>{item.label}</span>
+                <span className={`block text-sm font-medium ${isActive(item.href) ? "border-b-2 border-gold pb-0.5" : ""}`}>{t(item.key)}</span>
                 <span className="block text-[0.7rem] uppercase tracking-[0.15em] text-paper/60 group-hover:text-gold/70">
-                  {item.sub}
+                  {t(item.subKey)}
                 </span>
               </Link>
             )
@@ -138,6 +141,7 @@ export function SiteHeader() {
             <HeaderSearch />
           </div>
           {!scrolled && <FontSetting />}
+          <LocaleToggle />
         </div>
       </div>
 
@@ -151,7 +155,7 @@ export function SiteHeader() {
               className={`whitespace-nowrap py-1.5 text-base hover:text-gold ${isActive(item.href) ? "text-gold underline underline-offset-4" : ""}`}
               aria-current={isActive(item.href) ? "page" : undefined}
             >
-              {item.label}
+              {t(item.key)}
             </Link>
           ))}
         </nav>
@@ -164,7 +168,7 @@ export function SiteHeader() {
               href={item.href}
               className={`p-1 hover:text-gold ${isActive(item.href) ? "text-gold" : "text-paper/80"}`}
               aria-current={isActive(item.href) ? "page" : undefined}
-              aria-label={`${item.label} · ${item.sub}`}
+              aria-label={`${t(item.key)} · ${t(item.subKey)}`}
             >
               {ICONS[item.icon]}
             </Link>
