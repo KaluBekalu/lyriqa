@@ -137,6 +137,33 @@ All follow the existing pattern (`requireAdmin`, `CrudResult`,
 - Verify migration on dev DB: existing categories land in the Theme group,
   song counts unchanged.
 
+## Amendment (2026-10-16, post-UAT): card-based group drill-down
+
+UAT verdict on the first iteration: the flat admin page (inline edit forms for
+every group + always-visible add rows) is unusable. Redesign:
+
+- **Schema**: `CategoryGroup` and `Category` gain `createdAt DateTime
+  @default(now())` and optional `createdBy`/`createdById` → `AdminUser`
+  (named relations; nullable — seeded/pre-existing rows show "ዘር").
+  `AdminUser` gains the back-relations. Creator stamped on create only.
+- **`/admin/categories`**: card grid of groups — ግዕዝ + Latin name, ነጠላ-ምርጫ
+  badge, category count, distinct song count, created date, creator name.
+  Top form creates groups. Card: አርትዕ flips the card to an in-place edit
+  form; ሰርዝ confirms then deletes (server still refuses non-empty groups);
+  clicking the card title opens the group page.
+- **`/admin/categories/[groupId]`** (new): group header with inline rename +
+  single-choice toggle; category rows (name, Latin, song count, created,
+  creator) with inline rename (አርትዕ toggle) and ሰርዝ (confirm); "+ ምድብ ጨምር"
+  row; category row click → song page.
+- **`/admin/categories/[groupId]/[categoryId]`**: the existing song
+  management page relocated (old `/admin/categories/[id]` route removed —
+  Next.js forbids two dynamic names at one level). Gains breadcrumb
+  ምድቦች › group › category; delete redirects to the group page.
+- **E2E**: navigation flow updated (card → group page → category page);
+  behavioral assertions (single-choice move + hint, counts, public page)
+  unchanged.
+- Public site unchanged.
+
 ## Out of scope
 
 - Nested groups / subcategories.
