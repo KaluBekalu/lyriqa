@@ -1,0 +1,202 @@
+"use client";
+
+import { useRef, useState } from "react";
+import { parseLyrics } from "@/lib/lyrics";
+
+export type EditorSection = {
+  id: number;
+  kind: "verse" | "chorus";
+  text: string;
+  repeat: number; // 1 = sung once; N > 1 renders as (Nx) on the last line
+};
+
+let nextId = 1;
+function makeSection(partial?: Partial<EditorSection>): EditorSection {
+  return { id: nextId++, kind: "verse", text: "", repeat: 1, ...partial };
+}
+
+const REPEAT_RE = /\s*\((\d+|[፩-፱])\s*[xX×]\)\s*$/;
+const ETH_DIGITS: Record<string, number> = { "፩": 1, "፪": 2, "፫": 3, "፬": 4, "፭": 5, "፮": 6, "፯": 7, "፰": 8, "፱": 9 };
+
+/** Prefill: split an existing body into editor sections. */
+export function bodyToSections(body: string): EditorSection[] {
+  if (!body.trim()) return [makeSection()];
+  return parseLyrics(body).map((st) => {
+    let repeat = 1;
+    const lines = [...st.lines];
+    const last = lines[lines.length - 1] ?? "";
+    const m = last.match(REPEAT_RE);
+    if (m) {
+      repeat = ETH_DIGITS[m[1]] ?? parseInt(m[1], 10) ?? 1;
+      lines[lines.length - 1] = last.replace(REPEAT_RE, "").trim();
+    }
+    return makeSection({ kind: st.kind, text: lines.join("\n"), repeat });
+  });
+}
+
+/** Compile editor sections into the canonical body format. */
+export function sectionsToBody(sections: EditorSection[]): string {
+  return sections
+    .filter((s) => s.text.trim())
+    .map((s) => {
+      const lines = s.text
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean);
+      if (s.repeat > 1 && lines.length > 0) {
+        lines[lines.length - 1] = `${lines[lines.length - 1]} (${s.repeat}x)`;
+      }
+      const text = lines.join("\n");
+      return s.kind === "chorus" ? `[chorus]\n${text}` : text;
+    })
+    .join("\n\n");
+}
+
+export function LyricsEditor({
+  name,
+  initialBody = "",
+  error,
+}: {
+  name: string; // hidden form field name carrying the compiled body
+  initialBody?: string;
+  error?: string;
+}) {
+  const [sections, setSections] = useState<EditorSection[]>(() =>
+    bodyToSections(initialBody)
+  );
+  const dragFrom = useRef<number | null>(null);
+  const [dragOver, setDragOver] = useState<number | null>(null);
+
+  function update(id: number, patch: Partial<EditorSection>) {
+    setSections((ss) => ss.map((s) => (s.id === id ? { ...s, ...patch } : s)));
+  }
+  function remove(id: number) {
+    setSections((ss) => (ss.length > 1 ? ss.filter((s) => s.id !== id) : ss));
+  }
+  function add(kind: "verse" | "chorus") {
+    setSections((ss) => [...ss, makeSection({ kind })]);
+  }
+  function duplicate(id: number) {
+    setSections((ss) => {
+      const i = ss.findIndex((s) => s.id === id);
+      const copy = makeSection({ ...ss[i], id: undefined as never });
+      return [...ss.slice(0, i + 1), copy, ...ss.slice(i + 1)];
+    });
+  }
+  function move(from: number, to: number) {
+    setSections((ss) => {
+      if (to < 0 || to >= ss.length) return ss;
+      const next = [...ss];
+      const [item] = next.splice(from, 1);
+      next.splice(to, 0, item);
+      return next;
+    });
+  }
+
+  return (
+    <div>
+      {/* clear writing instructions */}
+      <div className="mb-4 border-l-2 border-gold bg-paper-deep/40 p-4 text-sm leading-6">
+        <p className="font-medium">እንዴት እንደሚጻፍ፦</p>
+        <ul className="mt-1 list-inside list-disc text-muted">
+          <li>እያንዳንዱን አንጓ (ቤት) እንደ የራሱ ክፍል ያስገቡ — በክፍሉ ውስጥ አንድ መስመር በአንድ ረድፍ።</li>
+          <li>አዝማቹን «አዝማች» ብለው ምልክት ያድርጉ — በገጹ ላይ በልዩ ቅርጽ ይታያል።</li>
+          <li>ክፍል የሚደጋገም ከሆነ ×2, ×3… ይምረጡ — እንደገና መጻፍ አያስፈልግም።</li>
+          <li>ክፍሎችን በመጎተት ወይም በ↑↓ ቅደም ተከተላቸውን ይቀይሩ።</li>
+        </ul>
+      </div>
+
+      <input type="hidden" name={name} value={sectionsToBody(sections)} />
+
+      <div className="flex flex-col gap-3">
+        {sections.map((s, i) => (
+          <div
+            key={s.id}
+            draggable
+            onDragStart={() => (dragFrom.current = i)}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setDragOver(i);
+            }}
+            onDragLeave={() => setDragOver(null)}
+            onDrop={(e) => {
+              e.preventDefault();
+              if (dragFrom.current !== null) move(dragFrom.current, i);
+              dragFrom.current = null;
+              setDragOver(null);
+            }}
+            className={`border-[1.5px] bg-paper ${
+              s.kind === "chorus" ? "border-accent" : "border-ink"
+            } ${dragOver === i ? "outline outline-2 outline-gold" : ""}`}
+          >
+            <div
+              className={`flex flex-wrap items-center gap-2 border-b px-3 py-1.5 ${
+                s.kind === "chorus"
+                  ? "border-accent/40 bg-accent/5"
+                  : "border-rule bg-paper-deep/40"
+              }`}
+            >
+              <span
+                className="cursor-grab select-none text-muted"
+                title="ይጎትቱ / drag to reorder"
+                aria-hidden
+              >
+                ⠿
+              </span>
+              <select
+                value={s.kind}
+                onChange={(e) =>
+                  update(s.id, { kind: e.target.value as "verse" | "chorus" })
+                }
+                className="border border-rule bg-paper px-2 py-0.5 text-sm"
+                aria-label="Section type"
+              >
+                <option value="verse">ግጥም · Verse</option>
+                <option value="chorus">አዝማች · Chorus</option>
+              </select>
+              <select
+                value={s.repeat}
+                onChange={(e) => update(s.id, { repeat: Number(e.target.value) })}
+                className="border border-rule bg-paper px-2 py-0.5 text-sm"
+                aria-label="Repeat count"
+                title="ስንት ጊዜ ይዘመራል"
+              >
+                {[1, 2, 3, 4, 5, 6].map((n) => (
+                  <option key={n} value={n}>
+                    {n === 1 ? "×1" : `×${n}`}
+                  </option>
+                ))}
+              </select>
+              <span className="ml-auto flex items-center gap-1 text-sm">
+                <button type="button" onClick={() => move(i, i - 1)} className="px-1.5 py-0.5 text-muted hover:text-accent" aria-label="Move up" title="ወደ ላይ">↑</button>
+                <button type="button" onClick={() => move(i, i + 1)} className="px-1.5 py-0.5 text-muted hover:text-accent" aria-label="Move down" title="ወደ ታች">↓</button>
+                <button type="button" onClick={() => duplicate(s.id)} className="px-1.5 py-0.5 text-muted hover:text-accent" aria-label="Duplicate section" title="ቅዳ">⧉</button>
+                <button type="button" onClick={() => remove(s.id)} className="px-1.5 py-0.5 text-muted hover:text-accent disabled:opacity-30" disabled={sections.length === 1} aria-label="Delete section" title="አስወግድ">✕</button>
+              </span>
+            </div>
+            <textarea
+              value={s.text}
+              onChange={(e) => update(s.id, { text: e.target.value })}
+              rows={Math.max(3, s.text.split("\n").length)}
+              placeholder={
+                s.kind === "chorus" ? "የአዝማቹ መስመሮች…" : "የአንጓው መስመሮች…"
+              }
+              className="w-full resize-y bg-transparent px-3 py-2 font-serif leading-7 focus:outline-none"
+            />
+          </div>
+        ))}
+      </div>
+
+      {error && <p className="mt-2 text-xs text-accent">{error}</p>}
+
+      <div className="mt-3 flex gap-2">
+        <button type="button" onClick={() => add("verse")} className="btn text-sm">
+          + ግጥም ጨምር
+        </button>
+        <button type="button" onClick={() => add("chorus")} className="btn text-sm">
+          + አዝማች ጨምር
+        </button>
+      </div>
+    </div>
+  );
+}

@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { submitContribution, type SubmitState } from "@/lib/actions/submit";
+import { LyricsEditor } from "./LyricsEditor";
 
 type Prefill = {
   songSlug?: string;
@@ -116,21 +117,14 @@ export function ContributeForm({ prefill = {} as Prefill }) {
       </div>
 
       <div>
-        <label className={labelCls} htmlFor="body">
+        <label className={labelCls}>
           ግጥም <span className="text-accent">*</span>
         </label>
-        <p className="mb-2 text-xs text-muted">
-          አንጓዎችን በባዶ መስመር ይለያዩ። የአዝማች አንጓ መጀመሪያ ላይ <code>[chorus]</code> ይጻፉ።
-        </p>
-        <textarea
-          id="body"
+        <LyricsEditor
           name="body"
-          rows={14}
-          defaultValue={prefill.body}
-          className={`${inputCls} font-serif leading-7`}
-          placeholder={"የመጀመሪያ አንጓ…\n\n[chorus]\nአዝማች…"}
+          initialBody={prefill.body ?? ""}
+          error={errors?.body}
         />
-        <Err errors={errors} k="body" />
       </div>
 
 

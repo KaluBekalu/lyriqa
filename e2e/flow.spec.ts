@@ -59,7 +59,7 @@ test("hidden lyrics leak nowhere public", async ({ page }) => {
     await expect(page.getByText(SNIPPET)).toHaveCount(0);
     // correction form: body must not prefill
     await page.goto("/contribute?song=atlelegnm");
-    await expect(page.getByLabel(/^ግጥም/)).toHaveValue("");
+    await expect(page.getByPlaceholder(/የአንጓው መስመሮች/).first()).toHaveValue("");
     // presenter redirects back to the song page
     await page.goto("/songs/atlelegnm/present");
     await expect(page).toHaveURL(/\/songs\/atlelegnm$/);
@@ -79,8 +79,11 @@ test("contribute → admin approve → published", async ({ page }) => {
   await page.getByLabel(/የመዝሙሩ ርዕስ/).fill(TITLE);
   await page.getByLabel(/ዘማሪ \/ መዘምራን/).fill(ARTIST);
   await page
-    .getByLabel(/^ግጥም/)
-    .fill("የመጀመሪያ መስመር\nሁለተኛ መስመር\n\n[chorus]\nአዝማች መስመር");
+    .getByPlaceholder(/የአንጓው መስመሮች/)
+    .first()
+    .fill("የመጀመሪያ መስመር\nሁለተኛ መስመር");
+  await page.getByRole("button", { name: "+ አዝማች ጨምር" }).click();
+  await page.getByPlaceholder(/የአዝማቹ መስመሮች/).fill("አዝማች መስመር");
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: /መዝሙሩን ላክ/ }).click();
   await expect(page.getByText(/እናመሰግናለን/)).toBeVisible();
