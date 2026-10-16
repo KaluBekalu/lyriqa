@@ -18,8 +18,8 @@ const sans = Noto_Sans_Ethiopic({
 
 export const metadata: Metadata = {
   title: {
-    default: "መዝሙር — Mezmur Lyrics",
-    template: "%s · መዝሙር",
+    default: "Lyrica — የመዝሙር ግጥሞች",
+    template: "%s · Lyrica",
   },
   description:
     "የመዝሙር ግጥሞች ቤተ መዛግብት — a community library of mezmur lyrics in Amharic, Tigrinya, and Afaan Oromoo.",

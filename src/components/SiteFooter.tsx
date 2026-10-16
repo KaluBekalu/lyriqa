@@ -7,7 +7,7 @@ export function SiteFooter() {
       <div className="bg-ink text-paper">
         <div className="mx-auto flex max-w-5xl flex-col gap-3 px-5 py-10 sm:flex-row sm:items-baseline sm:justify-between">
           <div>
-            <p className="font-serif text-xl font-bold">መዝሙር</p>
+            <p className="font-serif text-xl font-bold">Lyrica · ሊሪካ</p>
             <p className="mt-1 text-sm text-paper/60">
               የመዝሙር ግጥሞች ቤተ መዛግብት · a community mezmur lyrics library
             </p>

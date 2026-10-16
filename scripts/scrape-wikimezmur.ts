@@ -61,7 +61,16 @@ async function fetchCached(url: string): Promise<string | null> {
   await sleep(DELAY_MS);
   requestCount++;
   process.stderr.write(`GET [${requestCount}] ${url}\n`);
-  const res = await fetch(url, { headers: { "User-Agent": UA } });
+  let res: Response;
+  try {
+    res = await fetch(url, { headers: { "User-Agent": UA } });
+  } catch (e) {
+    // transient network/socket error — back off and retry indefinitely;
+    // the page cache makes restarts cheap so patience beats crashing
+    process.stderr.write(`  network error (${(e as Error).message}) — retrying in 20s\n`);
+    await sleep(20_000);
+    return fetchCached(url);
+  }
   if (res.status === 429 || res.status >= 500) {
     process.stderr.write(`  ${res.status} — backing off 30s\n`);
     await sleep(30_000);

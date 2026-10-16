@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { SignJWT, jwtVerify } from "jose";
 import { prisma } from "@/lib/db";
 
-const COOKIE = "mz_session";
+const COOKIE = "ly_session";
 const MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 
 function secret() {

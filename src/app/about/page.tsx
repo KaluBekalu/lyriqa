@@ -5,10 +5,10 @@ export const metadata = { title: "ስለ እኛ" };
 export default function AboutPage() {
   return (
     <div className="mx-auto max-w-2xl py-14">
-      <h1 className="font-serif text-3xl font-bold">ስለ መዝሙር</h1>
+      <h1 className="font-serif text-3xl font-bold">ስለ ሊሪካ · About Lyrica</h1>
       <div className="mt-6 flex flex-col gap-4 leading-8">
         <p>
-          <span className="font-serif">መዝሙር</span> የመዝሙር ግጥሞች ቤተ መዛግብት ነው —
+          <span className="font-serif">ሊሪካ (Lyrica)</span> የመዝሙር ግጥሞች ቤተ መዛግብት ነው —
           በአማርኛ፣ በትግርኛ እና በአፋን ኦሮሞ የተዘመሩ መዝሙሮችን ግጥም በቀላሉ ለማግኘት፣
           ለማንበብ እና ለማጋራት የተሠራ።
         </p>

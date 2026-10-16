@@ -14,10 +14,10 @@ export function SiteHeader() {
       <div className="mx-auto flex max-w-5xl items-center gap-8 px-5 py-4">
         <Link href="/" className="group shrink-0 leading-none">
           <span className="font-serif text-3xl font-bold tracking-tight text-paper group-hover:text-gold">
-            መዝሙር
+            Lyrica
           </span>
           <span className="mt-1 block text-[0.6rem] uppercase tracking-[0.35em] text-gold">
-            Mezmur · የግጥም ቤት
+            ሊሪካ · የመዝሙር ግጥሞች
           </span>
         </Link>
         <nav className="hidden flex-1 items-center gap-6 sm:flex">

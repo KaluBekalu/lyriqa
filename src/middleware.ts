@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { jwtVerify } from "jose";
 
-const COOKIE = "mz_session";
+const COOKIE = "ly_session";
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;

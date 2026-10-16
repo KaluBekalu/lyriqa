@@ -2,8 +2,8 @@
 
 // localStorage-backed favorites & collections. No accounts in v1.
 
-const FAV_KEY = "mezmur:favorites";
-const COL_KEY = "mezmur:collections";
+const FAV_KEY = "lyrica:favorites";
+const COL_KEY = "lyrica:collections";
 
 export type Collection = { name: string; slugs: string[] };
 
@@ -19,7 +19,7 @@ function read<T>(key: string, fallback: T): T {
 
 function write(key: string, value: unknown) {
   localStorage.setItem(key, JSON.stringify(value));
-  window.dispatchEvent(new Event("mezmur:favorites-changed"));
+  window.dispatchEvent(new Event("lyrica:favorites-changed"));
 }
 
 export function getFavorites(): string[] {

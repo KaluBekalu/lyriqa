@@ -88,8 +88,8 @@ function FavoritesInner() {
 
   useEffect(() => {
     refresh();
-    window.addEventListener("mezmur:favorites-changed", refresh);
-    return () => window.removeEventListener("mezmur:favorites-changed", refresh);
+    window.addEventListener("lyrica:favorites-changed", refresh);
+    return () => window.removeEventListener("lyrica:favorites-changed", refresh);
   }, [refresh]);
 
   const favSongs = useSongSummaries(favorites);

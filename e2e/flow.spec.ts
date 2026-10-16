@@ -51,7 +51,7 @@ test("contribute → admin approve → published", async ({ page }) => {
   // 2. Admin login
   await page.goto("/admin");
   await expect(page).toHaveURL(/\/admin\/login/);
-  await page.getByLabel("ኢሜይል").fill("admin@mezmur.local");
+  await page.getByLabel("ኢሜይል").fill("admin@lyrica.local");
   await page.getByLabel("የይለፍ ቃል").fill("change-me-now");
   await page.getByRole("button", { name: "ግባ" }).click();
   await expect(page.getByRole("heading", { name: "ዳሽቦርድ" })).toBeVisible();
