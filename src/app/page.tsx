@@ -36,7 +36,7 @@ export default async function HomePage() {
         <h1 className="mt-4 font-serif text-5xl font-bold leading-tight sm:text-7xl">
           መዝሙር <span className="text-accent">ፍለጋ</span>
         </h1>
-        <p className="mx-auto mt-5 max-w-xl text-lg text-muted">
+        <p className="mx-auto mt-5 max-w-xl font-serif text-lg text-muted">
           የመዝሙር ግጥሞች ቤተ መዛግብት — በአማርኛ፣ በትግርኛ እና በአፋን ኦሮሞ
         </p>
         <div className="mx-auto mt-10 max-w-xl">
