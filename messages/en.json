@@ -268,6 +268,121 @@
       "songNotFound": "Song not found."
     }
   },
+  "admin": {
+    "nav": {
+      "adminLabel": "Admin",
+      "logout": "Logout · {email}",
+      "dashboard": "Dashboard",
+      "submissions": "Submissions",
+      "songs": "Songs",
+      "artists": "Artists",
+      "categories": "Themes"
+    },
+    "dashboard": {
+      "heading": "Dashboard",
+      "pending": "Pending",
+      "songs": "Songs",
+      "artists": "Artists",
+      "albums": "Albums",
+      "recentTitle": "Recent Submissions",
+      "emptyPending": "Nothing pending. 🎉",
+      "kindNew": "New",
+      "kindCorrection": "Edit",
+      "anonymous": "Anonymous"
+    },
+    "login": {
+      "heading": "Admin Sign In",
+      "subtitle": "Admin sign in",
+      "emailLabel": "Email",
+      "passwordLabel": "Password",
+      "submitting": "Signing in…",
+      "submit": "Sign in",
+      "invalidCredentials": "Incorrect email or password."
+    },
+    "songs": {
+      "heading": "Songs",
+      "addNew": "+ New song",
+      "searchPlaceholder": "Search by title…",
+      "lyricsHidden": "Lyrics hidden",
+      "newTitle": "New Song",
+      "editTitle": "Edit · {title}"
+    },
+    "artists": {
+      "heading": "Artists",
+      "addNew": "+ New artist",
+      "typeChoir": "Choir",
+      "typeSinger": "Singer",
+      "songCount": "{n} songs",
+      "newTitle": "New Artist",
+      "editTitle": "Edit · {name}"
+    },
+    "categories": {
+      "heading": "Themes",
+      "subtitle": "Create, edit, and delete song themes. Assign themes to songs from the song edit page.",
+      "namePlaceholder": "e.g. Praise",
+      "addNew": "+ Add theme",
+      "songCount": "{n} songs",
+      "deleteTitle": "Delete theme?",
+      "deleteMessage": "«{name}» will be removed. The {count} songs in this theme will not be affected — they will only be unlinked."
+    },
+    "submissions": {
+      "heading": "Submissions",
+      "tabPending": "Pending",
+      "tabApproved": "Approved",
+      "tabRejected": "Rejected",
+      "empty": "Nothing here.",
+      "kindNewSong": "New song",
+      "kindCorrection": "Edit",
+      "deleted": "(deleted)",
+      "anonymous": "Anonymous",
+      "songDeleted": "(song deleted)",
+      "contributor": "Contributor",
+      "date": "Date",
+      "viewCurrent": "View current →",
+      "preview": "Preview",
+      "adminNote": "Admin note",
+      "originalDeleted": "The original song was deleted."
+    },
+    "forms": {
+      "title": "Title *",
+      "titleLatin": "Title (Latin)",
+      "artist": "Artist *",
+      "artistField": "Artist",
+      "album": "Album",
+      "trackNo": "Track #",
+      "language": "Language",
+      "categories": "Themes",
+      "lyricsVisible": "Lyrics visible to public (rights cleared)",
+      "lyrics": "Lyrics *",
+      "saving": "Saving…",
+      "save": "Save",
+      "delete": "Delete",
+      "deleteConfirm": "Yes, delete",
+      "deleteSongTitle": "Delete song?",
+      "deleteSongMessage": "This song will be permanently deleted from the database. This cannot be undone.",
+      "deleteArtistTitle": "Delete artist?",
+      "deleteArtistMessage": "The artist will be removed from the database (deletion blocked if they have songs).",
+      "nameGeez": "Name (Ge'ez) *",
+      "nameLatin": "Name (Latin) *",
+      "type": "Type",
+      "typeSinger": "Singer",
+      "typeChoir": "Choir",
+      "bio": "Bio",
+      "songRequired": "Title, lyrics, and artist are required.",
+      "artistNotFound": "Artist not found.",
+      "nameRequired": "Name and Latin name are required.",
+      "artistHasSongs": "Artist has {count} songs — move or delete them first.",
+      "categoryNameRequired": "Ge'ez and Latin names are required."
+    },
+    "review": {
+      "approve": "✓ Approve & publish",
+      "reject": "✕ Reject",
+      "notePlaceholder": "Reason (optional)…",
+      "confirmReject": "Confirm",
+      "diffBefore": "Current",
+      "diffAfter": "Proposed"
+    }
+  },
   "meta": {
     "songsTitle": "Songs",
     "songsDesc": "Browse all songs",

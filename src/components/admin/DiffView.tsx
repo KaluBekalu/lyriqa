@@ -6,7 +6,17 @@ function splitLines(s: string): string[] {
   return s.replace(/\r\n/g, "\n").split("\n");
 }
 
-export function DiffView({ before, after }: { before: string; after: string }) {
+export function DiffView({
+  before,
+  after,
+  beforeLabel = "Current",
+  afterLabel = "Proposed",
+}: {
+  before: string;
+  after: string;
+  beforeLabel?: string;
+  afterLabel?: string;
+}) {
   const a = splitLines(before);
   const b = splitLines(after);
   const len = Math.max(a.length, b.length);
@@ -19,10 +29,10 @@ export function DiffView({ before, after }: { before: string; after: string }) {
   return (
     <div className="grid grid-cols-2 gap-px border border-rule bg-rule font-serif text-sm leading-7">
       <div className="bg-paper px-3 py-1 text-xs font-sans uppercase tracking-[0.15em] text-muted">
-        አሁን ያለው
+        {beforeLabel}
       </div>
       <div className="bg-paper px-3 py-1 text-xs font-sans uppercase tracking-[0.15em] text-muted">
-        የቀረበው
+        {afterLabel}
       </div>
       {rows.map((r, i) => (
         <Row key={i} {...r} />
@@ -47,14 +57,14 @@ function Row({
           changed ? "bg-[#f7e5e2] text-[#7a2a20]" : "bg-paper"
         }`}
       >
-        {left || " "}
+        {left || " "}
       </div>
       <div
         className={`px-3 ${
           changed ? "bg-[#e8efe3] text-[#2f5426]" : "bg-paper"
         }`}
       >
-        {right || " "}
+        {right || " "}
       </div>
     </>
   );

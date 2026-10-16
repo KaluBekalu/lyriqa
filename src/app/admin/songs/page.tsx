@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import { prisma } from "@/lib/db";
+import { getTranslations } from "next-intl/server";
 
 export const metadata = { title: "Admin · Songs" };
 
@@ -10,6 +11,7 @@ export default async function AdminSongsPage({
 }: PageProps<"/admin/songs">) {
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
+  const t = await getTranslations("admin.songs");
 
   const songs = await prisma.song.findMany({
     where: q
@@ -28,12 +30,12 @@ export default async function AdminSongsPage({
   return (
     <div>
       <div className="flex items-baseline justify-between">
-        <h1 className="font-serif text-3xl font-bold">መዝሙሮች</h1>
+        <h1 className="font-serif text-3xl font-bold">{t("heading")}</h1>
         <Link
           href="/admin/songs/new"
           className="btn btn-primary"
         >
-          + አዲስ መዝሙር
+          {t("addNew")}
         </Link>
       </div>
 
@@ -42,7 +44,7 @@ export default async function AdminSongsPage({
           type="search"
           name="q"
           defaultValue={q}
-          placeholder="በርዕስ ፈልግ…"
+          placeholder={t("searchPlaceholder")}
           className="w-full border border-rule bg-white/60 px-3 py-2 text-sm focus:border-accent focus:outline-none"
         />
       </form>
@@ -58,7 +60,7 @@ export default async function AdminSongsPage({
               {s.title}
               {!s.lyricsVisible && (
                 <span className="ml-2 border border-ink/40 px-1.5 py-0.5 text-[0.65rem] text-muted">
-                  ግጥም ተደብቋል
+                  {t("lyricsHidden")}
                 </span>
               )}
             </span>

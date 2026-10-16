@@ -268,6 +268,121 @@
       "songNotFound": "መዝሙሩ አልተገኘም።"
     }
   },
+  "admin": {
+    "nav": {
+      "adminLabel": "አስተዳዳሪ",
+      "logout": "ውጣ · {email}",
+      "dashboard": "ዳሽቦርድ",
+      "submissions": "ገቢ አስተዋጽዎች",
+      "songs": "መዝሙሮች",
+      "artists": "ዘማርያን",
+      "categories": "ምድቦች"
+    },
+    "dashboard": {
+      "heading": "ዳሽቦርድ",
+      "pending": "በመጠባበቅ ላይ",
+      "songs": "መዝሙሮች",
+      "artists": "ዘማርያን",
+      "albums": "አልበሞች",
+      "recentTitle": "የቅርብ ጊዜ አስተዋጽዎች",
+      "emptyPending": "ምንም በመጠባበቅ ላይ የለም። 🎉",
+      "kindNew": "አዲስ",
+      "kindCorrection": "እርማት",
+      "anonymous": "ስም-አልባ"
+    },
+    "login": {
+      "heading": "አስተዳዳሪ መግቢያ",
+      "subtitle": "Admin sign in",
+      "emailLabel": "ኢሜይል",
+      "passwordLabel": "የይለፍ ቃል",
+      "submitting": "በመግባት ላይ…",
+      "submit": "ግባ",
+      "invalidCredentials": "የተሳሳተ ኢሜይል ወይም የይለፍ ቃል።"
+    },
+    "songs": {
+      "heading": "መዝሙሮች",
+      "addNew": "+ አዲስ መዝሙር",
+      "searchPlaceholder": "በርዕስ ፈልግ…",
+      "lyricsHidden": "ግጥም ተደብቋል",
+      "newTitle": "አዲስ መዝሙር",
+      "editTitle": "አርትዕ · {title}"
+    },
+    "artists": {
+      "heading": "ዘማርያን",
+      "addNew": "+ አዲስ ዘማሪ",
+      "typeChoir": "መዘምራን",
+      "typeSinger": "ዘማሪ",
+      "songCount": "{n} መዝሙር",
+      "newTitle": "አዲስ ዘማሪ",
+      "editTitle": "አርትዕ · {name}"
+    },
+    "categories": {
+      "heading": "ምድቦች",
+      "subtitle": "የመዝሙር ጭብጦችን ይፍጠሩ፣ ያርትዑ፣ ይሰርዙ። መዝሙር ላይ ምድብ መመደብ በመዝሙሩ አርትዕ ገጽ ነው።",
+      "namePlaceholder": "ለምሳሌ፦ የምስጋና",
+      "addNew": "+ ምድብ ጨምር",
+      "songCount": "{n} መዝሙር",
+      "deleteTitle": "ምድቡ ይሰረዝ?",
+      "deleteMessage": "«{name}» ይወገዳል። በምድቡ ያሉት {count} መዝሙሮች አይነኩም — ከምድቡ ብቻ ይላቀቃሉ።"
+    },
+    "submissions": {
+      "heading": "ገቢ አስተዋጽዎች",
+      "tabPending": "በመጠባበቅ",
+      "tabApproved": "የጸደቁ",
+      "tabRejected": "የተከለከሉ",
+      "empty": "ባዶ ነው።",
+      "kindNewSong": "አዲስ መዝሙር",
+      "kindCorrection": "እርማት",
+      "deleted": "(ተሰርዟል)",
+      "anonymous": "ስም-አልባ",
+      "songDeleted": "(መዝሙሩ ተሰርዟል)",
+      "contributor": "አስተዋጽዎ ያደረጉ",
+      "date": "ቀን",
+      "viewCurrent": "አሁን ያለውን ይመልከቱ →",
+      "preview": "ቅድመ-እይታ",
+      "adminNote": "የአስተዳዳሪ ማስታወሻ",
+      "originalDeleted": "የመጀመሪያው መዝሙር ተሰርዟል።"
+    },
+    "forms": {
+      "title": "ርዕስ *",
+      "titleLatin": "ርዕስ (Latin)",
+      "artist": "ዘማሪ *",
+      "artistField": "ዘማሪ",
+      "album": "አልበም",
+      "trackNo": "ትራክ #",
+      "language": "ቋንቋ",
+      "categories": "ምድቦች · Themes",
+      "lyricsVisible": "ግጥሙ ለሕዝብ ይታይ (መብት የተጣራ)",
+      "lyrics": "ግጥም *",
+      "saving": "በማስቀመጥ ላይ…",
+      "save": "አስቀምጥ",
+      "delete": "ሰርዝ",
+      "deleteConfirm": "አዎ፣ ሰርዝ",
+      "deleteSongTitle": "መዝሙሩ ይሰረዝ?",
+      "deleteSongMessage": "ይህ መዝሙር ከመዝገቡ ሙሉ በሙሉ ይወገዳል። ይህን መመለስ አይቻልም።",
+      "deleteArtistTitle": "ዘማሪው ይሰረዝ?",
+      "deleteArtistMessage": "ዘማሪው ከመዝገቡ ይወገዳል (መዝሙር ካለው መሰረዝ አይፈቀድም)።",
+      "nameGeez": "ስም (ግዕዝ) *",
+      "nameLatin": "Name (Latin) *",
+      "type": "ዓይነት",
+      "typeSinger": "ዘማሪ · Singer",
+      "typeChoir": "መዘምራን · Choir",
+      "bio": "አጭር መግለጫ",
+      "songRequired": "ርዕስ፣ ግጥም እና ዘማሪ ያስፈልጋሉ።",
+      "artistNotFound": "ዘማሪ አልተገኘም።",
+      "nameRequired": "ስም እና Latin ስም ያስፈልጋሉ።",
+      "artistHasSongs": "ዘማሪው {count} መዝሙር አለው — አስቀድሞ ያዛውሩ ወይም ይሰርዙ።",
+      "categoryNameRequired": "ስም (ግዕዝ) እና Latin ስም ያስፈልጋሉ።"
+    },
+    "review": {
+      "approve": "✓ አጽድቅ እና አትም",
+      "reject": "✕ ከልክል",
+      "notePlaceholder": "ምክንያት (አማራጭ)…",
+      "confirmReject": "አረጋግጥ",
+      "diffBefore": "አሁን ያለው",
+      "diffAfter": "የቀረበው"
+    }
+  },
   "meta": {
     "songsTitle": "መዝሙሮች",
     "songsDesc": "የሁሉም መዝሙሮች ዝርዝር",

@@ -19,6 +19,10 @@ export default async function SubmissionDetailPage({
   if (!submission) notFound();
 
   const tLang = await getTranslations("languages");
+  const t = await getTranslations("admin.submissions");
+  const tForms = await getTranslations("admin.forms");
+  const tReview = await getTranslations("admin.review");
+
   const isNew = submission.kind === "NEW_SONG";
   const p = submission.payload as unknown as NewSongPayload & CorrectionPayload;
 
@@ -28,53 +32,53 @@ export default async function SubmissionDetailPage({
         <BackButton fallback="/admin/submissions" />
       </div>
       <p className="text-xs uppercase tracking-[0.2em] text-muted">
-        {isNew ? "አዲስ መዝሙር" : "እርማት"} · {submission.status}
+        {isNew ? t("kindNewSong") : t("kindCorrection")} · {submission.status}
       </p>
       <h1 className="mt-1 font-serif text-3xl font-bold">
-        {isNew ? p.title : submission.song?.title ?? "(መዝሙሩ ተሰርዟል)"}
+        {isNew ? p.title : submission.song?.title ?? t("songDeleted")}
       </h1>
 
       <dl className="mt-4 grid max-w-xl grid-cols-2 gap-x-8 gap-y-2 border-b border-rule pb-4 text-sm">
         {isNew && (
           <>
             <div>
-              <dt className="text-muted">ዘማሪ</dt>
+              <dt className="text-muted">{tForms("artistField")}</dt>
               <dd>{p.artistName}</dd>
             </div>
             <div>
-              <dt className="text-muted">አልበም</dt>
+              <dt className="text-muted">{tForms("album")}</dt>
               <dd>{p.albumTitle || "—"}</dd>
             </div>
             <div>
-              <dt className="text-muted">ቋንቋ</dt>
+              <dt className="text-muted">{tForms("language")}</dt>
               <dd>{["AM", "TI", "OM"].includes(p.language) ? tLang(p.language as "AM" | "TI" | "OM") : p.language}</dd>
             </div>
           </>
         )}
         {!isNew && submission.song && (
           <div>
-            <dt className="text-muted">ዘማሪ</dt>
+            <dt className="text-muted">{tForms("artistField")}</dt>
             <dd>
               <Link
                 href={`/songs/${submission.song.slug}`}
                 className="text-accent hover:underline"
               >
-                {submission.song.artist.name} — አሁን ያለውን ይመልከቱ →
+                {submission.song.artist.name} — {t("viewCurrent")}
               </Link>
             </dd>
           </div>
         )}
         <div>
-          <dt className="text-muted">አስተዋጽዎ ያደረጉ</dt>
+          <dt className="text-muted">{t("contributor")}</dt>
           <dd>
-            {submission.contributorName || "ስም-አልባ"}
+            {submission.contributorName || t("anonymous")}
             {submission.contributorEmail && (
               <span className="text-muted"> · {submission.contributorEmail}</span>
             )}
           </dd>
         </div>
         <div>
-          <dt className="text-muted">ቀን</dt>
+          <dt className="text-muted">{t("date")}</dt>
           <dd>
             {new Intl.DateTimeFormat("en-GB", {
               dateStyle: "medium",
@@ -99,7 +103,7 @@ export default async function SubmissionDetailPage({
         )}
         {submission.adminNote && (
           <div className="col-span-2">
-            <dt className="text-muted">የአስተዳዳሪ ማስታወሻ</dt>
+            <dt className="text-muted">{t("adminNote")}</dt>
             <dd>{submission.adminNote}</dd>
           </div>
         )}
@@ -109,7 +113,7 @@ export default async function SubmissionDetailPage({
         {isNew ? (
           <div className="border border-rule p-6">
             <p className="mb-4 text-xs uppercase tracking-[0.2em] text-muted">
-              ቅድመ-እይታ
+              {t("preview")}
             </p>
             <LyricsBody body={p.body ?? ""} />
           </div>
@@ -117,9 +121,11 @@ export default async function SubmissionDetailPage({
           <DiffView
             before={submission.song.body}
             after={p.body?.trim() || submission.song.body}
+            beforeLabel={tReview("diffBefore")}
+            afterLabel={tReview("diffAfter")}
           />
         ) : (
-          <p className="text-sm text-muted">የመጀመሪያው መዝሙር ተሰርዟል።</p>
+          <p className="text-sm text-muted">{t("originalDeleted")}</p>
         )}
       </div>
 

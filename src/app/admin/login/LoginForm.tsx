@@ -1,12 +1,14 @@
 "use client";
 
 import { useActionState } from "react";
+import { useTranslations } from "next-intl";
 import { login, type LoginState } from "@/lib/actions/auth";
 
 const inputCls =
   "w-full border border-rule bg-white/60 px-3 py-2 text-sm focus:border-accent focus:outline-none";
 
 export function LoginForm({ from }: { from: string }) {
+  const t = useTranslations("admin.login");
   const [state, formAction, pending] = useActionState<LoginState, FormData>(
     login,
     {}
@@ -22,13 +24,13 @@ export function LoginForm({ from }: { from: string }) {
       )}
       <div>
         <label className="mb-1 block text-sm" htmlFor="email">
-          ኢሜይል
+          {t("emailLabel")}
         </label>
         <input id="email" name="email" type="email" required className={inputCls} />
       </div>
       <div>
         <label className="mb-1 block text-sm" htmlFor="password">
-          የይለፍ ቃል
+          {t("passwordLabel")}
         </label>
         <input
           id="password"
@@ -43,7 +45,7 @@ export function LoginForm({ from }: { from: string }) {
         disabled={pending}
         className="btn btn-primary px-6 py-2.5 disabled:opacity-50"
       >
-        {pending ? "በመግባት ላይ…" : "ግባ"}
+        {pending ? t("submitting") : t("submit")}
       </button>
     </form>
   );

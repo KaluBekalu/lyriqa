@@ -3,10 +3,13 @@ export const dynamic = "force-dynamic";
 import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { SectionHeading } from "@/components/SectionHeading";
+import { getTranslations } from "next-intl/server";
 
 export const metadata = { title: "Admin" };
 
 export default async function AdminDashboard() {
+  const t = await getTranslations("admin.dashboard");
+
   const [pending, songs, artists, albums, recent] = await Promise.all([
     prisma.submission.count({ where: { status: "PENDING" } }),
     prisma.song.count(),
@@ -29,7 +32,7 @@ export default async function AdminDashboard() {
 
   return (
     <div>
-      <h1 className="font-serif text-3xl font-bold">ዳሽቦርድ</h1>
+      <h1 className="font-serif text-3xl font-bold">{t("heading")}</h1>
 
       <div className="mt-8 grid gap-4 sm:grid-cols-4">
         <Link href="/admin/submissions" className="block">
@@ -39,18 +42,18 @@ export default async function AdminDashboard() {
             }`}
           >
             <p className="font-serif text-3xl font-bold text-accent">{pending}</p>
-            <p className="mt-1 text-sm text-muted">በመጠባበቅ ላይ</p>
+            <p className="mt-1 text-sm text-muted">{t("pending")}</p>
           </div>
         </Link>
-        {stat(songs, "መዝሙሮች")}
-        {stat(artists, "ዘማርያን")}
-        {stat(albums, "አልበሞች")}
+        {stat(songs, t("songs"))}
+        {stat(artists, t("artists"))}
+        {stat(albums, t("albums"))}
       </div>
 
       <section className="mt-12 max-w-3xl">
-        <SectionHeading title="የቅርብ ጊዜ አስተዋጽዎች" sub="Pending queue" />
+        <SectionHeading title={t("recentTitle")} sub="Pending queue" />
         {recent.length === 0 && (
-          <p className="py-8 text-sm text-muted">ምንም በመጠባበቅ ላይ የለም። 🎉</p>
+          <p className="py-8 text-sm text-muted">{t("emptyPending")}</p>
         )}
         {recent.map((s) => {
           const p = s.payload as { title?: string };
@@ -62,14 +65,14 @@ export default async function AdminDashboard() {
             >
               <span>
                 <span className="mr-2 border border-rule px-1.5 py-0.5 text-[0.65rem] uppercase text-muted">
-                  {s.kind === "NEW_SONG" ? "አዲስ" : "እርማት"}
+                  {s.kind === "NEW_SONG" ? t("kindNew") : t("kindCorrection")}
                 </span>
                 <span className="font-serif">
                   {s.kind === "CORRECTION" ? s.song?.title : p.title}
                 </span>
               </span>
               <span className="shrink-0 text-xs text-muted">
-                {s.contributorName || "ስም-አልባ"} ·{" "}
+                {s.contributorName || t("anonymous")} ·{" "}
                 {new Intl.DateTimeFormat("en-GB", {
                   day: "numeric",
                   month: "short",
