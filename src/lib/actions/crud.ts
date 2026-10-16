@@ -86,7 +86,7 @@ export async function deleteArtist(id: string): Promise<CrudResult> {
 }
 
 export async function upsertCategory(formData: FormData): Promise<CrudResult> {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const id = String(formData.get("id") ?? "");
   const name = String(formData.get("name") ?? "").trim();
   const nameLatin = String(formData.get("nameLatin") ?? "").trim();
@@ -99,7 +99,7 @@ export async function upsertCategory(formData: FormData): Promise<CrudResult> {
     if (!groupId) return { error: "ቡድን ያስፈልጋል።" };
     let slug = slugify(nameLatin);
     while (await prisma.category.findUnique({ where: { slug } })) slug = `${slug}-2`;
-    await prisma.category.create({ data: { slug, name, nameLatin, groupId } });
+    await prisma.category.create({ data: { slug, name, nameLatin, groupId, createdById: admin.id } });
   }
   revalidatePath("/", "layout");
   return { ok: true };
@@ -114,7 +114,7 @@ export async function deleteCategory(id: string): Promise<CrudResult> {
 }
 
 export async function upsertCategoryGroup(formData: FormData): Promise<CrudResult> {
-  await requireAdmin();
+  const admin = await requireAdmin();
   const id = String(formData.get("id") ?? "");
   const name = String(formData.get("name") ?? "").trim();
   const nameLatin = String(formData.get("nameLatin") ?? "").trim();
@@ -129,7 +129,9 @@ export async function upsertCategoryGroup(formData: FormData): Promise<CrudResul
   } else {
     let slug = slugify(nameLatin);
     while (await prisma.categoryGroup.findUnique({ where: { slug } })) slug = `${slug}-2`;
-    await prisma.categoryGroup.create({ data: { slug, name, nameLatin, singleChoice } });
+    await prisma.categoryGroup.create({
+      data: { slug, name, nameLatin, singleChoice, createdById: admin.id },
+    });
   }
   revalidatePath("/", "layout");
   return { ok: true };

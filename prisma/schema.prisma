@@ -87,17 +87,23 @@ model CategoryGroup {
   name         String // ግዕዝ, e.g. ቅኝት
   nameLatin    String // e.g. Scale
   singleChoice Boolean    @default(false)
+  createdAt    DateTime   @default(now())
+  createdBy    AdminUser? @relation("CategoryGroupCreator", fields: [createdById], references: [id])
+  createdById  String?
   categories   Category[]
 }
 
 model Category {
-  id        String         @id @default(cuid())
-  slug      String         @unique
-  name      String
-  nameLatin String
-  group     CategoryGroup  @relation(fields: [groupId], references: [id])
-  groupId   String
-  songs     SongCategory[]
+  id          String         @id @default(cuid())
+  slug        String         @unique
+  name        String
+  nameLatin   String
+  group       CategoryGroup  @relation(fields: [groupId], references: [id])
+  groupId     String
+  createdAt   DateTime       @default(now())
+  createdBy   AdminUser?     @relation("CategoryCreator", fields: [createdById], references: [id])
+  createdById String?
+  songs       SongCategory[]
 }
 
 model SongCategory {
@@ -125,8 +131,10 @@ model Submission {
 }
 
 model AdminUser {
-  id           String @id @default(cuid())
-  email        String @unique
-  passwordHash String
-  name         String
+  id                    String          @id @default(cuid())
+  email                 String          @unique
+  passwordHash          String
+  name                  String
+  createdCategoryGroups CategoryGroup[] @relation("CategoryGroupCreator")
+  createdCategories     Category[]      @relation("CategoryCreator")
 }
