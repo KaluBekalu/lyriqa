@@ -1,15 +1,31 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/db";
 import { formatDuration } from "@/lib/format";
 import { AlbumCover } from "@/components/AlbumCover";
 import { BackButton } from "@/components/BackButton";
 import { SongPeek } from "@/components/SongPeek";
 
+export async function generateMetadata({
+  params,
+}: PageProps<"/albums/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const album = await prisma.album.findUnique({ where: { slug }, include: { artist: true } });
+  if (!album) return {};
+  const tMeta = await getTranslations("meta");
+  return {
+    title: `${album.title} — ${album.artist.name}`,
+    description: tMeta("albumDesc", { title: album.title, artist: album.artist.name }),
+  };
+}
+
 export default async function AlbumPage({
   params,
 }: PageProps<"/albums/[slug]">) {
   const { slug } = await params;
+  const t = await getTranslations("albumPage");
   const album = await prisma.album.findUnique({
     where: { slug },
     include: { artist: true, songs: { orderBy: { trackNo: "asc" } } },
@@ -27,7 +43,7 @@ export default async function AlbumPage({
         </div>
         <div className="sm:col-span-3">
           <p className="text-xs uppercase tracking-[0.2em] text-muted">
-            አልበም · Album {album.year && `· ${album.year}`}
+            {t("label")}{album.year && ` · ${album.year}`}
           </p>
           <h1 className="mt-1 font-serif text-4xl font-bold">{album.title}</h1>
           {album.titleLatin && (
@@ -43,25 +59,25 @@ export default async function AlbumPage({
           </p>
 
           <div className="mt-8 max-w-2xl">
-            {album.songs.map((t) => (
+            {album.songs.map((track) => (
               <div
-                key={t.slug}
+                key={track.slug}
                 className="row-hover group relative -mx-3 flex items-baseline gap-3 border-b border-rule px-3 py-2.5"
               >
                 <span className="w-6 shrink-0 text-right text-xs text-muted">
-                  {t.trackNo ?? "·"}
+                  {track.trackNo ?? "·"}
                 </span>
-                <SongPeek slug={t.slug}>
+                <SongPeek slug={track.slug}>
                   <Link
-                  href={`/songs/${t.slug}`}
+                  href={`/songs/${track.slug}`}
                   className="font-serif group-hover:text-accent after:absolute after:inset-0 after:content-['']"
                 >
-                  {t.title}
+                  {track.title}
                 </Link>
                   </SongPeek>
-                {t.youtubeUrl && <span className="text-xs text-accent">♪</span>}
+                {track.youtubeUrl && <span className="text-xs text-accent">♪</span>}
                 <span className="ml-auto shrink-0 text-xs text-muted">
-                  {formatDuration(t.durationSec)}
+                  {formatDuration(track.durationSec)}
                 </span>
               </div>
             ))}

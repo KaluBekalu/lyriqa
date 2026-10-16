@@ -23,28 +23,28 @@ export function validateSubmission(f: SubmissionFields): ValidationResult {
 
   if (f.website && f.website.trim() !== "") {
     // Honeypot tripped — pretend-generic error, don't help the bot.
-    return { ok: false, errors: { form: "Submission rejected." } };
+    return { ok: false, errors: { form: "errors.honeypot" } };
   }
 
-  if (!f.title.trim()) errors.title = "ርዕስ ያስፈልጋል";
+  if (!f.title.trim()) errors.title = "errors.titleRequired";
   if (f.kind === "NEW_SONG" && !f.artistName.trim())
-    errors.artistName = "የዘማሪ ስም ያስፈልጋል";
-  if (!LANGUAGES.includes(f.language)) errors.language = "ቋንቋ ይምረጡ";
+    errors.artistName = "errors.artistRequired";
+  if (!LANGUAGES.includes(f.language)) errors.language = "errors.languageRequired";
   if (!f.rightsAffirmed)
-    errors.rightsAffirmed = "ግጥሙን የማጋራት መብት እንዳለዎት ያረጋግጡ";
+    errors.rightsAffirmed = "errors.rightsRequired";
 
   const lines = f.body.trim().split("\n").filter((l) => l.trim());
-  if (lines.length < 2) errors.body = "ቢያንስ ሁለት መስመር ግጥም ያስገቡ";
+  if (lines.length < 2) errors.body = "errors.bodyTooShort";
 
   if (f.youtubeUrl && f.youtubeUrl.trim()) {
     if (!/^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(f.youtubeUrl.trim())) {
-      errors.youtubeUrl = "የያዩቲዩብ አገናኝ ብቻ";
+      errors.youtubeUrl = "errors.invalidYoutube";
     }
   }
 
   if (f.contributorEmail && f.contributorEmail.trim()) {
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.contributorEmail.trim())) {
-      errors.contributorEmail = "ትክክለኛ ኢሜይል ያስገቡ";
+      errors.contributorEmail = "errors.invalidEmail";
     }
   }
 

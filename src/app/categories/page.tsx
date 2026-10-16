@@ -1,11 +1,16 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/db";
 
-export const metadata = { title: "ምድቦች" };
+export async function generateMetadata() {
+  const t = await getTranslations("meta");
+  return { title: t("categoriesTitle"), description: t("categoriesDesc") };
+}
 
 export default async function CategoriesPage() {
+  const t = await getTranslations("categoriesPage");
   const categories = await prisma.category.findMany({
     include: { _count: { select: { songs: true } } },
     orderBy: { songs: { _count: "desc" } },
@@ -13,8 +18,8 @@ export default async function CategoriesPage() {
 
   return (
     <div className="py-10">
-      <h1 className="font-serif text-3xl font-bold">ምድቦች</h1>
-      <p className="mt-1 text-sm text-muted">መዝሙሮችን በጭብጥ ያስሱ</p>
+      <h1 className="font-serif text-3xl font-bold">{t("heading")}</h1>
+      <p className="mt-1 text-sm text-muted">{t("subtitle")}</p>
       <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {categories.map((c) => (
           <Link
@@ -29,7 +34,7 @@ export default async function CategoriesPage() {
             <p className="mt-1 text-xs uppercase tracking-[0.15em] text-muted">
               {c.nameLatin}
             </p>
-            <p className="mt-3 text-sm text-muted">{c._count.songs} መዝሙሮች</p>
+            <p className="mt-3 text-sm text-muted">{t("songCount", { count: c._count.songs })}</p>
           </Link>
         ))}
       </div>

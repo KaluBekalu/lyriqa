@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { InstantSearch } from "@/components/InstantSearch";
 import { SectionHeading } from "@/components/SectionHeading";
 import { SongRow } from "@/components/SongRow";
@@ -8,6 +9,7 @@ import { coverColors } from "@/lib/cover";
 import { prisma } from "@/lib/db";
 
 export default async function HomePage() {
+  const t = await getTranslations("home");
   const [recent, artists, categories, counts] = await Promise.all([
     prisma.song.findMany({
       orderBy: { createdAt: "desc" },
@@ -34,10 +36,10 @@ export default async function HomePage() {
           ፨ ፨ ፨
         </p>
         <h1 className="mt-4 font-serif text-5xl font-bold leading-tight sm:text-7xl">
-          መዝሙር <span className="text-accent">ፍለጋ</span>
+          {t("heroTitle1")} <span className="text-accent">{t("heroTitleAccent")}</span>
         </h1>
         <p className="mx-auto mt-5 font-serif text-lg text-muted text-nowrap! w-max">
-          የመዝሙር ግጥሞች ቤተ መዛግብት — በአማርኛ፣ በትግርኛ እና በአፋን ኦሮሞ
+          {t("heroSubtitle")}
         </p>
         <div className="mx-auto mt-10 max-w-xl">
           <InstantSearch />
@@ -45,12 +47,12 @@ export default async function HomePage() {
 
         <div className="mx-auto mt-12 flex max-w-lg items-stretch justify-center">
           {[
-            [songCount, "መዝሙሮች"],
-            [artistCount, "ዘማርያን"],
-            [albumCount, "አልበሞች"],
+            [songCount, t("statsSongs")],
+            [artistCount, t("statsArtists")],
+            [albumCount, t("statsAlbums")],
           ].map(([n, label], i) => (
             <div
-              key={label}
+              key={String(label)}
               className={`flex-1 px-6 py-3 ${i > 0 ? "border-l-[1.5px] border-ink/20" : ""}`}
             >
               <p className="font-serif text-3xl font-bold text-accent">{n}</p>
@@ -64,18 +66,18 @@ export default async function HomePage() {
 
       <div className="grid gap-14 pb-10 sm:grid-cols-5">
         <section className="sm:col-span-3">
-          <SectionHeading title="የቅርብ ጊዜ መዝሙሮች" sub="Recently added" />
+          <SectionHeading title={t("recentTitle")} sub={t("recentSub")} />
           {recent.map((s, i) => (
             <SongRow key={s.slug} song={s} index={i + 1} showLanguage />
           ))}
           <Link href="/songs" className="btn mt-6">
-            ሁሉንም መዝሙሮች ይመልከቱ →
+            {t("viewAllSongs")}
           </Link>
         </section>
 
         <div className="flex flex-col gap-12 sm:col-span-2">
           <section>
-            <SectionHeading title="ዘማርያን" sub="Artists" />
+            <SectionHeading title={t("artistsTitle")} sub={t("artistsSub")} />
             {artists.map((a) => {
               const { bg, fg } = coverColors(a.slug);
               return (
@@ -94,18 +96,18 @@ export default async function HomePage() {
                     {a.name}
                   </span>
                   <span className="ml-auto text-xs text-muted">
-                    {a._count.songs} መዝሙር
+                    {t("artistSongCount", { count: a._count.songs })}
                   </span>
                 </Link>
               );
             })}
             <Link href="/artists" className="btn mt-5">
-              ሁሉም ዘማርያን →
+              {t("viewAllArtists")}
             </Link>
           </section>
 
           <section>
-            <SectionHeading title="ምድቦች" sub="Themes" />
+            <SectionHeading title={t("categoriesTitle")} sub={t("categoriesSub")} />
             <div className="flex flex-wrap gap-2.5">
               {categories.map((c) => (
                 <Link key={c.slug} href={`/categories/${c.slug}`} className="chip">

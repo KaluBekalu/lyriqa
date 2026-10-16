@@ -1,17 +1,22 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/db";
 import { normalizeForSearch } from "@/lib/translit";
 import { Pager, parsePage } from "@/components/Pager";
 import { ListControls, parsePageSize } from "@/components/ListControls";
 import type { Prisma } from "@/generated/prisma/client";
 
-export const metadata = { title: "ዘማርያን" };
+export async function generateMetadata() {
+  const t = await getTranslations("meta");
+  return { title: t("artistsTitle"), description: t("artistsDesc") };
+}
 
 export default async function ArtistsPage({
   searchParams,
 }: PageProps<"/artists">) {
+  const t = await getTranslations("artistsPage");
   const sp = await searchParams;
   const sort = sp.sort === "latin" ? "latin" : "geez";
   const type =
@@ -66,9 +71,9 @@ export default async function ArtistsPage({
   return (
     <div className="py-10">
       <div className="flex items-baseline justify-between gap-4">
-        <h1 className="font-serif text-3xl font-bold">ዘማርያን</h1>
+        <h1 className="font-serif text-3xl font-bold">{t("heading")}</h1>
         <p className="text-sm text-muted">
-          {q ? `“${q}” — ${total} ውጤቶች` : `${total} ዘማርያን እና መዘምራን`}
+          {q ? t("queryCount", { q, total }) : t("resultCount", { total })}
         </p>
       </div>
 
@@ -79,7 +84,7 @@ export default async function ArtistsPage({
           sort={sort}
           pageSize={pageSize}
           q={q}
-          searchPlaceholder="ዘማሪ ፈልግ… (ግዕዝ ወይም ላቲን)"
+          searchPlaceholder={t("searchPlaceholder")}
         />
       </div>
 
@@ -88,19 +93,19 @@ export default async function ArtistsPage({
           href={`/artists${qs({ type: null, page: null })}`}
           className={`chip ${type === "" ? "chip-active" : ""}`}
         >
-          ሁሉም
+          {t("filterAll")}
         </Link>
         <Link
           href={`/artists${qs({ type: "SINGER", page: null })}`}
           className={`chip ${type === "SINGER" ? "chip-active" : ""}`}
         >
-          ዘማርያን
+          {t("filterSinger")}
         </Link>
         <Link
           href={`/artists${qs({ type: "CHOIR", page: null })}`}
           className={`chip ${type === "CHOIR" ? "chip-active" : ""}`}
         >
-          መዘምራን
+          {t("filterChoir")}
         </Link>
       </div>
 
@@ -124,19 +129,20 @@ export default async function ArtistsPage({
                 <span className="ml-2 text-sm text-muted">{sub}</span>
                 {a.type === "CHOIR" && (
                   <span className="ml-2 border border-green px-1.5 py-0.5 text-[0.65rem] text-green">
-                    መዘምራን
+                    {t("choirBadge")}
                   </span>
                 )}
               </div>
               <span className="shrink-0 text-xs text-muted">
-                {a._count.songs} መዝሙር
-                {a._count.albums > 0 && ` · ${a._count.albums} አልበም`}
+                {a._count.albums > 0
+                  ? t("songAlbumCount", { songs: a._count.songs, albums: a._count.albums })
+                  : t("songCount", { songs: a._count.songs })}
               </span>
             </div>
           );
         })}
         {artists.length === 0 && (
-          <p className="py-16 text-center text-muted">ምንም ዘማሪ አልተገኘም</p>
+          <p className="py-16 text-center text-muted">{t("empty")}</p>
         )}
         <Pager
           page={page}
