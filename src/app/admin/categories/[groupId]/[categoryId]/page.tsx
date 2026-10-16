@@ -11,13 +11,13 @@ export const metadata = { title: "Admin · ምድብ" };
 export default async function AdminCategoryDetailPage({
   params,
   searchParams,
-}: PageProps<"/admin/categories/[id]">) {
-  const { id } = await params;
+}: PageProps<"/admin/categories/[groupId]/[categoryId]">) {
+  const { groupId, categoryId } = await params;
   const sp = await searchParams;
   const q = typeof sp.q === "string" ? sp.q.trim() : "";
 
   const category = await prisma.category.findUnique({
-    where: { id },
+    where: { id: categoryId },
     include: {
       group: true,
       songs: {
@@ -27,7 +27,7 @@ export default async function AdminCategoryDetailPage({
       },
     },
   });
-  if (!category) notFound();
+  if (!category || category.groupId !== groupId) notFound();
 
   // Search candidates: match title/searchText, not already in this category.
   // For single-choice groups, also load each hit's current category within
@@ -41,7 +41,7 @@ export default async function AdminCategoryDetailPage({
             { titleLatin: { contains: normalized, mode: "insensitive" } },
             { searchText: { contains: normalized } },
           ],
-          categories: { none: { categoryId: id } },
+          categories: { none: { categoryId } },
         },
         take: 20,
         orderBy: { title: "asc" },
@@ -58,13 +58,14 @@ export default async function AdminCategoryDetailPage({
   return (
     <div>
       <div className="mb-5">
-        <BackButton fallback="/admin/categories" />
+        <BackButton fallback={`/admin/categories/${groupId}`} />
       </div>
       <CategoryDetail
         category={{
           id: category.id,
           name: category.name,
           nameLatin: category.nameLatin,
+          groupId: category.groupId,
           groupName: category.group.name,
           singleChoice: category.group.singleChoice,
         }}

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import {
   upsertCategory,
   deleteCategory,
@@ -32,6 +33,7 @@ export function CategoryDetail({
     id: string;
     name: string;
     nameLatin: string;
+    groupId: string;
     groupName: string;
     singleChoice: boolean;
   };
@@ -58,7 +60,13 @@ export function CategoryDetail({
   return (
     <div className="max-w-2xl">
       <p className="text-xs uppercase tracking-[0.2em] text-muted">
-        {category.groupName} · {category.nameLatin}
+        <Link href="/admin/categories" className="hover:text-accent">ምድቦች</Link>
+        {" › "}
+        <Link href={`/admin/categories/${category.groupId}`} className="hover:text-accent">
+          {category.groupName}
+        </Link>
+        {" › "}
+        {category.nameLatin}
         {category.singleChoice && " · ነጠላ ምርጫ"}
       </p>
 
@@ -176,7 +184,7 @@ export function CategoryDetail({
           start(async () => {
             const res = await deleteCategory(category.id);
             if (res.error) setError(res.error);
-            else router.push("/admin/categories");
+            else router.push(`/admin/categories/${category.groupId}`);
           });
         }}
       />
