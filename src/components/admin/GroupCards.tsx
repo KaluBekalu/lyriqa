@@ -46,6 +46,7 @@ export function GroupCards({ groups }: { groups: Group[] }) {
 
   const groupForm = (g?: Group) => (
     <form
+      key={g?.id ?? "create"}
       action={(fd) =>
         run(() => upsertCategoryGroup(fd), () => (g ? setEditingId(null) : setCreating(false)))
       }
@@ -131,7 +132,10 @@ export function GroupCards({ groups }: { groups: Group[] }) {
                   <button
                     type="button"
                     disabled={pending}
-                    onClick={() => setEditingId(g.id)}
+                    onClick={() => {
+                      setError("");
+                      setEditingId(g.id);
+                    }}
                     className="btn text-sm disabled:opacity-50"
                   >
                     አርትዕ
@@ -157,7 +161,10 @@ export function GroupCards({ groups }: { groups: Group[] }) {
           ) : (
             <button
               type="button"
-              onClick={() => setCreating(true)}
+              onClick={() => {
+                setError("");
+                setCreating(true);
+              }}
               className="flex h-full min-h-28 w-full items-center justify-center font-serif text-lg hover:text-accent"
             >
               + ቡድን ጨምር
