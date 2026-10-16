@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { parseLyrics } from "@/lib/lyrics";
+import { parseLyrics, chunkStanzas } from "@/lib/lyrics";
 import { Presenter } from "@/components/Presenter";
 
 export default async function PresentPage({
@@ -18,7 +18,7 @@ export default async function PresentPage({
     <Presenter
       title={song.title}
       artistName={song.artist.name}
-      stanzas={parseLyrics(song.body)}
+      stanzas={chunkStanzas(parseLyrics(song.body))}
       backHref={`/songs/${song.slug}`}
     />
   );
