@@ -1,4 +1,4 @@
-# Lyrica · ሊሪካ
+# Lyriqa · ሊሪቃ
 
 A community mezmur (Ethiopian/Eritrean hymn) lyrics library — a redesign of
 wikimezmur.org with a hymnal-editorial look, transliterated search, and a

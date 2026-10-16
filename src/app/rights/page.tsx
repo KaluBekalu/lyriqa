@@ -11,7 +11,7 @@ export default function RightsPage() {
 
       <div className="mt-6 flex flex-col gap-4 leading-8">
         <p>
-          <span className="font-serif">ሊሪካ (Lyrica)</span> ያለ ትርፍ የሚሠራ የማኅበረሰብ ማህደር
+          <span className="font-serif">ሊሪቃ (Lyriqa)</span> ያለ ትርፍ የሚሠራ የማኅበረሰብ ማህደር
           ነው። የእያንዳንዱ መዝሙር ግጥም መብት የደራሲው/የዘማሪው ነው። ግጥሞችን የምናሳየው
           ከሕዝብ ቅርስ የሆኑትን፣ ፈቃድ የተገኘላቸውን ወይም በማኅበረሰብ አስተዋጽዎ የመጡትን
           ነው።
@@ -33,7 +33,7 @@ export default function RightsPage() {
         </div>
 
         <p className="text-sm text-muted">
-          English: Lyrica is a non-commercial community archive. Lyrics are the
+          English: Lyriqa is a non-commercial community archive. Lyrics are the
           copyright of their authors. If you are a rights holder and want your
           work removed (or want to grant permission for it to appear), email{" "}
           <a href={`mailto:${CONTACT}`} className="text-accent hover:underline">

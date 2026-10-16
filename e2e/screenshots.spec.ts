@@ -25,7 +25,7 @@ test("capture screenshots", async ({ page }) => {
   await page.screenshot({ path: `${OUT}/04-contribute.png`, fullPage: true });
 
   await page.goto("/admin/login");
-  await page.getByLabel("ኢሜይል").fill("admin@lyrica.local");
+  await page.getByLabel("ኢሜይል").fill("admin@lyriqa.local");
   await page.getByLabel("የይለፍ ቃል").fill("change-me-now");
   await page.getByRole("button", { name: "ግባ" }).click();
   await page.waitForURL(/\/admin$/);
