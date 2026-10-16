@@ -5,6 +5,7 @@ import { formatDuration } from "@/lib/format";
 import { SectionHeading } from "@/components/SectionHeading";
 import { SongRow } from "@/components/SongRow";
 import { AlbumCover } from "@/components/AlbumCover";
+import { BackButton } from "@/components/BackButton";
 
 export default async function ArtistPage({
   params,
@@ -24,6 +25,9 @@ export default async function ArtistPage({
 
   return (
     <div className="py-10">
+      <div className="mb-5">
+        <BackButton fallback="/artists" />
+      </div>
       <p className="text-xs uppercase tracking-[0.2em] text-muted">
         {artist.type === "CHOIR" ? "መዘምራን · Choir" : "ዘማሪ · Singer"}
       </p>

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { formatDuration } from "@/lib/format";
 import { AlbumCover } from "@/components/AlbumCover";
+import { BackButton } from "@/components/BackButton";
 
 export default async function AlbumPage({
   params,
@@ -16,6 +17,9 @@ export default async function AlbumPage({
 
   return (
     <div className="py-10">
+      <div className="mb-5">
+        <BackButton fallback="/artists" />
+      </div>
       <div className="grid gap-8 sm:grid-cols-4">
         <div>
           <AlbumCover slug={album.slug} title={album.title} />

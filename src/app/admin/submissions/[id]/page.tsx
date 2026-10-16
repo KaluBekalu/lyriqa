@@ -5,6 +5,7 @@ import { LyricsBody } from "@/components/LyricsBody";
 import { DiffView } from "@/components/admin/DiffView";
 import { ReviewButtons } from "@/components/admin/ReviewButtons";
 import { languageLabel } from "@/lib/format";
+import { BackButton } from "@/components/BackButton";
 import type { CorrectionPayload, NewSongPayload } from "@/lib/review";
 
 export default async function SubmissionDetailPage({
@@ -22,6 +23,9 @@ export default async function SubmissionDetailPage({
 
   return (
     <div className="max-w-4xl">
+      <div className="mb-5">
+        <BackButton fallback="/admin/submissions" />
+      </div>
       <p className="text-xs uppercase tracking-[0.2em] text-muted">
         {isNew ? "አዲስ መዝሙር" : "እርማት"} · {submission.status}
       </p>

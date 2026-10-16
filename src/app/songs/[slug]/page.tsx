@@ -7,6 +7,7 @@ import { LyricsBody } from "@/components/LyricsBody";
 import { YouTubeEmbed } from "@/components/YouTubeEmbed";
 import { SongActions } from "@/components/SongActions";
 import { SectionHeading } from "@/components/SectionHeading";
+import { BackButton } from "@/components/BackButton";
 
 async function getSong(slug: string) {
   return prisma.song.findUnique({
@@ -45,7 +46,9 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
   return (
     <div className="grid gap-12 py-10 lg:grid-cols-3">
       <article className="lg:col-span-2">
-        <nav className="mb-6 text-sm text-muted">
+        <div className="mb-6 flex items-center gap-4">
+          <BackButton fallback="/songs" />
+          <nav className="text-sm text-muted">
           <Link href={`/artists/${song.artist.slug}`} className="hover:text-accent">
             {song.artist.name}
           </Link>
@@ -57,7 +60,8 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
               </Link>
             </>
           )}
-        </nav>
+          </nav>
+        </div>
 
         <h1 className="font-serif text-5xl font-bold leading-tight">
           {song.title}

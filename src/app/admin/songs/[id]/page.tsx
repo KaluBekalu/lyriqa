@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { SongForm } from "@/components/admin/SongForm";
+import { BackButton } from "@/components/BackButton";
 
 export default async function AdminSongEditPage({
   params,
@@ -18,6 +19,7 @@ export default async function AdminSongEditPage({
   if (id === "new") {
     return (
       <div>
+        <div className="mb-5"><BackButton fallback="/admin/songs" /></div>
         <h1 className="mb-8 font-serif text-3xl font-bold">አዲስ መዝሙር</h1>
         <SongForm song={{}} artists={artists} albums={albums} />
       </div>
@@ -29,6 +31,7 @@ export default async function AdminSongEditPage({
 
   return (
     <div>
+      <div className="mb-5"><BackButton fallback="/admin/songs" /></div>
       <h1 className="mb-8 font-serif text-3xl font-bold">አርትዕ · {song.title}</h1>
       <SongForm song={song} artists={artists} albums={albums} />
     </div>

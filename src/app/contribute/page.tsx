@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db";
 import { ContributeForm } from "@/components/ContributeForm";
+import { BackButton } from "@/components/BackButton";
 
 export const metadata = { title: "አበርክት" };
 
@@ -19,6 +20,9 @@ export default async function ContributePage({
 
   return (
     <div className="py-10">
+      <div className="mb-5">
+        <BackButton fallback="/" />
+      </div>
       <h1 className="font-serif text-3xl font-bold">
         {song ? "እርማት ጠቁም" : "መዝሙር አበርክት"}
       </h1>

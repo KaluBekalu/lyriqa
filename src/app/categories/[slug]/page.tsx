@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { SongRow } from "@/components/SongRow";
+import { BackButton } from "@/components/BackButton";
 
 export default async function CategoryPage({
   params,
@@ -22,6 +23,9 @@ export default async function CategoryPage({
 
   return (
     <div className="py-10">
+      <div className="mb-5">
+        <BackButton fallback="/categories" />
+      </div>
       <p className="text-xs uppercase tracking-[0.2em] text-muted">
         ምድብ · {category.nameLatin}
       </p>
