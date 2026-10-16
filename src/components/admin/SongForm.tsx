@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { upsertSong, deleteSong, type CrudResult } from "@/lib/actions/crud";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 
 const inputCls =
   "w-full border border-rule bg-white/60 px-3 py-2 text-sm focus:border-accent focus:outline-none";
@@ -19,21 +20,25 @@ export type SongFormData = {
   albumId?: string | null;
   trackNo?: number | null;
   lyricsVisible?: boolean;
+  categoryIds?: string[];
 };
 
 export function SongForm({
   song,
   artists,
   albums,
+  categories = [],
 }: {
   song: SongFormData;
   artists: { id: string; name: string }[];
   albums: { id: string; title: string; artistId: string }[];
+  categories?: { id: string; name: string }[];
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
   const [artistId, setArtistId] = useState(song.artistId ?? artists[0]?.id ?? "");
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   function submit(formData: FormData) {
     start(async () => {
@@ -126,6 +131,26 @@ export function SongForm({
         </div>
       </div>
 
+      {categories.length > 0 && (
+        <div>
+          <label className={labelCls}>ምድቦች · Themes</label>
+          <div className="flex flex-wrap gap-2">
+            {categories.map((c) => (
+              <label key={c.id} className="flex cursor-pointer items-center gap-1.5 border border-rule px-2.5 py-1 text-sm has-checked:border-accent has-checked:bg-accent/5 has-checked:text-accent">
+                <input
+                  type="checkbox"
+                  name="categoryIds"
+                  value={c.id}
+                  defaultChecked={song.categoryIds?.includes(c.id)}
+                  className="accent-[#96271a]"
+                />
+                {c.name}
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+
       <label className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"
@@ -158,19 +183,27 @@ export function SongForm({
           <button
             type="button"
             disabled={pending}
-            onClick={() => {
-              if (!confirm("እርግጠኛ ነዎት? ይህ መዝሙር ይሰረዛል።")) return;
-              start(async () => {
-                await deleteSong(song.id!);
-                router.push("/admin/songs");
-              });
-            }}
+            onClick={() => setConfirmingDelete(true)}
             className="btn"
           >
             ሰርዝ
           </button>
         )}
       </div>
+      <ConfirmDialog
+        open={confirmingDelete}
+        title="መዝሙሩ ይሰረዝ?"
+        message="ይህ መዝሙር ከመዝገቡ ሙሉ በሙሉ ይወገዳል። ይህን መመለስ አይቻልም።"
+        confirmLabel="አዎ፣ ሰርዝ"
+        onCancel={() => setConfirmingDelete(false)}
+        onConfirm={() => {
+          setConfirmingDelete(false);
+          start(async () => {
+            await deleteSong(song.id!);
+            router.push("/admin/songs");
+          });
+        }}
+      />
     </form>
   );
 }

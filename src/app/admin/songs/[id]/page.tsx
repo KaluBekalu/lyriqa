@@ -8,11 +8,15 @@ export default async function AdminSongEditPage({
 }: PageProps<"/admin/songs/[id]">) {
   const { id } = await params;
 
-  const [artists, albums] = await Promise.all([
+  const [artists, albums, categories] = await Promise.all([
     prisma.artist.findMany({ orderBy: { nameLatin: "asc" }, select: { id: true, name: true } }),
     prisma.album.findMany({
       orderBy: { title: "asc" },
       select: { id: true, title: true, artistId: true },
+    }),
+    prisma.category.findMany({
+      orderBy: { nameLatin: "asc" },
+      select: { id: true, name: true },
     }),
   ]);
 
@@ -21,19 +25,27 @@ export default async function AdminSongEditPage({
       <div>
         <div className="mb-5"><BackButton fallback="/admin/songs" /></div>
         <h1 className="mb-8 font-serif text-3xl font-bold">አዲስ መዝሙር</h1>
-        <SongForm song={{}} artists={artists} albums={albums} />
+        <SongForm song={{}} artists={artists} albums={albums} categories={categories} />
       </div>
     );
   }
 
-  const song = await prisma.song.findUnique({ where: { id } });
+  const song = await prisma.song.findUnique({
+    where: { id },
+    include: { categories: { select: { categoryId: true } } },
+  });
   if (!song) notFound();
 
   return (
     <div>
       <div className="mb-5"><BackButton fallback="/admin/songs" /></div>
       <h1 className="mb-8 font-serif text-3xl font-bold">አርትዕ · {song.title}</h1>
-      <SongForm song={song} artists={artists} albums={albums} />
+      <SongForm
+        song={{ ...song, categoryIds: song.categories.map((c) => c.categoryId) }}
+        artists={artists}
+        albums={albums}
+        categories={categories}
+      />
     </div>
   );
 }

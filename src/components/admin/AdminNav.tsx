@@ -8,6 +8,7 @@ const LINKS = [
   { href: "/admin/submissions", label: "ገቢ አስተዋጽዎች", exact: false },
   { href: "/admin/songs", label: "መዝሙሮች", exact: false },
   { href: "/admin/artists", label: "ዘማርያን", exact: false },
+  { href: "/admin/categories", label: "ምድቦች", exact: false },
 ] as const;
 
 export function AdminNav() {

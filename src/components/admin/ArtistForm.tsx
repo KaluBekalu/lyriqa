@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { upsertArtist, deleteArtist, type CrudResult } from "@/lib/actions/crud";
+import { ConfirmDialog } from "@/components/ConfirmDialog";
 
 const inputCls =
   "w-full border border-rule bg-white/60 px-3 py-2 text-sm focus:border-accent focus:outline-none";
@@ -22,6 +23,7 @@ export function ArtistForm({
   const router = useRouter();
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   function submit(formData: FormData) {
     start(async () => {
@@ -72,20 +74,28 @@ export function ArtistForm({
           <button
             type="button"
             disabled={pending}
-            onClick={() => {
-              if (!confirm("እርግጠኛ ነዎት?")) return;
-              start(async () => {
-                const res = await deleteArtist(artist.id!);
-                if (res.error) setError(res.error);
-                else router.push("/admin/artists");
-              });
-            }}
+            onClick={() => setConfirmingDelete(true)}
             className="btn"
           >
             ሰርዝ
           </button>
         )}
       </div>
+      <ConfirmDialog
+        open={confirmingDelete}
+        title="ዘማሪው ይሰረዝ?"
+        message="ዘማሪው ከመዝገቡ ይወገዳል (መዝሙር ካለው መሰረዝ አይፈቀድም)።"
+        confirmLabel="አዎ፣ ሰርዝ"
+        onCancel={() => setConfirmingDelete(false)}
+        onConfirm={() => {
+          setConfirmingDelete(false);
+          start(async () => {
+            const res = await deleteArtist(artist.id!);
+            if (res.error) setError(res.error);
+            else router.push("/admin/artists");
+          });
+        }}
+      />
     </form>
   );
 }
