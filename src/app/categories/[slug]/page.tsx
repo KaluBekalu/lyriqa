@@ -15,6 +15,7 @@ export default async function CategoryPage({
           song: { include: { artist: { select: { slug: true, name: true } } } },
         },
       },
+      group: { select: { name: true } },
     },
   });
   if (!category) notFound();
@@ -27,7 +28,7 @@ export default async function CategoryPage({
         <BackButton fallback="/categories" />
       </div>
       <p className="text-xs uppercase tracking-[0.2em] text-muted">
-        ምድብ · {category.nameLatin}
+        {category.group.name} · {category.nameLatin}
       </p>
       <h1 className="mt-1 font-serif text-3xl font-bold">{category.name}</h1>
       <div className="mt-8 max-w-3xl">
