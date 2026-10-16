@@ -36,6 +36,43 @@ test("favorites persist via localStorage", async ({ page }) => {
   await expect(page.getByRole("link", { name: "እዩልኝ" })).toBeVisible();
 });
 
+test("hidden lyrics leak nowhere public", async ({ page }) => {
+  // login
+  await page.goto("/admin/login");
+  await page.getByLabel("ኢሜይል").fill("admin@lyriqa.local");
+  await page.getByLabel("የይለፍ ቃል").fill("change-me-now");
+  await page.getByRole("button", { name: "ግባ" }).click();
+  await page.waitForURL(/\/admin$/);
+
+  // hide the seed song via admin edit
+  await page.goto("/admin/songs?q=Atleyegnim");
+  await page.getByRole("link", { name: /አትለየኝም/ }).first().click();
+  await page.getByRole("checkbox", { name: /ግጥሙ ለሕዝብ ይታይ/ }).uncheck();
+  await page.getByRole("button", { name: "አስቀምጥ" }).click();
+  await page.waitForURL(/\/admin\/songs$/);
+
+  try {
+    const SNIPPET = "ባሕሩ ቢናወጥ"; // first lyric line of the seed song
+    // song page: notice shown, no lyric text
+    await page.goto("/songs/atlelegnm");
+    await expect(page.getByText("ግጥሙ ገና አልታተመም")).toBeVisible();
+    await expect(page.getByText(SNIPPET)).toHaveCount(0);
+    // correction form: body must not prefill
+    await page.goto("/contribute?song=atlelegnm");
+    await expect(page.getByLabel(/^ግጥም/)).toHaveValue("");
+    // presenter redirects back to the song page
+    await page.goto("/songs/atlelegnm/present");
+    await expect(page).toHaveURL(/\/songs\/atlelegnm$/);
+  } finally {
+    // restore visibility
+    await page.goto("/admin/songs?q=Atleyegnim");
+    await page.getByRole("link", { name: /አትለየኝም/ }).first().click();
+    await page.getByRole("checkbox", { name: /ግጥሙ ለሕዝብ ይታይ/ }).check();
+    await page.getByRole("button", { name: "አስቀምጥ" }).click();
+    await page.waitForURL(/\/admin\/songs$/);
+  }
+});
+
 test("contribute → admin approve → published", async ({ page }) => {
   // 1. Public submission
   await page.goto("/contribute");
