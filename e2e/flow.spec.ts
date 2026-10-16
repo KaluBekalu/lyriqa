@@ -23,7 +23,10 @@ test("song page renders lyrics with chorus styling", async ({ page }) => {
 
 test("presentation mode navigates stanzas", async ({ page }) => {
   await page.goto("/songs/eyulign/present");
+  await page.locator(".font-serif.leading-relaxed").waitFor();
   const first = await page.locator(".font-serif.leading-relaxed").textContent();
+  // click to focus the presenter pane before sending keyboard events
+  await page.locator("footer button").first().waitFor();
   await page.keyboard.press("ArrowRight");
   const second = await page.locator(".font-serif.leading-relaxed").textContent();
   expect(second).not.toBe(first);
@@ -71,6 +74,100 @@ test("hidden lyrics leak nowhere public", async ({ page }) => {
     await page.getByRole("button", { name: "አስቀምጥ" }).click();
     await page.waitForURL(/\/admin\/songs$/);
   }
+});
+
+test("category groups: create, assign, move, remove", async ({ page }) => {
+  const GROUP = `ቅኝት ${STAMP}`;
+  const GROUP_LATIN = `Scale ${STAMP}`;
+  const CAT_A = `ትዝታ ${STAMP}`;
+  const CAT_B = `ባቲ ${STAMP}`;
+
+  // login
+  await page.goto("/admin/login");
+  await page.getByLabel("ኢሜይል").fill("admin@lyriqa.local");
+  await page.getByLabel("የይለፍ ቃል").fill("change-me-now");
+  await page.getByRole("button", { name: "ግባ" }).click();
+  await page.waitForURL(/\/admin$/);
+
+  // create a single-choice group
+  await page.goto("/admin/categories");
+  await page.getByPlaceholder("ለምሳሌ፦ ቅኝት").fill(GROUP);
+  await page.getByPlaceholder("Scale").fill(GROUP_LATIN);
+  await page.getByRole("checkbox", { name: /ነጠላ ምርጫ/ }).first().check();
+  await page.getByRole("button", { name: "+ ቡድን ጨምር" }).click();
+  const section = page.locator(`section[aria-label="Scale ${STAMP}"]`);
+  await expect(section).toBeVisible();
+
+  // create two categories inside it
+  for (const [name, latin] of [
+    [CAT_A, `Tizita ${STAMP}`],
+    [CAT_B, `Bati ${STAMP}`],
+  ] as const) {
+    await section.getByLabel("ስም (ግዕዝ)").fill(name);
+    await section.getByLabel("Name (Latin)").last().fill(latin);
+    await section.getByRole("button", { name: "+ ምድብ ጨምር" }).click();
+    await expect(section.getByRole("link", { name: new RegExp(name) })).toBeVisible();
+  }
+
+  // open CAT_A, add the seed song
+  await section.getByRole("link", { name: new RegExp(CAT_A) }).click();
+  await page.getByPlaceholder("በርዕስ ፈልግ…").fill("eyulign");
+  await page.keyboard.press("Enter");
+  await page.getByRole("button", { name: "ጨምር" }).first().click();
+  await expect(
+    page.locator("h2", { hasText: "መዝሙሮች (1)" })
+  ).toBeVisible();
+
+  // move it to CAT_B — the hint shows it is leaving CAT_A
+  await page.goto("/admin/categories");
+  await page
+    .locator(`section[aria-label="Scale ${STAMP}"]`)
+    .getByRole("link", { name: new RegExp(CAT_B) })
+    .click();
+  await page.getByPlaceholder("በርዕስ ፈልግ…").fill("eyulign");
+  await page.keyboard.press("Enter");
+  await expect(page.getByText(`ከ«${CAT_A}» ይዛወራል`)).toBeVisible();
+  await page.getByRole("button", { name: "ጨምር" }).first().click();
+  await expect(page.getByRole("button", { name: "አስወግድ" }).first()).toBeVisible();
+
+  // CAT_A is now empty (single-choice move removed it)
+  await page.goto("/admin/categories");
+  const catALink = page
+    .locator(`section[aria-label="Scale ${STAMP}"]`)
+    .getByRole("link", { name: new RegExp(CAT_A) });
+  await expect(catALink).toContainText("0 መዝሙር");
+
+  // public site shows the group section and the song under CAT_B
+  await page.goto("/categories");
+  await expect(page.getByRole("heading", { name: GROUP })).toBeVisible();
+  await page.locator("section", { has: page.getByRole("heading", { name: GROUP }) })
+    .getByRole("link", { name: new RegExp(CAT_B) }).click();
+  await expect(page.getByText(GROUP)).toBeVisible(); // kicker shows group name
+  await expect(page.getByRole("link", { name: /እዩልኝ/ })).toBeVisible();
+
+  // cleanup: remove membership, delete both categories, then the group
+  await page.goto("/admin/categories");
+  await page
+    .locator(`section[aria-label="Scale ${STAMP}"]`)
+    .getByRole("link", { name: new RegExp(CAT_B) })
+    .click();
+  await page.waitForURL(/\/admin\/categories\//);
+  await page.getByRole("button", { name: "አስወግድ" }).click();
+  await page.getByRole("button", { name: "ሰርዝ" }).click();
+  await page.getByRole("button", { name: "አዎ፣ ሰርዝ" }).click();
+  await page.waitForURL(/\/admin\/categories$/);
+  await page
+    .locator(`section[aria-label="Scale ${STAMP}"]`)
+    .getByRole("link", { name: new RegExp(CAT_A) })
+    .click();
+  await page.waitForURL(/\/admin\/categories\//);
+  await page.getByRole("button", { name: "ሰርዝ" }).click();
+  await page.getByRole("button", { name: "አዎ፣ ሰርዝ" }).click();
+  await page.waitForURL(/\/admin\/categories$/);
+  const groupSection = page.locator(`section[aria-label="Scale ${STAMP}"]`);
+  await groupSection.getByRole("button", { name: "ሰርዝ" }).click();
+  await page.getByRole("button", { name: "አዎ፣ ሰርዝ" }).click();
+  await expect(page.locator(`section[aria-label="Scale ${STAMP}"]`)).toHaveCount(0);
 });
 
 test("contribute → admin approve → published", async ({ page }) => {

@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
+import { normalizeForSearch } from "@/lib/translit";
 import { BackButton } from "@/components/BackButton";
 import { CategoryDetail } from "@/components/admin/CategoryDetail";
 
@@ -31,12 +32,14 @@ export default async function AdminCategoryDetailPage({
   // Search candidates: match title/searchText, not already in this category.
   // For single-choice groups, also load each hit's current category within
   // the group so the UI can show the "will move" hint.
+  const normalized = normalizeForSearch(q);
   const results = q
     ? await prisma.song.findMany({
         where: {
           OR: [
             { title: { contains: q } },
-            { searchText: { contains: q.toLowerCase() } },
+            { titleLatin: { contains: normalized, mode: "insensitive" } },
+            { searchText: { contains: normalized } },
           ],
           categories: { none: { categoryId: id } },
         },
