@@ -20,19 +20,16 @@ export type SongFormData = {
   albumId?: string | null;
   trackNo?: number | null;
   lyricsVisible?: boolean;
-  categoryIds?: string[];
 };
 
 export function SongForm({
   song,
   artists,
   albums,
-  categories = [],
 }: {
   song: SongFormData;
   artists: { id: string; name: string }[];
   albums: { id: string; title: string; artistId: string }[];
-  categories?: { id: string; name: string }[];
 }) {
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -130,26 +127,6 @@ export function SongForm({
           />
         </div>
       </div>
-
-      {categories.length > 0 && (
-        <div>
-          <label className={labelCls}>ምድቦች · Themes</label>
-          <div className="flex flex-wrap gap-2">
-            {categories.map((c) => (
-              <label key={c.id} className="flex cursor-pointer items-center gap-1.5 border border-rule px-2.5 py-1 text-sm has-checked:border-accent has-checked:bg-accent/5 has-checked:text-accent">
-                <input
-                  type="checkbox"
-                  name="categoryIds"
-                  value={c.id}
-                  defaultChecked={song.categoryIds?.includes(c.id)}
-                  className="accent-[#96271a]"
-                />
-                {c.name}
-              </label>
-            ))}
-          </div>
-        </div>
-      )}
 
       <label className="flex items-center gap-2 text-sm">
         <input
