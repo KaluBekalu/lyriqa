@@ -3,6 +3,8 @@ import { Noto_Serif_Ethiopic, Noto_Sans_Ethiopic } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale } from "next-intl/server";
 
 const serif = Noto_Serif_Ethiopic({
   variable: "--font-ethiopic-serif",
@@ -25,10 +27,11 @@ export const metadata: Metadata = {
     "የመዝሙር ግጥሞች ቤተ መዛግብት — a community library of mezmur lyrics in Amharic, Tigrinya, and Afaan Oromoo.",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default async function RootLayout({ children }: LayoutProps<"/">) {
+  const locale = await getLocale();
   return (
     <html
-      lang="am"
+      lang={locale}
       className={`${serif.variable} ${sans.variable} h-full`}
       suppressHydrationWarning
     >
@@ -41,9 +44,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         />
       </head>
       <body className="min-h-full flex flex-col">
-        <SiteHeader />
-        <main className="mx-auto w-full max-w-5xl flex-1 px-5">{children}</main>
-        <SiteFooter />
+        <NextIntlClientProvider>
+          <SiteHeader />
+          <main className="mx-auto w-full max-w-5xl flex-1 px-5">{children}</main>
+          <SiteFooter />
+        </NextIntlClientProvider>
       </body>
     </html>
   );

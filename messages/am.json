@@ -1,0 +1,14 @@
+{
+  "nav": {
+    "songs": "መዝሙሮች",
+    "artists": "ዘማርያን",
+    "themes": "ምድቦች",
+    "contribute": "አበርክት",
+    "siteTitle": "Lyriqa",
+    "tagline": "ሊሪቃ · የመዝሙር ግጥሞች"
+  },
+  "common": {
+    "back": "ተመለስ",
+    "loading": "በመጫን ላይ…"
+  }
+}

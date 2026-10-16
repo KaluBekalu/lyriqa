@@ -1,0 +1,14 @@
+{
+  "nav": {
+    "songs": "Songs",
+    "artists": "Artists",
+    "themes": "Themes",
+    "contribute": "Contribute",
+    "siteTitle": "Lyriqa",
+    "tagline": "Lyriqa · Mezmur Lyrics"
+  },
+  "common": {
+    "back": "Back",
+    "loading": "Loading…"
+  }
+}
