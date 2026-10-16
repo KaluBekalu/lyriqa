@@ -122,7 +122,7 @@ export function SongPeek({
               {peek.lines.map((l, i) => (
                 <span
                   key={i}
-                  className={`block truncate font-serif text-sm leading-7 ${
+                  className={`block break-words font-serif text-sm leading-6 ${
                     l.chorus ? "italic text-accent" : ""
                   }`}
                 >

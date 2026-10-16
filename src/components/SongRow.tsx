@@ -43,13 +43,13 @@ export function SongRow({
           <SongPeek slug={song.slug}>
             <Link
               href={`/songs/${song.slug}`}
-              className="font-serif text-lg font-semibold group-hover:text-accent after:absolute after:inset-0 after:content-['']"
+              className="break-words font-serif text-lg font-semibold group-hover:text-accent after:absolute after:inset-0 after:content-['']"
             >
               {lead}
             </Link>
           </SongPeek>
           {sub && (
-            <span className="ml-2 truncate text-sm text-muted">{sub}</span>
+            <span className="ml-2 break-words text-sm text-muted">{sub}</span>
           )}
           {showLanguage && song.language && (
             <span className="ml-2 border border-ink/40 px-1.5 py-0.5 text-[0.65rem] text-muted">

@@ -1,11 +1,11 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
-import { prisma } from "@/lib/db";
 import { InstantSearch } from "@/components/InstantSearch";
 import { SectionHeading } from "@/components/SectionHeading";
 import { SongRow } from "@/components/SongRow";
 import { coverColors } from "@/lib/cover";
+import { prisma } from "@/lib/db";
 
 export default async function HomePage() {
   const [recent, artists, categories, counts] = await Promise.all([
@@ -36,7 +36,7 @@ export default async function HomePage() {
         <h1 className="mt-4 font-serif text-5xl font-bold leading-tight sm:text-7xl">
           መዝሙር <span className="text-accent">ፍለጋ</span>
         </h1>
-        <p className="mx-auto mt-5 max-w-xl font-serif text-lg text-muted">
+        <p className="mx-auto mt-5 font-serif text-lg text-muted text-nowrap! w-max">
           የመዝሙር ግጥሞች ቤተ መዛግብት — በአማርኛ፣ በትግርኛ እና በአፋን ኦሮሞ
         </p>
         <div className="mx-auto mt-10 max-w-xl">
