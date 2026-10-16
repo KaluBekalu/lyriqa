@@ -61,12 +61,12 @@ export function SongPeek({
   useEffect(() => () => leave(), []); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <span className="relative" onMouseEnter={enter} onMouseLeave={leave}>
+    <span onMouseEnter={enter} onMouseLeave={leave}>
       {children}
       {open && peek && (
         <span
           role="tooltip"
-          className="pointer-events-none absolute left-0 top-full z-30 mt-2 block w-80 max-w-[80vw] border-[1.5px] border-ink bg-paper p-4 text-left"
+          className="pointer-events-none absolute left-2 top-full z-30 mt-1 block w-80 max-w-[80vw] border-[1.5px] border-ink bg-paper p-4 text-left"
           style={{ boxShadow: "4px 4px 0 var(--ink)" }}
         >
           <span className="mb-2 block border-b border-rule pb-1.5 font-serif text-sm font-semibold">
