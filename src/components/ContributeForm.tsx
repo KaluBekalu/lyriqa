@@ -177,7 +177,7 @@ export function ContributeForm({ prefill = {} as Prefill }) {
       <button
         type="submit"
         disabled={pending}
-        className="self-start border border-accent bg-accent px-6 py-2.5 text-sm text-paper hover:bg-accent-soft disabled:opacity-50"
+        className="btn btn-primary self-start px-6 py-2.5 disabled:opacity-50"
       >
         {pending ? "በመላክ ላይ…" : isCorrection ? "እርማቱን ላክ" : "መዝሙሩን ላክ"}
       </button>

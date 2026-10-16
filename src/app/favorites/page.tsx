@@ -117,7 +117,7 @@ function FavoritesInner() {
           <SongList songs={sharedSongs} />
           <button
             type="button"
-            className="mt-4 border border-rule px-3 py-1.5 text-sm hover:border-accent hover:text-accent"
+            className="btn mt-4"
             onClick={() => {
               saveCollection({ name: sharedName, slugs: sharedSlugs });
               refresh();
@@ -143,7 +143,7 @@ function FavoritesInner() {
                 />
                 <button
                   type="button"
-                  className="border border-rule px-3 py-1.5 text-sm hover:border-accent hover:text-accent disabled:opacity-40"
+                  className="btn disabled:opacity-40"
                   disabled={!newName.trim()}
                   onClick={() => {
                     saveCollection({ name: newName.trim(), slugs: favorites });
@@ -155,7 +155,7 @@ function FavoritesInner() {
                 </button>
                 <button
                   type="button"
-                  className="border border-rule px-3 py-1.5 text-sm hover:border-accent hover:text-accent"
+                  className="btn"
                   onClick={() => copyShare("ተወዳጆች", favorites)}
                 >
                   {copiedFor === "ተወዳጆች" ? "✓ ተቀድቷል" : "⧉ አጋራ"}

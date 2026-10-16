@@ -35,11 +35,7 @@ export default async function SubmissionsPage({
           <Link
             key={t.key}
             href={`/admin/submissions?status=${t.key}`}
-            className={`border px-3 py-1 text-sm ${
-              status === t.key
-                ? "border-accent text-accent"
-                : "border-rule hover:border-accent hover:text-accent"
-            }`}
+            className={`chip ${status === t.key ? "chip-active" : ""}`}
           >
             {t.label}
           </Link>

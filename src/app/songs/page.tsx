@@ -51,25 +51,17 @@ export default async function SongsPage({
           <Link
             key={l.code}
             href={`/songs${qs(l.code, cat)}`}
-            className={`px-3 py-1 text-sm border ${
-              lang === l.code
-                ? "border-accent text-accent"
-                : "border-rule hover:border-accent hover:text-accent"
-            }`}
+            className={`chip ${lang === l.code ? "chip-active" : ""}`}
           >
             {l.label}
           </Link>
         ))}
-        <span className="mx-2 h-4 w-px bg-rule" />
+        <span className="mx-2 h-5 w-px bg-ink/30" />
         {categories.map((c) => (
           <Link
             key={c.slug}
             href={`/songs${qs(lang, cat === c.slug ? "" : c.slug)}`}
-            className={`px-3 py-1 text-sm border ${
-              cat === c.slug
-                ? "border-accent text-accent"
-                : "border-rule hover:border-accent hover:text-accent"
-            }`}
+            className={`chip ${cat === c.slug ? "chip-active" : ""}`}
           >
             {c.name}
           </Link>

@@ -20,9 +20,10 @@ export default async function CategoriesPage() {
           <Link
             key={c.slug}
             href={`/categories/${c.slug}`}
-            className="group border border-rule p-5 hover:border-accent"
+            className="group border-[1.5px] border-ink bg-paper p-5 transition-transform hover:-translate-y-0.5"
+            style={{ boxShadow: "3px 3px 0 var(--ink)" }}
           >
-            <p className="font-serif text-xl group-hover:text-accent">
+            <p className="font-serif text-2xl font-bold group-hover:text-accent">
               {c.name}
             </p>
             <p className="mt-1 text-xs uppercase tracking-[0.15em] text-muted">

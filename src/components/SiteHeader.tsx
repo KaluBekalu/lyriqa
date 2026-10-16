@@ -10,45 +10,46 @@ const NAV = [
 
 export function SiteHeader() {
   return (
-    <header className="border-b border-rule bg-paper">
-      <div className="mx-auto flex max-w-5xl items-baseline gap-8 px-5 py-4">
-        <Link href="/" className="shrink-0">
-          <span className="font-serif text-2xl font-bold tracking-tight">
+    <header className="bg-ink text-paper">
+      <div className="mx-auto flex max-w-5xl items-center gap-8 px-5 py-4">
+        <Link href="/" className="group shrink-0 leading-none">
+          <span className="font-serif text-3xl font-bold tracking-tight text-paper group-hover:text-gold">
             መዝሙር
           </span>
-          <span className="ml-2 text-xs uppercase tracking-[0.2em] text-muted">
-            Mezmur
+          <span className="mt-1 block text-[0.6rem] uppercase tracking-[0.35em] text-gold">
+            Mezmur · የግጥም ቤት
           </span>
         </Link>
-        <nav className="hidden flex-1 items-baseline gap-6 sm:flex">
+        <nav className="hidden flex-1 items-center gap-6 sm:flex">
           {NAV.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="group text-sm text-ink hover:text-accent"
+              className="group leading-tight hover:text-gold"
             >
-              {item.label}
-              <span className="ml-1 text-xs text-muted group-hover:text-accent-soft">
+              <span className="block text-sm font-medium">{item.label}</span>
+              <span className="block text-[0.6rem] uppercase tracking-[0.2em] text-paper/50 group-hover:text-gold/70">
                 {item.sub}
               </span>
             </Link>
           ))}
         </nav>
-        <div className="ml-auto w-full max-w-50 sm:max-w-56">
+        <div className="ml-auto w-full max-w-50 sm:max-w-60">
           <HeaderSearch />
         </div>
       </div>
-      <nav className="flex items-center gap-5 overflow-x-auto border-t border-rule px-5 py-2 sm:hidden">
+      <nav className="flex items-center gap-5 overflow-x-auto border-t border-paper/15 px-5 py-2 sm:hidden">
         {NAV.map((item) => (
           <Link
             key={item.href}
             href={item.href}
-            className="whitespace-nowrap text-sm hover:text-accent"
+            className="whitespace-nowrap text-sm hover:text-gold"
           >
             {item.label}
           </Link>
         ))}
       </nav>
+      <div className="band-telet" />
     </header>
   );
 }

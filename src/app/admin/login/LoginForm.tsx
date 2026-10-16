@@ -41,7 +41,7 @@ export function LoginForm({ from }: { from: string }) {
       <button
         type="submit"
         disabled={pending}
-        className="border border-accent bg-accent px-6 py-2.5 text-sm text-paper hover:bg-accent-soft disabled:opacity-50"
+        className="btn btn-primary px-6 py-2.5 disabled:opacity-50"
       >
         {pending ? "በመግባት ላይ…" : "ግባ"}
       </button>

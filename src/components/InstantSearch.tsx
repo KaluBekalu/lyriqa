@@ -101,9 +101,12 @@ export function InstantSearch({
         onKeyDown={onKeyDown}
         onFocus={() => q.trim().length >= 2 && setOpen(true)}
         placeholder={compact ? "ፈልግ / Search" : "መዝሙር፣ ዘማሪ ወይም ግጥም ይፈልጉ… (Ge'ez or Latin)"}
-        className={`w-full border border-rule bg-white/60 text-ink placeholder:text-muted focus:border-accent focus:outline-none ${
-          compact ? "px-3 py-1.5 text-sm" : "px-5 py-3.5 text-lg"
-        }`}
+        className={
+          compact
+            ? "w-full border border-paper/30 bg-paper/10 px-3 py-1.5 text-sm text-paper placeholder:text-paper/50 focus:border-gold focus:outline-none"
+            : "w-full border-[1.5px] border-ink bg-white/70 px-5 py-4 text-lg text-ink placeholder:text-muted focus:border-accent focus:outline-none"
+        }
+        style={compact ? undefined : { boxShadow: "3px 3px 0 var(--ink)" }}
         aria-label="Search"
       />
       {open && flat.length > 0 && (

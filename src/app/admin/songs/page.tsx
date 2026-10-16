@@ -31,7 +31,7 @@ export default async function AdminSongsPage({
         <h1 className="font-serif text-3xl font-bold">መዝሙሮች</h1>
         <Link
           href="/admin/songs/new"
-          className="border border-accent px-4 py-1.5 text-sm text-accent hover:bg-accent hover:text-paper"
+          className="btn btn-primary"
         >
           + አዲስ መዝሙር
         </Link>

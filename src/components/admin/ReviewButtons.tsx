@@ -31,7 +31,7 @@ export function ReviewButtons({ submissionId }: { submissionId: string }) {
           type="button"
           disabled={pending}
           onClick={() => run(() => approveSubmission(submissionId))}
-          className="border border-accent bg-accent px-6 py-2.5 text-sm text-paper hover:bg-accent-soft disabled:opacity-50"
+          className="btn btn-primary px-6 py-2.5 disabled:opacity-50"
         >
           ✓ አጽድቅ እና አትም
         </button>
@@ -39,7 +39,7 @@ export function ReviewButtons({ submissionId }: { submissionId: string }) {
           type="button"
           disabled={pending}
           onClick={() => setShowReject((v) => !v)}
-          className="border border-rule px-6 py-2.5 text-sm hover:border-accent hover:text-accent disabled:opacity-50"
+          className="btn px-6 py-2.5 disabled:opacity-50"
         >
           ✕ ከልክል
         </button>
@@ -56,7 +56,7 @@ export function ReviewButtons({ submissionId }: { submissionId: string }) {
             type="button"
             disabled={pending}
             onClick={() => run(() => rejectSubmission(submissionId, note))}
-            className="border border-rule px-4 py-2 text-sm hover:border-accent hover:text-accent disabled:opacity-50"
+            className="btn disabled:opacity-50"
           >
             አረጋግጥ
           </button>

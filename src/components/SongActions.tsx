@@ -12,14 +12,13 @@ export function SongActions({ slug }: { slug: string }) {
     setFav(isFavorite(slug));
   }, [slug]);
 
-  const btn =
-    "border border-rule px-3 py-1.5 text-sm hover:border-accent hover:text-accent transition-colors";
+  const btn = "btn";
 
   return (
     <div className="no-print flex flex-wrap gap-2">
       <button
         type="button"
-        className={`${btn} ${fav ? "border-accent text-accent" : ""}`}
+        className={`${btn} ${fav ? "btn-active" : ""}`}
         onClick={() => setFav(toggleFavorite(slug))}
       >
         {fav ? "★ ተወዳጅ" : "☆ አስቀምጥ"}

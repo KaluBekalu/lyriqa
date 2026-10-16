@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import { InstantSearch } from "@/components/InstantSearch";
 import { SectionHeading } from "@/components/SectionHeading";
 import { SongRow } from "@/components/SongRow";
+import { coverColors } from "@/lib/cover";
 
 export default async function HomePage() {
   const [recent, artists, categories, counts] = await Promise.all([
@@ -28,75 +29,88 @@ export default async function HomePage() {
 
   return (
     <div>
-      <section className="py-14 text-center sm:py-20">
-        <h1 className="font-serif text-4xl font-bold sm:text-5xl">
-          መዝሙር ፍለጋ
+      <section className="py-16 text-center sm:py-24">
+        <p className="font-serif text-accent" aria-hidden>
+          ፨ ፨ ፨
+        </p>
+        <h1 className="mt-4 font-serif text-5xl font-bold leading-tight sm:text-7xl">
+          መዝሙር <span className="text-accent">ፍለጋ</span>
         </h1>
-        <p className="mt-3 text-muted">
+        <p className="mx-auto mt-5 max-w-xl text-lg text-muted">
           የመዝሙር ግጥሞች ቤተ መዛግብት — በአማርኛ፣ በትግርኛ እና በአፋን ኦሮሞ
         </p>
-        <div className="mx-auto mt-8 max-w-xl">
+        <div className="mx-auto mt-10 max-w-xl">
           <InstantSearch />
         </div>
-        <p className="mt-6 text-sm text-muted">
-          <span className="text-ink">{songCount}</span> መዝሙሮች ·{" "}
-          <span className="text-ink">{artistCount}</span> ዘማርያን ·{" "}
-          <span className="text-ink">{albumCount}</span> አልበሞች
-        </p>
+
+        <div className="mx-auto mt-12 flex max-w-lg items-stretch justify-center">
+          {[
+            [songCount, "መዝሙሮች"],
+            [artistCount, "ዘማርያን"],
+            [albumCount, "አልበሞች"],
+          ].map(([n, label], i) => (
+            <div
+              key={label}
+              className={`flex-1 px-6 py-3 ${i > 0 ? "border-l-[1.5px] border-ink/20" : ""}`}
+            >
+              <p className="font-serif text-3xl font-bold text-accent">{n}</p>
+              <p className="mt-0.5 text-xs uppercase tracking-[0.2em] text-muted">
+                {label}
+              </p>
+            </div>
+          ))}
+        </div>
       </section>
 
-      <div className="grid gap-12 pb-8 sm:grid-cols-5">
+      <div className="grid gap-14 pb-10 sm:grid-cols-5">
         <section className="sm:col-span-3">
           <SectionHeading title="የቅርብ ጊዜ መዝሙሮች" sub="Recently added" />
-          {recent.map((s) => (
-            <SongRow key={s.slug} song={s} showLanguage />
+          {recent.map((s, i) => (
+            <SongRow key={s.slug} song={s} index={i + 1} showLanguage />
           ))}
-          <Link
-            href="/songs"
-            className="mt-4 inline-block text-sm text-accent hover:underline"
-          >
+          <Link href="/songs" className="btn mt-6">
             ሁሉንም መዝሙሮች ይመልከቱ →
           </Link>
         </section>
 
-        <div className="flex flex-col gap-10 sm:col-span-2">
+        <div className="flex flex-col gap-12 sm:col-span-2">
           <section>
             <SectionHeading title="ዘማርያን" sub="Artists" />
-            {artists.map((a) => (
-              <div
-                key={a.slug}
-                className="flex items-baseline justify-between border-b border-rule py-2"
-              >
+            {artists.map((a) => {
+              const { bg, fg } = coverColors(a.slug);
+              return (
                 <Link
+                  key={a.slug}
                   href={`/artists/${a.slug}`}
-                  className="hover:text-accent"
+                  className="group flex items-center gap-3 border-b border-rule py-2.5"
                 >
-                  {a.name}
+                  <span
+                    className="flex h-9 w-9 shrink-0 items-center justify-center border-[1.5px] border-ink font-serif text-base font-bold"
+                    style={{ background: bg, color: fg }}
+                  >
+                    {a.name.slice(0, 1)}
+                  </span>
+                  <span className="font-medium group-hover:text-accent">
+                    {a.name}
+                  </span>
+                  <span className="ml-auto text-xs text-muted">
+                    {a._count.songs} መዝሙር
+                  </span>
                 </Link>
-                <span className="text-xs text-muted">{a._count.songs} መዝሙር</span>
-              </div>
-            ))}
-            <Link
-              href="/artists"
-              className="mt-3 inline-block text-sm text-accent hover:underline"
-            >
+              );
+            })}
+            <Link href="/artists" className="btn mt-5">
               ሁሉም ዘማርያን →
             </Link>
           </section>
 
           <section>
             <SectionHeading title="ምድቦች" sub="Themes" />
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2.5">
               {categories.map((c) => (
-                <Link
-                  key={c.slug}
-                  href={`/categories/${c.slug}`}
-                  className="border border-rule px-3 py-1 text-sm hover:border-accent hover:text-accent"
-                >
+                <Link key={c.slug} href={`/categories/${c.slug}`} className="chip">
                   {c.name}
-                  <span className="ml-1.5 text-xs text-muted">
-                    {c._count.songs}
-                  </span>
+                  <span className="ml-1.5 text-xs opacity-60">{c._count.songs}</span>
                 </Link>
               ))}
             </div>

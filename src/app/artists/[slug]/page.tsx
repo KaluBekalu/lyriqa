@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { formatDuration } from "@/lib/format";
 import { SectionHeading } from "@/components/SectionHeading";
 import { SongRow } from "@/components/SongRow";
+import { AlbumCover } from "@/components/AlbumCover";
 
 export default async function ArtistPage({
   params,
@@ -34,11 +35,7 @@ export default async function ArtistPage({
         {artist.albums.map((album) => (
           <section key={album.slug} className="grid gap-6 sm:grid-cols-4">
             <div>
-              <div className="flex aspect-square items-center justify-center border border-rule bg-paper-deep">
-                <span className="font-serif text-5xl text-accent/60">
-                  {album.title.slice(0, 1)}
-                </span>
-              </div>
+              <AlbumCover slug={album.slug} title={album.title} />
               <h2 className="mt-3 font-serif text-lg font-semibold">
                 <Link href={`/albums/${album.slug}`} className="hover:text-accent">
                   {album.title}

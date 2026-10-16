@@ -1,13 +1,16 @@
 @import "tailwindcss";
 
 :root {
-  --paper: #faf7f0;
-  --paper-deep: #f2ecdf;
-  --ink: #1f1b16;
-  --muted: #6b6257;
-  --accent: #8c2f24;
-  --accent-soft: #a8554a;
-  --rule: #e4dcce;
+  --paper: #f6efe0;
+  --paper-deep: #ede2c8;
+  --ink: #241c12;
+  --muted: #71614c;
+  --accent: #96271a;
+  --accent-soft: #b2543f;
+  --gold: #b9872c;
+  --green: #44603c;
+  --indigo: #3c4c6e;
+  --rule: #d9cbab;
 }
 
 @theme inline {
@@ -17,6 +20,9 @@
   --color-muted: var(--muted);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
+  --color-gold: var(--gold);
+  --color-green: var(--green);
+  --color-indigo: var(--indigo);
   --color-rule: var(--rule);
   --font-sans: var(--font-ethiopic-sans), system-ui, sans-serif;
   --font-serif: var(--font-ethiopic-serif), Georgia, serif;
@@ -40,34 +46,117 @@ h3 {
   color: var(--paper);
 }
 
-/* Lyrics typesetting */
+/* ── Woven accent band (tilet) ───────────────────────────────── */
+.band-telet {
+  height: 6px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--accent) 0 28px,
+    var(--ink) 28px 34px,
+    var(--gold) 34px 62px,
+    var(--ink) 62px 68px,
+    var(--green) 68px 96px,
+    var(--ink) 96px 102px
+  );
+}
+
+/* ── Manuscript double rule ──────────────────────────────────── */
+.rule-double {
+  position: relative;
+  border-bottom: 2px solid var(--ink);
+  padding-bottom: 0.5rem;
+}
+.rule-double::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -5px;
+  border-bottom: 1px solid var(--accent);
+}
+
+/* ── Letterpress buttons ─────────────────────────────────────── */
+.btn {
+  display: inline-block;
+  border: 1.5px solid var(--ink);
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0.45rem 0.9rem;
+  font-size: 0.875rem;
+  box-shadow: 2.5px 2.5px 0 var(--ink);
+  transition:
+    transform 80ms ease,
+    box-shadow 80ms ease,
+    background 120ms ease,
+    color 120ms ease;
+}
+.btn:hover {
+  background: var(--accent);
+  color: var(--paper);
+}
+.btn:active {
+  transform: translate(2px, 2px);
+  box-shadow: 0.5px 0.5px 0 var(--ink);
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.btn-primary:hover {
+  background: var(--ink);
+}
+.btn-active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* Flat filter chips (smaller commitment than .btn) */
+.chip {
+  display: inline-block;
+  border: 1.5px solid var(--ink);
+  padding: 0.25rem 0.75rem;
+  font-size: 0.875rem;
+  background: var(--paper);
+}
+.chip:hover {
+  background: var(--accent);
+  color: var(--paper);
+}
+.chip-active {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ── Lyrics typesetting ──────────────────────────────────────── */
 .lyrics {
   font-family: var(--font-serif);
-  font-size: 1.2rem;
-  line-height: 2.1;
+  font-size: 1.25rem;
+  line-height: 2.15;
 }
 
 .lyrics .stanza + .stanza {
-  margin-top: 1.75rem;
+  margin-top: 1.9rem;
 }
 
 .lyrics .chorus {
-  border-left: 2px solid var(--accent);
-  padding-left: 1.25rem;
+  border-left: 3px solid var(--accent);
+  background: color-mix(in srgb, var(--paper-deep) 55%, transparent);
+  padding: 0.8rem 1.4rem;
   font-style: italic;
 }
 
 .lyrics .chorus-label {
   font-family: var(--font-sans);
   font-style: normal;
-  font-size: 0.7rem;
-  letter-spacing: 0.2em;
+  font-size: 0.68rem;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--accent);
-  margin-bottom: 0.25rem;
+  margin-bottom: 0.3rem;
 }
 
-/* Print: lyrics sheet only */
+/* ── Print: lyrics sheet only ────────────────────────────────── */
 @media print {
   header,
   footer,

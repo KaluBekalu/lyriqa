@@ -59,12 +59,15 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
           )}
         </nav>
 
-        <h1 className="font-serif text-4xl font-bold">{song.title}</h1>
+        <h1 className="font-serif text-5xl font-bold leading-tight">
+          {song.title}
+        </h1>
         {song.titleLatin && (
-          <p className="mt-1 text-lg text-muted">{song.titleLatin}</p>
+          <p className="mt-2 text-lg italic text-muted">{song.titleLatin}</p>
         )}
+        <div className="mt-5 h-[3px] w-24 bg-accent" />
 
-        <p className="mt-4 border-b border-rule pb-4 text-sm text-muted">
+        <p className="rule-double mt-5 text-sm text-muted">
           {[
             song.album?.year,
             song.trackNo ? `ትራክ ${song.trackNo}` : null,

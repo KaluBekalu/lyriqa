@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { formatDuration } from "@/lib/format";
+import { AlbumCover } from "@/components/AlbumCover";
 
 export default async function AlbumPage({
   params,
@@ -17,11 +18,7 @@ export default async function AlbumPage({
     <div className="py-10">
       <div className="grid gap-8 sm:grid-cols-4">
         <div>
-          <div className="flex aspect-square items-center justify-center border border-rule bg-paper-deep">
-            <span className="font-serif text-6xl text-accent/60">
-              {album.title.slice(0, 1)}
-            </span>
-          </div>
+          <AlbumCover slug={album.slug} title={album.title} />
         </div>
         <div className="sm:col-span-3">
           <p className="text-xs uppercase tracking-[0.2em] text-muted">

@@ -64,7 +64,7 @@ export function ArtistForm({
         <button
           type="submit"
           disabled={pending}
-          className="border border-accent bg-accent px-6 py-2.5 text-sm text-paper hover:bg-accent-soft disabled:opacity-50"
+          className="btn btn-primary px-6 py-2.5 disabled:opacity-50"
         >
           {pending ? "በማስቀመጥ ላይ…" : "አስቀምጥ"}
         </button>
@@ -80,7 +80,7 @@ export function ArtistForm({
                 else router.push("/admin/artists");
               });
             }}
-            className="border border-rule px-6 py-2.5 text-sm text-muted hover:border-accent hover:text-accent"
+            className="btn"
           >
             ሰርዝ
           </button>

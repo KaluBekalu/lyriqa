@@ -17,7 +17,7 @@ export default async function AdminArtistsPage() {
         <h1 className="font-serif text-3xl font-bold">ዘማርያን</h1>
         <Link
           href="/admin/artists/new"
-          className="border border-accent px-4 py-1.5 text-sm text-accent hover:bg-accent hover:text-paper"
+          className="btn btn-primary"
         >
           + አዲስ ዘማሪ
         </Link>
