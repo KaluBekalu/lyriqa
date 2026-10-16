@@ -77,112 +77,161 @@ test("hidden lyrics leak nowhere public", async ({ page }) => {
 });
 
 test("category groups: create, assign, move, remove", async ({ page }) => {
+  test.setTimeout(90_000);
+
   const GROUP = `ቅኝት ${STAMP}`;
   const GROUP_LATIN = `Scale ${STAMP}`;
   const CAT_A = `ትዝታ ${STAMP}`;
   const CAT_B = `ባቲ ${STAMP}`;
+  const CAT_A_LATIN = `Tizita ${STAMP}`;
+  const CAT_B_LATIN = `Bati ${STAMP}`;
 
-  // login
+  // ── Step 1: Login ────────────────────────────────────────────────────────
   await page.goto("/admin/login");
   await page.getByLabel("ኢሜይል").fill("admin@lyriqa.local");
   await page.getByLabel("የይለፍ ቃል").fill("change-me-now");
   await page.getByRole("button", { name: "ግባ" }).click();
   await page.waitForURL(/\/admin$/);
 
-  // create a single-choice group
+  // ── Step 2: /admin/categories → create a single-choice group card ────────
   await page.goto("/admin/categories");
-  await page.getByPlaceholder("ለምሳሌ፦ ቅኝት").fill(GROUP);
-  await page.getByPlaceholder("Scale").fill(GROUP_LATIN);
-  await page.getByRole("checkbox", { name: /ነጠላ ምርጫ/ }).first().check();
+  // open the create card
   await page.getByRole("button", { name: "+ ቡድን ጨምር" }).click();
-  const section = page.locator(`section[aria-label="Scale ${STAMP}"]`);
-  await expect(section).toBeVisible();
+  // fill the create form (aria-labels from GroupCards groupForm)
+  await page.getByLabel("የቡድን ስም (ግዕዝ)").fill(GROUP);
+  await page.getByLabel("Name (Latin)").fill(GROUP_LATIN);
+  await page.getByRole("checkbox", { name: /ነጠላ ምርጫ/ }).check();
+  await page.getByRole("button", { name: "አስቀምጥ" }).click();
+  // the new group card should appear with the group name
+  await expect(page.getByRole("link", { name: GROUP })).toBeVisible();
 
-  // create two categories inside it
-  for (const [name, latin] of [
-    [CAT_A, `Tizita ${STAMP}`],
-    [CAT_B, `Bati ${STAMP}`],
-  ] as const) {
-    await section.getByLabel("ስም (ግዕዝ)").fill(name);
-    await section.getByLabel("Name (Latin)").last().fill(latin);
-    await section.getByRole("button", { name: "+ ምድብ ጨምር" }).click();
-    await expect(section.getByRole("link", { name: new RegExp(name) })).toBeVisible();
-  }
+  // ── Step 3: Open group page → create CAT_A and CAT_B ────────────────────
+  // click the group title link to navigate to /admin/categories/<id>
+  await page.getByRole("link", { name: GROUP }).click();
+  await page.waitForURL(/\/admin\/categories\/[^/]+$/);
 
-  // open CAT_A, add the seed song
-  await section.getByRole("link", { name: new RegExp(CAT_A) }).click();
+  // create CAT_A (use exact: true to avoid matching "የቡድን ስም (ግዕዝ)" on the rename form)
+  await page.getByLabel("ስም (ግዕዝ)", { exact: true }).fill(CAT_A);
+  await page.getByLabel("Name (Latin)", { exact: true }).last().fill(CAT_A_LATIN);
+  await page.getByRole("button", { name: "+ ምድብ ጨምር" }).click();
+  await expect(page.getByRole("link", { name: CAT_A })).toBeVisible();
+
+  // create CAT_B
+  await page.getByLabel("ስም (ግዕዝ)", { exact: true }).fill(CAT_B);
+  await page.getByLabel("Name (Latin)", { exact: true }).last().fill(CAT_B_LATIN);
+  await page.getByRole("button", { name: "+ ምድብ ጨምር" }).click();
+  await expect(page.getByRole("link", { name: CAT_B })).toBeVisible();
+
+  // ── Step 4: CAT_A song page → add song ──────────────────────────────────
+  await page.getByRole("link", { name: CAT_A }).click();
+  await page.waitForURL(/\/admin\/categories\/[^/]+\/[^/]+$/);
+
   await page.getByPlaceholder("በርዕስ ፈልግ…").fill("eyulign");
   await page.keyboard.press("Enter");
+  await page.waitForURL(/[?&]q=eyulign/);
   await page.getByRole("button", { name: "ጨምር" }).first().click();
-  await expect(
-    page.locator("h2", { hasText: "መዝሙሮች (1)" })
-  ).toBeVisible();
-  // also assert the song row is present with its remove button
+  // member count heading: "መዝሙሮች (1)"
+  await expect(page.locator("h2", { hasText: /መዝሙሮች/ })).toContainText("1");
+  // the song row has an አስወግድ button
   await expect(
     page.locator(".row-hover", { hasText: /እዩልኝ/ }).getByRole("button", { name: "አስወግድ" })
   ).toBeVisible();
 
+  // stats check: group card on index should show "1 መዝሙር" (distinct count)
+  await page.goto("/admin/categories");
+  await expect(
+    page.locator(".bg-paper").filter({ has: page.getByRole("link", { name: GROUP }) }).getByText(/1 መዝሙር/)
+  ).toBeVisible();
+
   try {
-    // move it to CAT_B — the hint shows it is leaving CAT_A
-    await page.goto("/admin/categories");
-    await page
-      .locator(`section[aria-label="Scale ${STAMP}"]`)
-      .getByRole("link", { name: new RegExp(CAT_B) })
-      .click();
+    // ── Step 5: CAT_B song page → move hint → add song ──────────────────────
+    // navigate back to group page and click CAT_B
+    await page.getByRole("link", { name: GROUP }).click();
+    await page.waitForURL(/\/admin\/categories\/[^/]+$/);
+    await page.getByRole("link", { name: CAT_B }).click();
+    await page.waitForURL(/\/admin\/categories\/[^/]+\/[^/]+$/);
+
     await page.getByPlaceholder("በርዕስ ፈልግ…").fill("eyulign");
     await page.keyboard.press("Enter");
+    await page.waitForURL(/[?&]q=eyulign/);
+    // single-choice hint: the song is currently in CAT_A
     await expect(page.getByText(`ከ«${CAT_A}» ይዛወራል`)).toBeVisible();
     await page.getByRole("button", { name: "ጨምር" }).first().click();
-    await expect(page.getByRole("button", { name: "አስወግድ" }).first()).toBeVisible();
+    // song now in CAT_B
+    await expect(
+      page.locator(".row-hover", { hasText: /እዩልኝ/ }).getByRole("button", { name: "አስወግድ" })
+    ).toBeVisible();
 
-    // CAT_A is now empty (single-choice move removed it)
-    await page.goto("/admin/categories");
-    const catALink = page
-      .locator(`section[aria-label="Scale ${STAMP}"]`)
-      .getByRole("link", { name: new RegExp(CAT_A) });
-    await expect(catALink).toContainText("0 መዝሙር");
+    // ── Step 6: Back on group page: CAT_A should show "0 መዝሙር" ──────────────
+    // breadcrumb: ምድቦች › GROUP_NAME — click GROUP_NAME to go to the group page
+    await page.getByRole("link", { name: GROUP }).first().click();
+    await page.waitForURL(/\/admin\/categories\/[^/]+$/);
+    await expect(
+      page.locator(".row-hover", { hasText: CAT_A }).getByText("0 መዝሙር")
+    ).toBeVisible();
 
-    // public site shows the group section and the song under CAT_B
+    // ── Step 7: Public checks ────────────────────────────────────────────────
     await page.goto("/categories");
     await expect(page.getByRole("heading", { name: GROUP })).toBeVisible();
-    await page.locator("section", { has: page.getByRole("heading", { name: GROUP }) })
-      .getByRole("link", { name: new RegExp(CAT_B) }).click();
+    await page
+      .locator("section", { has: page.getByRole("heading", { name: GROUP }) })
+      .getByRole("link", { name: new RegExp(CAT_B) })
+      .click();
     await expect(page.getByText(GROUP)).toBeVisible(); // kicker shows group name
     await expect(page.getByRole("link", { name: /እዩልኝ/ })).toBeVisible();
   } finally {
-    // cleanup: remove membership, delete both categories, then the group
-    // best-effort: individual steps may fail if creation half-succeeded
+    // ── Step 8: Cleanup ──────────────────────────────────────────────────────
+    // 8a: remove membership on CAT_B's page
     await page.goto("/admin/categories");
-    const catBSection = page
-      .locator(`section[aria-label="Scale ${STAMP}"]`)
-      .getByRole("link", { name: new RegExp(CAT_B) });
-    if (await catBSection.isVisible()) {
-      await catBSection.click();
-      await page.waitForURL(/\/admin\/categories\//);
-      const removeBtn = page.getByRole("button", { name: "አስወግድ" }).first();
-      if (await removeBtn.isVisible()) {
-        await removeBtn.click();
+    const groupLink = page.getByRole("link", { name: GROUP }).first();
+    if (await groupLink.isVisible()) {
+      await groupLink.click();
+      await page.waitForURL(/\/admin\/categories\/[^/]+$/);
+
+      const catBLink = page.getByRole("link", { name: CAT_B });
+      if (await catBLink.isVisible()) {
+        await catBLink.click();
+        await page.waitForURL(/\/admin\/categories\/[^/]+\/[^/]+$/);
+        const removeBtn = page.getByRole("button", { name: "አስወግድ" }).first();
+        if (await removeBtn.isVisible()) {
+          await removeBtn.click();
+        }
+        // go back to group page (click group name in breadcrumb)
+        await page.getByRole("link", { name: GROUP }).first().click();
+        await page.waitForURL(/\/admin\/categories\/[^/]+$/);
       }
-      await page.getByRole("button", { name: "ሰርዝ" }).click();
-      await page.getByRole("button", { name: "አዎ፣ ሰርዝ" }).click();
-      await page.waitForURL(/\/admin\/categories$/);
+
+      // 8b: delete CAT_B from the group page
+      const catBRow = page.locator(".row-hover", { hasText: CAT_B });
+      if (await catBRow.isVisible()) {
+        await catBRow.getByRole("button", { name: "ሰርዝ" }).click();
+        await page.getByRole("button", { name: "አዎ፣ ሰርዝ" }).click();
+        await expect(catBRow).toHaveCount(0);
+      }
+
+      // 8c: delete CAT_A from the group page
+      const catARow = page.locator(".row-hover", { hasText: CAT_A });
+      if (await catARow.isVisible()) {
+        await catARow.getByRole("button", { name: "ሰርዝ" }).click();
+        await page.getByRole("button", { name: "አዎ፣ ሰርዝ" }).click();
+        await expect(catARow).toHaveCount(0);
+      }
     }
-    const catASection = page
-      .locator(`section[aria-label="Scale ${STAMP}"]`)
-      .getByRole("link", { name: new RegExp(CAT_A) });
-    if (await catASection.isVisible()) {
-      await catASection.click();
-      await page.waitForURL(/\/admin\/categories\//);
-      await page.getByRole("button", { name: "ሰርዝ" }).click();
-      await page.getByRole("button", { name: "አዎ፣ ሰርዝ" }).click();
-      await page.waitForURL(/\/admin\/categories$/);
-    }
-    const groupSection = page.locator(`section[aria-label="Scale ${STAMP}"]`);
-    if (await groupSection.isVisible()) {
-      await groupSection.getByRole("button", { name: "ሰርዝ" }).click();
+
+    // 8d: delete the group from the index
+    await page.goto("/admin/categories");
+    // target the specific card div by its inner GROUP link (the card contains the link as a child)
+    const groupCardDiv = page.locator(".bg-paper").filter({
+      has: page.getByRole("link", { name: GROUP }),
+    });
+    if (await groupCardDiv.isVisible()) {
+      await groupCardDiv.getByRole("button", { name: "ሰርዝ" }).click();
       await page.getByRole("button", { name: "አዎ፣ ሰርዝ" }).click();
     }
-    await expect(page.locator(`section[aria-label="Scale ${STAMP}"]`)).toHaveCount(0);
+    // assert the group card is gone
+    await expect(
+      page.locator(".bg-paper").filter({ has: page.getByRole("link", { name: GROUP }) })
+    ).toHaveCount(0);
   }
 });
 
