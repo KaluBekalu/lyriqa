@@ -33,7 +33,7 @@ html[data-font="brana"] {
   --paper: #f6efe0;
   --paper-deep: #ede2c8;
   --ink: #241c12;
-  --muted: #71614c;
+  --muted: #5d5142;
   --accent: #96271a;
   --accent-soft: #b2543f;
   --gold: #b9872c;
@@ -69,6 +69,16 @@ h2,
 h3 {
   font-family: var(--font-serif);
 }
+
+/* Keyboard users: visible focus everywhere */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Reader-adjustable lyrics size */
+html[data-lyrics-size="lg"] .lyrics { font-size: 1.45rem; }
+html[data-lyrics-size="xl"] .lyrics { font-size: 1.7rem; }
 
 ::selection {
   background: var(--accent);

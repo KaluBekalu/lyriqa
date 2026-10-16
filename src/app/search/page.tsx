@@ -84,8 +84,11 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
           {q && songs.length === 0 && (
             <p className="py-6 text-sm text-muted">
               ምንም መዝሙር አልተገኘም።{" "}
-              <Link href="/contribute" className="text-accent hover:underline">
-                ያውቁታል? ያበርክቱት →
+              <Link
+                href={`/contribute?title=${encodeURIComponent(q)}`}
+                className="text-accent hover:underline"
+              >
+                ያውቁታል? “{q}”ን ያበርክቱት →
               </Link>
             </p>
           )}

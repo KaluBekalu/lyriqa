@@ -57,6 +57,11 @@ export function ContributeForm({ prefill = {} as Prefill }) {
         </label>
       </div>
 
+      {!isCorrection && (
+        <p className="border-l-2 border-green pl-3 text-sm text-muted">
+          የሚያስፈልገው <b className="text-ink">ርዕስ፣ ዘማሪ እና ግጥሙ</b> ብቻ ነው — ሌላው ሁሉ አማራጭ ነው።
+        </p>
+      )}
       {errors?.form && (
         <p className="border border-accent/50 bg-accent/5 px-4 py-3 text-sm text-accent">
           {errors.form}
@@ -90,17 +95,6 @@ export function ContributeForm({ prefill = {} as Prefill }) {
             className={`${inputCls} ${isCorrection ? "opacity-60" : ""}`}
           />
           <Err errors={errors} k="artistName" />
-        </div>
-        <div>
-          <label className={labelCls} htmlFor="albumTitle">
-            አልበም <span className="text-muted">(አማራጭ)</span>
-          </label>
-          <input
-            id="albumTitle"
-            name="albumTitle"
-            defaultValue={prefill.albumTitle}
-            className={inputCls}
-          />
         </div>
       </div>
 
@@ -139,23 +133,36 @@ export function ContributeForm({ prefill = {} as Prefill }) {
         <Err errors={errors} k="body" />
       </div>
 
-      <div>
-        <label className={labelCls} htmlFor="youtubeUrl">
-          የዩቲዩብ አገናኝ <span className="text-muted">(አማራጭ)</span>
-        </label>
-        <input
-          id="youtubeUrl"
-          name="youtubeUrl"
-          defaultValue={prefill.youtubeUrl}
-          className={inputCls}
-          placeholder="https://youtube.com/watch?v=…"
-        />
-        <Err errors={errors} k="youtubeUrl" />
-      </div>
 
-      <fieldset className="border-t border-rule pt-5">
-        <p className="mb-3 text-sm text-muted">
-          ስለ እርስዎ <span className="text-xs">(አማራጭ — ለምስጋና ብቻ)</span>
+      <details className="border-t border-rule pt-4">
+        <summary className="cursor-pointer text-sm font-medium text-accent">
+          ተጨማሪ ዝርዝሮች — አልበም፣ ዩቲዩብ፣ ስለ እርስዎ (አማራጭ)
+        </summary>
+        <div className="mt-4 flex flex-col gap-5">
+          <div className="grid gap-5 sm:grid-cols-2">
+            <div>
+              <label className={labelCls} htmlFor="albumTitle">አልበም</label>
+              <input
+                id="albumTitle"
+                name="albumTitle"
+                defaultValue={prefill.albumTitle}
+                className={inputCls}
+              />
+            </div>
+            <div>
+              <label className={labelCls} htmlFor="youtubeUrl">የዩቲዩብ አገናኝ</label>
+              <input
+                id="youtubeUrl"
+                name="youtubeUrl"
+                defaultValue={prefill.youtubeUrl}
+                className={inputCls}
+                placeholder="https://youtube.com/watch?v=…"
+              />
+              <Err errors={errors} k="youtubeUrl" />
+            </div>
+          </div>
+        <p className="mb-0 text-sm text-muted">
+          ስለ እርስዎ <span className="text-xs">(ለምስጋና ብቻ)</span>
         </p>
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
@@ -172,7 +179,8 @@ export function ContributeForm({ prefill = {} as Prefill }) {
             <Err errors={errors} k="contributorEmail" />
           </div>
         </div>
-      </fieldset>
+        </div>
+      </details>
 
       <label className="flex items-start gap-2 text-sm leading-6">
         <input type="checkbox" name="rightsAffirmed" className="mt-1.5 accent-[#96271a]" />

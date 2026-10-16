@@ -12,7 +12,7 @@ export function SectionHeading({
       </span>
       <h2 className="font-serif text-xl font-bold">{title}</h2>
       {sub && (
-        <span className="text-[0.65rem] uppercase tracking-[0.25em] text-muted">
+        <span className="text-xs uppercase tracking-[0.2em] text-muted">
           {sub}
         </span>
       )}

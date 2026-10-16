@@ -62,6 +62,20 @@ export function InstantSearch({
     return () => document.removeEventListener("mousedown", onClick);
   }, []);
 
+  // "/" anywhere focuses the nearest search box (common reader pattern)
+  const inputRef = useRef<HTMLInputElement>(null);
+  useEffect(() => {
+    function onKey(e: KeyboardEvent) {
+      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const t = e.target as HTMLElement;
+      if (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable) return;
+      e.preventDefault();
+      inputRef.current?.focus();
+    }
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   const flat = [
     ...results.songs.map((s) => ({ href: `/songs/${s.slug}`, key: `s-${s.slug}` })),
     ...results.artists.map((a) => ({ href: `/artists/${a.slug}`, key: `a-${a.slug}` })),
@@ -94,13 +108,14 @@ export function InstantSearch({
   return (
     <div ref={boxRef} className="relative">
       <input
+        ref={inputRef}
         type="search"
         value={q}
         autoFocus={autoFocus}
         onChange={(e) => setQ(e.target.value)}
         onKeyDown={onKeyDown}
         onFocus={() => q.trim().length >= 2 && setOpen(true)}
-        placeholder={compact ? "ፈልግ / Search" : "መዝሙር፣ ዘማሪ ወይም ግጥም ይፈልጉ… (Ge'ez or Latin)"}
+        placeholder={compact ? "ፈልግ ( / )" : "መዝሙር፣ ዘማሪ ወይም ግጥም ይፈልጉ… (Ge'ez or Latin)"}
         className={
           compact
             ? "w-full border border-paper/30 bg-paper/10 px-3 py-1.5 text-sm text-paper placeholder:text-paper/50 focus:border-gold focus:outline-none"
@@ -175,6 +190,13 @@ export function InstantSearch({
               })}
             </div>
           )}
+          <Link
+            href={`/search?q=${encodeURIComponent(q.trim())}`}
+            onClick={() => setOpen(false)}
+            className="block border-t border-rule px-4 py-2.5 text-sm font-medium text-accent hover:bg-paper-deep"
+          >
+            ሁሉንም ውጤቶች ይመልከቱ →
+          </Link>
         </div>
       )}
     </div>

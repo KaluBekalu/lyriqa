@@ -8,6 +8,7 @@ export default async function ContributePage({
 }: PageProps<"/contribute">) {
   const sp = await searchParams;
   const songSlug = typeof sp.song === "string" ? sp.song : "";
+  const prefillTitle = typeof sp.title === "string" ? sp.title : "";
 
   const song = songSlug
     ? await prisma.song.findUnique({
@@ -48,7 +49,7 @@ export default async function ContributePage({
                   body: song.body,
                   youtubeUrl: song.youtubeUrl ?? "",
                 }
-              : {}
+              : { title: prefillTitle }
           }
         />
       </div>

@@ -129,11 +129,11 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
               ስናገኝ ነው።
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-3">
+              <Link href={`/contribute?song=${song.slug}`} className="btn btn-primary">
+                ✎ ግጥሙን ያበርክቱ
+              </Link>
               <Link href="/rights" className="btn">
                 የመብት ባለቤት ነዎት? ያግኙን
-              </Link>
-              <Link href={`/contribute?song=${song.slug}`} className="btn">
-                ✎ ግጥም አበርክት
               </Link>
             </div>
           </div>

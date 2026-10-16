@@ -17,7 +17,7 @@ export function SiteHeader() {
           <span className="font-serif text-3xl font-bold tracking-tight text-paper group-hover:text-gold">
             Lyriqa
           </span>
-          <span className="mt-1 block text-[0.6rem] uppercase tracking-[0.35em] text-gold">
+          <span className="mt-1 block text-[0.7rem] uppercase tracking-[0.3em] text-gold">
             ሊሪቃ · የመዝሙር ግጥሞች
           </span>
         </Link>
@@ -29,7 +29,7 @@ export function SiteHeader() {
               className="group leading-tight hover:text-gold"
             >
               <span className="block text-sm font-medium">{item.label}</span>
-              <span className="block text-[0.6rem] uppercase tracking-[0.2em] text-paper/50 group-hover:text-gold/70">
+              <span className="block text-[0.7rem] uppercase tracking-[0.15em] text-paper/60 group-hover:text-gold/70">
                 {item.sub}
               </span>
             </Link>
@@ -47,7 +47,7 @@ export function SiteHeader() {
           <Link
             key={item.href}
             href={item.href}
-            className="whitespace-nowrap text-sm hover:text-gold"
+            className="whitespace-nowrap py-1.5 text-base hover:text-gold"
           >
             {item.label}
           </Link>
