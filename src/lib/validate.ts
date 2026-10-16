@@ -8,6 +8,7 @@ export type SubmissionFields = {
   youtubeUrl?: string;
   contributorName?: string;
   contributorEmail?: string;
+  rightsAffirmed?: boolean; // submitter affirms they may share these lyrics
   website?: string; // honeypot — must stay empty
 };
 
@@ -29,6 +30,8 @@ export function validateSubmission(f: SubmissionFields): ValidationResult {
   if (f.kind === "NEW_SONG" && !f.artistName.trim())
     errors.artistName = "የዘማሪ ስም ያስፈልጋል";
   if (!LANGUAGES.includes(f.language)) errors.language = "ቋንቋ ይምረጡ";
+  if (!f.rightsAffirmed)
+    errors.rightsAffirmed = "ግጥሙን የማጋራት መብት እንዳለዎት ያረጋግጡ";
 
   const lines = f.body.trim().split("\n").filter((l) => l.trim());
   if (lines.length < 2) errors.body = "ቢያንስ ሁለት መስመር ግጥም ያስገቡ";

@@ -54,7 +54,14 @@ export default async function AdminSongsPage({
             href={`/admin/songs/${s.id}`}
             className="flex items-baseline justify-between gap-4 border-b border-rule py-2.5 hover:text-accent"
           >
-            <span className="font-serif">{s.title}</span>
+            <span className="font-serif">
+              {s.title}
+              {!s.lyricsVisible && (
+                <span className="ml-2 border border-ink/40 px-1.5 py-0.5 text-[0.65rem] text-muted">
+                  ግጥም ተደብቋል
+                </span>
+              )}
+            </span>
             <span className="shrink-0 text-xs text-muted">{s.artist.name}</span>
           </Link>
         ))}

@@ -174,6 +174,15 @@ export function ContributeForm({ prefill = {} as Prefill }) {
         </div>
       </fieldset>
 
+      <label className="flex items-start gap-2 text-sm leading-6">
+        <input type="checkbox" name="rightsAffirmed" className="mt-1.5 accent-[#96271a]" />
+        <span>
+          ይህን ግጥም የማጋራት መብት እንዳለኝ አረጋግጣለሁ (የራሴ ሥራ ነው፣ ፈቃድ አለኝ ወይም
+          የሕዝብ ቅርስ ነው)።
+        </span>
+      </label>
+      <Err errors={errors} k="rightsAffirmed" />
+
       <button
         type="submit"
         disabled={pending}

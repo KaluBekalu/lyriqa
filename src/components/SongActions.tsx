@@ -4,7 +4,13 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { isFavorite, toggleFavorite } from "@/lib/favorites";
 
-export function SongActions({ slug }: { slug: string }) {
+export function SongActions({
+  slug,
+  presentable = true,
+}: {
+  slug: string;
+  presentable?: boolean;
+}) {
   const [fav, setFav] = useState(false);
   const [copied, setCopied] = useState(false);
 
@@ -23,9 +29,11 @@ export function SongActions({ slug }: { slug: string }) {
       >
         {fav ? "★ ተወዳጅ" : "☆ አስቀምጥ"}
       </button>
-      <Link href={`/songs/${slug}/present`} className={btn}>
-        ▣ አቅርብ / Present
-      </Link>
+      {presentable && (
+        <Link href={`/songs/${slug}/present`} className={btn}>
+          ▣ አቅርብ / Present
+        </Link>
+      )}
       <button type="button" className={btn} onClick={() => window.print()}>
         ⎙ አትም / Print
       </button>

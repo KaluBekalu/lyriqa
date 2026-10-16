@@ -95,12 +95,49 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
         </p>
 
         <div className="mt-6">
-          <SongActions slug={song.slug} />
+          <SongActions slug={song.slug} presentable={song.lyricsVisible} />
         </div>
 
-        <div className="mt-8">
-          <LyricsBody body={song.body} />
-        </div>
+        {song.lyricsVisible ? (
+          <>
+            <div className="mt-8">
+              <LyricsBody body={song.body} />
+            </div>
+            {song.sourceUrl && (
+              <p className="mt-8 border-t border-rule pt-3 text-xs text-muted">
+                ምንጭ፦ ግጥሙ በ{" "}
+                <a
+                  href={song.sourceUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-accent hover:underline"
+                >
+                  WikiMezmur
+                </a>{" "}
+                ማኅበረሰብ የተገለበጠ ነው። የግጥሙ መብት የደራሲው ነው —{" "}
+                <Link href="/rights" className="text-accent hover:underline">
+                  የመብት ጥያቄ
+                </Link>
+              </p>
+            )}
+          </>
+        ) : (
+          <div className="mt-8 border-[1.5px] border-ink bg-paper-deep/50 p-8 text-center">
+            <p className="font-serif text-xl">ግጥሙ ገና አልታተመም</p>
+            <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted">
+              የዚህ መዝሙር መረጃ በማህደራችን አለ፣ ግጥሙን ግን የምናሳየው ከመብት ባለቤቱ ፈቃድ
+              ስናገኝ ነው።
+            </p>
+            <div className="mt-5 flex flex-wrap justify-center gap-3">
+              <Link href="/rights" className="btn">
+                የመብት ባለቤት ነዎት? ያግኙን
+              </Link>
+              <Link href={`/contribute?song=${song.slug}`} className="btn">
+                ✎ ግጥም አበርክት
+              </Link>
+            </div>
+          </div>
+        )}
 
         {song.youtubeUrl && (
           <div className="mt-10">

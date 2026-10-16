@@ -37,6 +37,7 @@ export async function submitContribution(
     youtubeUrl: String(formData.get("youtubeUrl") ?? ""),
     contributorName: String(formData.get("contributorName") ?? ""),
     contributorEmail: String(formData.get("contributorEmail") ?? ""),
+    rightsAffirmed: formData.get("rightsAffirmed") === "on",
     website: String(formData.get("website") ?? ""),
   };
   const songSlug = String(formData.get("songSlug") ?? "");

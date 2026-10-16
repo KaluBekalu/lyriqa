@@ -21,6 +21,7 @@ export async function upsertSong(formData: FormData): Promise<CrudResult> {
   const albumId = String(formData.get("albumId") ?? "") || null;
   const trackNoRaw = String(formData.get("trackNo") ?? "").trim();
   const trackNo = trackNoRaw ? Number(trackNoRaw) : null;
+  const lyricsVisible = formData.get("lyricsVisible") === "on";
 
   if (!title || !body || !artistId) {
     return { error: "Title, lyrics, and artist are required." };
@@ -30,7 +31,7 @@ export async function upsertSong(formData: FormData): Promise<CrudResult> {
   if (!artist) return { error: "Artist not found." };
 
   const searchText = buildSearchText(title, titleLatin, artist.name, artist.nameLatin, body);
-  const data = { title, titleLatin, body, language, youtubeUrl, artistId, albumId, trackNo, searchText };
+  const data = { title, titleLatin, body, language, youtubeUrl, artistId, albumId, trackNo, lyricsVisible, searchText };
 
   if (id) {
     await prisma.song.update({ where: { id }, data });

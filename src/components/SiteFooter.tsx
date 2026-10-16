@@ -19,6 +19,9 @@ export function SiteFooter() {
             <Link href="/about" className="text-gold hover:text-paper">
               ስለ እኛ / About
             </Link>
+            <Link href="/rights" className="text-gold hover:text-paper">
+              የመብት ጥያቄ / Rights
+            </Link>
           </p>
         </div>
       </div>

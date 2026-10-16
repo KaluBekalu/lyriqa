@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { parseLyrics } from "@/lib/lyrics";
 import { Presenter } from "@/components/Presenter";
@@ -12,6 +12,7 @@ export default async function PresentPage({
     include: { artist: { select: { name: true } } },
   });
   if (!song) notFound();
+  if (!song.lyricsVisible) redirect(`/songs/${song.slug}`);
 
   return (
     <Presenter

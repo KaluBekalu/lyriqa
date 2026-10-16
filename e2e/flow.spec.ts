@@ -44,6 +44,7 @@ test("contribute → admin approve → published", async ({ page }) => {
   await page
     .getByLabel(/^ግጥም/)
     .fill("የመጀመሪያ መስመር\nሁለተኛ መስመር\n\n[chorus]\nአዝማች መስመር");
+  await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: /መዝሙሩን ላክ/ }).click();
   await expect(page.getByText(/እናመሰግናለን/)).toBeVisible();
 

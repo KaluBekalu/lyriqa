@@ -23,6 +23,9 @@ const FILE = args.includes("--file")
   ? args[args.indexOf("--file") + 1]
   : "scraped/wikimezmur.json";
 const DRY = args.includes("--dry-run");
+// Imported lyrics default to hidden (metadata-only) until cleared.
+// Pass --visible to publish lyric bodies immediately (explicit policy choice).
+const VISIBLE = args.includes("--visible");
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
@@ -94,6 +97,7 @@ async function main() {
             body: s.body,
             durationSec: s.durationSec,
             trackNo: s.trackNo,
+            sourceUrl: s.sourceUrl,
             searchText: buildSearchText(s.title, s.titleLatin, a.name, a.nameLatin, s.body),
           },
           create: {
@@ -105,6 +109,8 @@ async function main() {
             trackNo: s.trackNo,
             durationSec: s.durationSec,
             searchText: buildSearchText(s.title, s.titleLatin, a.name, a.nameLatin, s.body),
+            lyricsVisible: VISIBLE,
+            sourceUrl: s.sourceUrl,
             artistId: artist.id,
             albumId: album.id,
           },

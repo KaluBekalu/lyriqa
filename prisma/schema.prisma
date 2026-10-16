@@ -64,6 +64,12 @@ model Song {
   trackNo     Int?
   durationSec Int?
   youtubeUrl  String?
+  // Tiered publishing: metadata is always public (facts), lyric bodies are
+  // shown only when cleared (public domain, permission obtained, or an
+  // explicit everything-visible policy decision).
+  lyricsVisible Boolean      @default(true)
+  // Where the transcription came from (e.g. wikimezmur page) — shown as credit.
+  sourceUrl   String?
   searchText  String         @default("")
   artist      Artist         @relation(fields: [artistId], references: [id])
   artistId    String

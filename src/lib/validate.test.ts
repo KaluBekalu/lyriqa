@@ -7,6 +7,7 @@ const base: SubmissionFields = {
   artistName: "ዘማሪ",
   language: "AM",
   body: "መስመር አንድ\nመስመር ሁለት",
+  rightsAffirmed: true,
 };
 
 describe("validateSubmission", () => {
@@ -43,6 +44,12 @@ describe("validateSubmission", () => {
     expect(
       validateSubmission({ ...base, youtubeUrl: "https://youtu.be/abc12345678" })
     ).toEqual({ ok: true });
+  });
+
+  it("requires the rights affirmation", () => {
+    const r = validateSubmission({ ...base, rightsAffirmed: false });
+    expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.rightsAffirmed).toBeDefined();
   });
 
   it("rejects honeypot submissions", () => {
