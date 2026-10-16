@@ -17,3 +17,4 @@ vinyl culture (variant B), Swiss typographic minimalism (variant C).
 | # | Name | Design Question | Winner | Tags |
 |---|------|----------------|--------|------|
 | 001 | design-language | Which design language should Lyriqa speak? | — | design-language, song-page, typography, palette |
+| 002 | elegant-font | Which elegant Ethiopic typeface (font.et) replaces Noto? | — | typography, font, ethiopic |

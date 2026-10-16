@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="am">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sketch 002 — Elegant Ethiopic fonts (font.et)</title>
+<link rel="stylesheet" href="../themes/default.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Ethiopic:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  @font-face { font-family: "Menbere"; src: url("../fonts/menbere.ttf"); font-weight: 100 900; }
+  @font-face { font-family: "Jiret"; src: url("../fonts/jiret.ttf"); }
+  @font-face { font-family: "Abba Garima"; src: url("../fonts/abba-garima.ttf"); }
+  @font-face { font-family: "Sadiss"; src: url("../fonts/sadiss.ttf"); }
+  @font-face { font-family: "Brana"; src: url("../fonts/brana.ttf"); }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #f6efe0; color: #241c12; font-family: system-ui; padding: 40px 24px 80px; }
+  .intro { max-width: 900px; margin: 0 auto 36px; }
+  .intro h1 { font-size: 20px; margin-bottom: 6px; }
+  .intro p { font-size: 14px; color: #71614c; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 24px; max-width: 1500px; margin: 0 auto; }
+  .card { background: #fdfaf2; border: 1.5px solid #241c12; box-shadow: 3px 3px 0 #241c12; padding: 28px; }
+  .card .tag { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: #96271a; }
+  .card .fname { font-size: 15px; font-weight: 700; margin: 4px 0 18px; }
+  .card .display { font-size: 54px; line-height: 1.15; margin-bottom: 4px; }
+  .card .latin { font-size: 13px; color: #71614c; margin-bottom: 18px; }
+  .card .body-lyr { font-size: 20px; line-height: 2.05; border-top: 1px solid #e0d6bc; padding-top: 16px; }
+  .card .chorus { color: #96271a; font-style: italic; margin-top: 10px; }
+  .card .verdict { margin-top: 16px; font-size: 12.5px; color: #71614c; border-top: 1px dashed #e0d6bc; padding-top: 10px; }
+</style>
+</head>
+<body>
+  <div class="intro">
+    <h1>Sketch 002 — Elegant Ethiopic typefaces from font.et</h1>
+    <p>Same title + stanza in each candidate. Judge: display elegance (title), long-form readability (stanza), and how the pair feels.</p>
+  </div>
+  <div class="grid">
+
+    <div class="card">
+      <span class="tag">current · google fonts</span>
+      <p class="fname">Noto Serif Ethiopic</p>
+      <p class="display" style="font-family:'Noto Serif Ethiopic';font-weight:700">እዩልኝ · መዝሙር ፍለጋ</p>
+      <p class="latin">baseline — what the site uses today</p>
+      <div class="body-lyr" style="font-family:'Noto Serif Ethiopic'">
+        <p>የሠራልኝን ሁሉ ልንገራችሁ</p><p>የተሸከመኝን ጌታ ላሳያችሁ</p>
+        <p class="chorus">እዩልኝ እዩልኝ ያደረገልኝን</p>
+      </div>
+      <p class="verdict">Safe, even color, slightly generic.</p>
+    </div>
+
+    <div class="card">
+      <span class="tag">font.et · OFL · variable weight</span>
+      <p class="fname">Menbere</p>
+      <p class="display" style="font-family:'Menbere';font-weight:700">እዩልኝ · መዝሙር ፍለጋ</p>
+      <p class="latin">modern elegance, multiple weights from one file</p>
+      <div class="body-lyr" style="font-family:'Menbere';font-weight:400">
+        <p>የሠራልኝን ሁሉ ልንገራችሁ</p><p>የተሸከመኝን ጌታ ላሳያችሁ</p>
+        <p class="chorus">እዩልኝ እዩልኝ ያደረገልኝን</p>
+      </div>
+      <p class="verdict">Contemporary, refined terminals; the only variable-weight candidate.</p>
+    </div>
+
+    <div class="card">
+      <span class="tag">font.et · OFL · calligraphic</span>
+      <p class="fname">ዋልድባ ጅረት (Waldba Jiret)</p>
+      <p class="display" style="font-family:'Jiret'">እዩልኝ · መዝሙር ፍለጋ</p>
+      <p class="latin">the classic Amharic calligraphic voice</p>
+      <div class="body-lyr" style="font-family:'Jiret'">
+        <p>የሠራልኝን ሁሉ ልንገራችሁ</p><p>የተሸከመኝን ጌታ ላሳያችሁ</p>
+        <p class="chorus">እዩልኝ እዩልኝ ያደረገልኝን</p>
+      </div>
+      <p class="verdict">Beautiful brush rhythm; may tire at long lengths — display/chorus only?</p>
+    </div>
+
+    <div class="card">
+      <span class="tag">font.et · OFL · manuscript</span>
+      <p class="fname">Abba Garima</p>
+      <p class="display" style="font-family:'Abba Garima'">እዩልኝ · መዝሙር ፍለጋ</p>
+      <p class="latin">after the oldest Ethiopic gospel manuscript</p>
+      <div class="body-lyr" style="font-family:'Abba Garima'">
+        <p>የሠራልኝን ሁሉ ልንገራችሁ</p><p>የተሸከመኝን ጌታ ላሳያችሁ</p>
+        <p class="chorus">እዩልኝ እዩልኝ ያደረገልኝን</p>
+      </div>
+      <p class="verdict">Ancient-scriptorium character — on-brand for "illuminated manuscript".</p>
+    </div>
+
+    <div class="card">
+      <span class="tag">font.et · OFL · book face</span>
+      <p class="fname">Ethiopic Sadiss</p>
+      <p class="display" style="font-family:'Sadiss'">እዩልኝ · መዝሙር ፍለጋ</p>
+      <p class="latin">traditional typesetting, bookish</p>
+      <div class="body-lyr" style="font-family:'Sadiss'">
+        <p>የሠራልኝን ሁሉ ልንገራችሁ</p><p>የተሸከመኝን ጌታ ላሳያችሁ</p>
+        <p class="chorus">እዩልኝ እዩልኝ ያደረገልኝን</p>
+      </div>
+      <p class="verdict">Classic hymn-book color; very readable at length.</p>
+    </div>
+
+    <div class="card">
+      <span class="tag">font.et · OFL · manuscript text</span>
+      <p class="fname">Brana (ብራና)</p>
+      <p class="display" style="font-family:'Brana'">እዩልኝ · መዝሙር ፍለጋ</p>
+      <p class="latin">"parchment" — refined manuscript text face</p>
+      <div class="body-lyr" style="font-family:'Brana'">
+        <p>የሠራልኝን ሁሉ ልንገራችሁ</p><p>የተሸከመኝን ጌታ ላሳያችሁ</p>
+        <p class="chorus">እዩልኝ እዩልኝ ያደረገልኝን</p>
+      </div>
+      <p class="verdict">Warm and even; elegant without shouting.</p>
+    </div>
+
+  </div>
+</body>
+</html>
