@@ -3,18 +3,28 @@ import bcrypt from "bcryptjs";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { buildSearchText } from "../src/lib/translit";
-import { ARTISTS, CATEGORIES } from "./seed-data";
+import { ARTISTS, CATEGORIES, CATEGORY_GROUPS } from "./seed-data";
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
 });
 
 async function main() {
+  const groupIds: Record<string, string> = {};
+  for (const g of CATEGORY_GROUPS) {
+    const group = await prisma.categoryGroup.upsert({
+      where: { slug: g.slug },
+      update: { name: g.name, nameLatin: g.nameLatin, singleChoice: g.singleChoice },
+      create: g,
+    });
+    groupIds[g.slug] = group.id;
+  }
+
   for (const c of CATEGORIES) {
     await prisma.category.upsert({
       where: { slug: c.slug },
       update: { name: c.name, nameLatin: c.nameLatin },
-      create: { ...c, groupId: 'seed-group-theme' },
+      create: { ...c, groupId: groupIds.theme },
     });
   }
 

@@ -44,6 +44,13 @@ export const CATEGORIES = [
   { slug: "amelko", name: "አምልኮ", nameLatin: "Worship" },
 ];
 
+export const CATEGORY_GROUPS = [
+  { slug: "theme", name: "ገጽታ", nameLatin: "Theme", singleChoice: false },
+  { slug: "scale", name: "ቅኝት", nameLatin: "Scale", singleChoice: true },
+  { slug: "rhythm", name: "ምት", nameLatin: "Rhythm", singleChoice: true },
+  { slug: "genre", name: "ዘውግ", nameLatin: "Genre", singleChoice: false },
+];
+
 export const ARTISTS: SeedArtist[] = [
   {
     slug: "dawit-alemu",
