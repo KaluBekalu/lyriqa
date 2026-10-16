@@ -196,7 +196,13 @@ export function InstantSearch({
         aria-label="Search"
       />
       {open && flat.length > 0 && (
-        <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-96 overflow-y-auto border border-rule bg-paper text-left text-ink">
+        <div
+          className={`absolute top-full z-20 mt-1 max-h-96 overflow-y-auto border border-rule bg-paper text-left text-ink ${
+            compact
+              ? "right-0 w-[26rem] max-w-[calc(100vw-2rem)]"
+              : "left-0 right-0"
+          }`}
+        >
           {sections.map((section) => (
             <div key={section.heading}>
               <p className="border-b border-rule bg-paper-deep/50 px-3 pb-1 pt-2 text-[0.65rem] uppercase tracking-[0.2em] text-muted">

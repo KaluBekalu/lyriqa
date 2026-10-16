@@ -11,15 +11,25 @@ export type SongRowData = {
   artist: { slug: string; name: string };
 };
 
+/**
+ * `primary` controls which script leads the row in bold — matches the
+ * active sort alphabet (ሀ–ፐ → Ge'ez first, A–Z → Latin first).
+ */
 export function SongRow({
   song,
   index,
   showLanguage = false,
+  primary = "geez",
 }: {
   song: SongRowData;
   index?: number;
   showLanguage?: boolean;
+  primary?: "geez" | "latin";
 }) {
+  const latinFirst = primary === "latin" && song.titleLatin;
+  const lead = latinFirst ? song.titleLatin! : song.title;
+  const sub = latinFirst ? song.title : song.titleLatin;
+
   return (
     <div className="group flex items-baseline justify-between gap-4 border-b border-rule py-3">
       <div className="flex min-w-0 items-baseline gap-3">
@@ -31,14 +41,12 @@ export function SongRow({
         <div className="min-w-0">
           <Link
             href={`/songs/${song.slug}`}
-            className="font-serif text-lg font-medium hover:text-accent"
+            className="font-serif text-lg font-semibold hover:text-accent"
           >
-            {song.title}
+            {lead}
           </Link>
-          {song.titleLatin && (
-            <span className="ml-2 truncate text-xs text-muted">
-              {song.titleLatin}
-            </span>
+          {sub && (
+            <span className="ml-2 truncate text-sm text-muted">{sub}</span>
           )}
           {showLanguage && song.language && song.language !== "AM" && (
             <span className="ml-2 border border-ink/40 px-1.5 py-0.5 text-[0.65rem] text-muted">

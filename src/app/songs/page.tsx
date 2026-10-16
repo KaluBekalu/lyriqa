@@ -2,12 +2,12 @@ export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import { prisma } from "@/lib/db";
+import { normalizeForSearch } from "@/lib/translit";
 import { SongRow } from "@/components/SongRow";
 import { Pager, parsePage } from "@/components/Pager";
+import { ListControls, parsePageSize } from "@/components/ListControls";
 import type { Language } from "@/generated/prisma/enums";
 import type { Prisma } from "@/generated/prisma/client";
-
-const PAGE_SIZE = 50;
 
 const LANGS = [
   { code: "", label: "ሁሉም" },
@@ -22,12 +22,23 @@ export default async function SongsPage({ searchParams }: PageProps<"/songs">) {
   const sp = await searchParams;
   const lang = typeof sp.lang === "string" ? sp.lang : "";
   const cat = typeof sp.cat === "string" ? sp.cat : "";
+  const q = (typeof sp.q === "string" ? sp.q : "").trim();
   const sort = sp.sort === "latin" ? "latin" : "geez";
   const page = parsePage(sp.page);
+  const pageSize = parsePageSize(sp.size);
 
-  const where = {
+  const where: Prisma.SongWhereInput = {
     ...(lang ? { language: lang as Language } : {}),
     ...(cat ? { categories: { some: { category: { slug: cat } } } } : {}),
+    ...(q
+      ? {
+          OR: [
+            { title: { contains: q } },
+            { titleLatin: { contains: q, mode: "insensitive" } },
+            { searchText: { contains: normalizeForSearch(q) } },
+          ],
+        }
+      : {}),
   };
 
   const orderBy: Prisma.SongOrderByWithRelationInput[] =
@@ -39,8 +50,8 @@ export default async function SongsPage({ searchParams }: PageProps<"/songs">) {
     prisma.song.findMany({
       where,
       orderBy,
-      skip: (page - 1) * PAGE_SIZE,
-      take: PAGE_SIZE,
+      skip: (page - 1) * pageSize,
+      take: pageSize,
       include: { artist: { select: { slug: true, name: true } } },
     }),
     prisma.song.count({ where }),
@@ -50,7 +61,9 @@ export default async function SongsPage({ searchParams }: PageProps<"/songs">) {
   const params: Record<string, string> = {};
   if (lang) params.lang = lang;
   if (cat) params.cat = cat;
+  if (q) params.q = q;
   if (sort === "latin") params.sort = "latin";
+  if (pageSize !== 25) params.size = String(pageSize);
 
   const qs = (over: Record<string, string | null>) => {
     const p = new URLSearchParams(params);
@@ -64,33 +77,25 @@ export default async function SongsPage({ searchParams }: PageProps<"/songs">) {
 
   return (
     <div className="py-10">
-      <div className="flex flex-wrap items-baseline justify-between gap-4">
-        <div>
-          <h1 className="font-serif text-3xl font-bold">መዝሙሮች</h1>
-          <p className="mt-1 text-sm text-muted">{total} መዝሙሮች</p>
-        </div>
-        <div
-          className="flex items-center gap-1 text-sm"
-          role="group"
-          aria-label="Sort order"
-        >
-          <span className="mr-1 text-xs text-muted">ቅደም ተከተል፦</span>
-          <Link
-            href={`/songs${qs({ sort: null, page: null })}`}
-            className={`chip ${sort === "geez" ? "chip-active" : ""}`}
-          >
-            ሀ–ፐ
-          </Link>
-          <Link
-            href={`/songs${qs({ sort: "latin", page: null })}`}
-            className={`chip ${sort === "latin" ? "chip-active" : ""}`}
-          >
-            A–Z
-          </Link>
-        </div>
+      <div className="flex items-baseline justify-between gap-4">
+        <h1 className="font-serif text-3xl font-bold">መዝሙሮች</h1>
+        <p className="text-sm text-muted">
+          {q ? `“${q}” — ${total} ውጤቶች` : `${total} መዝሙሮች`}
+        </p>
       </div>
 
-      <div className="mt-6 flex flex-wrap items-center gap-2 border-b border-rule pb-4">
+      <div className="mt-6">
+        <ListControls
+          basePath="/songs"
+          params={params}
+          sort={sort}
+          pageSize={pageSize}
+          q={q}
+          searchPlaceholder="በዝርዝሩ ውስጥ ፈልግ… (ርዕስ፣ ዘማሪ፣ ግጥም)"
+        />
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-2 border-b border-rule pb-4">
         {LANGS.map((l) => (
           <Link
             key={l.code}
@@ -112,17 +117,20 @@ export default async function SongsPage({ searchParams }: PageProps<"/songs">) {
         ))}
       </div>
 
-      <div className="mt-4 max-w-3xl">
+      <div className="mt-4 max-w-4xl">
         {songs.map((s) => (
-          <SongRow key={s.slug} song={s} showLanguage />
+          <SongRow key={s.slug} song={s} showLanguage primary={sort} />
         ))}
         {songs.length === 0 && (
           <div className="py-16 text-center text-muted">
             <p className="font-serif text-xl">ምንም መዝሙር አልተገኘም</p>
             <p className="mt-2 text-sm">
               ማጣሪያውን ይቀይሩ ወይም{" "}
-              <Link href="/contribute" className="text-accent hover:underline">
-                የመጀመሪያውን ያበርክቱ
+              <Link
+                href={q ? `/contribute?title=${encodeURIComponent(q)}` : "/contribute"}
+                className="text-accent hover:underline"
+              >
+                {q ? `“${q}”ን ያበርክቱ` : "የመጀመሪያውን ያበርክቱ"}
               </Link>
             </p>
           </div>
@@ -130,7 +138,7 @@ export default async function SongsPage({ searchParams }: PageProps<"/songs">) {
         <Pager
           page={page}
           total={total}
-          pageSize={PAGE_SIZE}
+          pageSize={pageSize}
           basePath="/songs"
           params={params}
         />
