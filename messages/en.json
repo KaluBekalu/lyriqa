@@ -13,6 +13,7 @@
   },
   "common": {
     "back": "Back",
+    "cancel": "Cancel",
     "loading": "Loading…",
     "confirmTitle": "Are you sure?",
     "confirmOk": "Yes, continue"
@@ -27,7 +28,8 @@
   "pager": {
     "prev": "Prev",
     "next": "Next",
-    "pageOf": "Page <page></page> of <pages></pages>"
+    "pageOf": "Page <page></page> of <pages></pages>",
+    "ariaLabel": "Pagination"
   },
   "badges": {
     "song": "Song",
@@ -51,7 +53,9 @@
     "songCount": "{count} songs",
     "viewAll": "View all results →",
     "sortLabel": "Sort:",
-    "pageSizeLabel": "Per page:"
+    "sortAria": "Sort order",
+    "pageSizeLabel": "Per page:",
+    "pageSizeAria": "Page size"
   },
   "song": {
     "favorite": "☆ Save",

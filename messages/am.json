@@ -13,6 +13,7 @@
   },
   "common": {
     "back": "ተመለስ",
+    "cancel": "ሰርዝ",
     "loading": "በመጫን ላይ…",
     "confirmTitle": "እርግጠኛ ነዎት?",
     "confirmOk": "አዎ፣ ቀጥል"
@@ -27,7 +28,8 @@
   "pager": {
     "prev": "ቀዳሚ",
     "next": "ቀጣይ",
-    "pageOf": "ገጽ <page></page> ከ <pages></pages>"
+    "pageOf": "ገጽ <page></page> ከ <pages></pages>",
+    "ariaLabel": "ገጽ አሰሳ"
   },
   "badges": {
     "song": "መዝሙር",
@@ -37,7 +39,7 @@
     "noLyricsTitle": "ግጥሙ በመብት ማጣራት ላይ ነው"
   },
   "settings": {
-    "fontLabel": "Font setting",
+    "fontLabel": "የፊደል ቅርጽ ቅንብር",
     "fontTitle": "የፊደል ቅርጽ ይምረጡ",
     "fontHeading": "የፊደል ቅርጽ · Typeface"
   },
@@ -51,7 +53,9 @@
     "songCount": "{count} መዝሙር",
     "viewAll": "ሁሉንም ውጤቶች ይመልከቱ →",
     "sortLabel": "ቅደም ተከተል፦",
-    "pageSizeLabel": "በገጽ፦"
+    "sortAria": "ቅደም ተከተል",
+    "pageSizeLabel": "በገጽ፦",
+    "pageSizeAria": "የገጽ መጠን"
   },
   "song": {
     "favorite": "☆ አስቀምጥ",
@@ -66,8 +70,8 @@
     "peekHidden": "ግጥሙ ገና አልታተመም — ዝርዝሩን ለማየት ይጫኑ",
     "peekMore": "⋯ ተጨማሪ ለማንበብ ይጫኑ",
     "chorus": "አዝማች · Chorus",
-    "textSmaller": "Smaller text",
-    "textLarger": "Larger text",
+    "textSmaller": "ያነሰ ፊደል",
+    "textLarger": "የበዛ ፊደል",
     "exit": "✕ ውጣ (Esc)",
     "stanza": "ክፍል {n}",
     "howToHeading": "እንዴት እንደሚጻፍ፦",

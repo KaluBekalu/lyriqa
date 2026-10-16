@@ -46,7 +46,7 @@ export function ListControls({
         />
       </form>
 
-      <div className="flex items-center gap-1 text-sm" aria-label="Sort order">
+      <div className="flex items-center gap-1 text-sm" aria-label={t("sortAria")}>
         <span className="mr-1 text-xs text-muted">{t("sortLabel")}</span>
         <Link
           href={`${basePath}${qs({ sort: null, page: null })}`}
@@ -62,7 +62,7 @@ export function ListControls({
         </Link>
       </div>
 
-      <div className="flex items-center gap-1 text-sm" aria-label="Page size">
+      <div className="flex items-center gap-1 text-sm" aria-label={t("pageSizeAria")}>
         <span className="mr-1 text-xs text-muted">{t("pageSizeLabel")}</span>
         {[25, 50, 100].map((n) => (
           <Link

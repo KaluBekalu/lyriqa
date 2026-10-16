@@ -18,7 +18,7 @@ export function Pager({ page, total, pageSize, basePath, params = {} }: {
   };
 
   return (
-    <nav className="mt-8 flex items-center justify-between gap-4" aria-label="Pagination">
+    <nav className="mt-8 flex items-center justify-between gap-4" aria-label={t("ariaLabel")}>
       {page > 1 ? (
         <Link href={href(page - 1)} className="btn">← {t("prev")}</Link>
       ) : (

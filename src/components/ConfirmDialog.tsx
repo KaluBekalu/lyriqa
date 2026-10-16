@@ -26,7 +26,7 @@ export function ConfirmDialog({
 
   const resolvedTitle = title ?? t("confirmTitle");
   const resolvedConfirm = confirmLabel ?? t("confirmOk");
-  const resolvedCancel = cancelLabel ?? t("back");
+  const resolvedCancel = cancelLabel ?? t("cancel");
 
   useEffect(() => {
     if (!open) return;
