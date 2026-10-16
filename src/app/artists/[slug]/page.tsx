@@ -6,6 +6,7 @@ import { SectionHeading } from "@/components/SectionHeading";
 import { SongRow } from "@/components/SongRow";
 import { AlbumCover } from "@/components/AlbumCover";
 import { BackButton } from "@/components/BackButton";
+import { SongPeek } from "@/components/SongPeek";
 
 export default async function ArtistPage({
   params,
@@ -58,12 +59,14 @@ export default async function ArtistPage({
                   <span className="w-6 shrink-0 text-right text-xs text-muted">
                     {t.trackNo ?? "·"}
                   </span>
+                  <SongPeek slug={t.slug}>
                   <Link
                     href={`/songs/${t.slug}`}
                     className="font-serif group-hover:text-accent after:absolute after:inset-0 after:content-['']"
                   >
                     {t.title}
                   </Link>
+                  </SongPeek>
                   {t.youtubeUrl && <span className="text-xs text-accent">♪</span>}
                   <span className="ml-auto shrink-0 text-xs text-muted">
                     {formatDuration(t.durationSec)}

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { languageTag } from "@/lib/format";
 import { NoLyricsBadge } from "./badges";
+import { SongPeek } from "./SongPeek";
 
 export type SongRowData = {
   slug: string;
@@ -39,12 +40,14 @@ export function SongRow({
           </span>
         )}
         <div className="min-w-0">
-          <Link
-            href={`/songs/${song.slug}`}
-            className="font-serif text-lg font-semibold group-hover:text-accent after:absolute after:inset-0 after:content-['']"
-          >
-            {lead}
-          </Link>
+          <SongPeek slug={song.slug}>
+            <Link
+              href={`/songs/${song.slug}`}
+              className="font-serif text-lg font-semibold group-hover:text-accent after:absolute after:inset-0 after:content-['']"
+            >
+              {lead}
+            </Link>
+          </SongPeek>
           {sub && (
             <span className="ml-2 truncate text-sm text-muted">{sub}</span>
           )}

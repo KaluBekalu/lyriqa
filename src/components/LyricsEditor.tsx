@@ -99,7 +99,7 @@ export function LyricsEditor({
       <div className="mb-4 border-l-2 border-gold bg-paper-deep/40 p-4 text-sm leading-6">
         <p className="font-medium">እንዴት እንደሚጻፍ፦</p>
         <ul className="mt-1 list-inside list-disc text-muted">
-          <li>እያንዳንዱን አንጓ (ቤት) እንደ የራሱ ክፍል ያስገቡ — በክፍሉ ውስጥ አንድ መስመር በአንድ ረድፍ።</li>
+          <li>እያንዳንዱን ቁጥር (አንጓ) እንደ የራሱ ክፍል ያስገቡ — በክፍሉ ውስጥ አንድ መስመር በአንድ ረድፍ።</li>
           <li>አዝማቹን «አዝማች» ብለው ምልክት ያድርጉ — በገጹ ላይ በልዩ ቅርጽ ይታያል።</li>
           <li>ክፍል የሚደጋገም ከሆነ ×2, ×3… ይምረጡ — እንደገና መጻፍ አያስፈልግም።</li>
           <li>ክፍሎችን በመጎተት ወይም በ↑↓ ቅደም ተከተላቸውን ይቀይሩ።</li>
@@ -151,7 +151,7 @@ export function LyricsEditor({
                 className="border border-rule bg-paper px-2 py-0.5 text-sm"
                 aria-label="Section type"
               >
-                <option value="verse">ግጥም · Verse</option>
+                <option value="verse">ቁጥር · Verse</option>
                 <option value="chorus">አዝማች · Chorus</option>
               </select>
               <select
@@ -179,7 +179,7 @@ export function LyricsEditor({
               onChange={(e) => update(s.id, { text: e.target.value })}
               rows={Math.max(3, s.text.split("\n").length)}
               placeholder={
-                s.kind === "chorus" ? "የአዝማቹ መስመሮች…" : "የአንጓው መስመሮች…"
+                s.kind === "chorus" ? "የአዝማቹ መስመሮች…" : "የቁጥሩ መስመሮች…"
               }
               className="w-full resize-y bg-transparent px-3 py-2 font-serif leading-7 focus:outline-none"
             />
@@ -191,7 +191,7 @@ export function LyricsEditor({
 
       <div className="mt-3 flex gap-2">
         <button type="button" onClick={() => add("verse")} className="btn text-sm">
-          + ግጥም ጨምር
+          + ቁጥር ጨምር
         </button>
         <button type="button" onClick={() => add("chorus")} className="btn text-sm">
           + አዝማች ጨምር

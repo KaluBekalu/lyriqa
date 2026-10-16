@@ -8,6 +8,7 @@ import { YouTubeEmbed } from "@/components/YouTubeEmbed";
 import { SongActions } from "@/components/SongActions";
 import { SectionHeading } from "@/components/SectionHeading";
 import { BackButton } from "@/components/BackButton";
+import { SongPeek } from "@/components/SongPeek";
 
 async function getSong(slug: string) {
   return prisma.song.findUnique({
@@ -165,12 +166,14 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
                 {t.slug === song.slug ? (
                   <span className="font-serif text-accent">{t.title}</span>
                 ) : (
+                  <SongPeek slug={t.slug}>
                   <Link
                     href={`/songs/${t.slug}`}
                     className="font-serif group-hover:text-accent after:absolute after:inset-0 after:content-['']"
                   >
                     {t.title}
                   </Link>
+                  </SongPeek>
                 )}
                 <span className="ml-auto text-xs text-muted">
                   {formatDuration(t.durationSec)}

@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { formatDuration } from "@/lib/format";
 import { AlbumCover } from "@/components/AlbumCover";
 import { BackButton } from "@/components/BackButton";
+import { SongPeek } from "@/components/SongPeek";
 
 export default async function AlbumPage({
   params,
@@ -50,12 +51,14 @@ export default async function AlbumPage({
                 <span className="w-6 shrink-0 text-right text-xs text-muted">
                   {t.trackNo ?? "·"}
                 </span>
-                <Link
+                <SongPeek slug={t.slug}>
+                  <Link
                   href={`/songs/${t.slug}`}
                   className="font-serif group-hover:text-accent after:absolute after:inset-0 after:content-['']"
                 >
                   {t.title}
                 </Link>
+                  </SongPeek>
                 {t.youtubeUrl && <span className="text-xs text-accent">♪</span>}
                 <span className="ml-auto shrink-0 text-xs text-muted">
                   {formatDuration(t.durationSec)}
