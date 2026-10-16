@@ -285,6 +285,7 @@
       "artists": "Artists",
       "albums": "Albums",
       "recentTitle": "Recent Submissions",
+      "recentSub": "Pending queue",
       "emptyPending": "Nothing pending. 🎉",
       "kindNew": "New",
       "kindCorrection": "Edit",

@@ -15,7 +15,6 @@ export default async function SubmissionsPage({
   ).toUpperCase() as "PENDING" | "APPROVED" | "REJECTED";
 
   const t = await getTranslations("admin.submissions");
-  const tDash = await getTranslations("admin.dashboard");
 
   const TABS = [
     { key: "PENDING", label: t("tabPending") },
@@ -70,7 +69,7 @@ export default async function SubmissionsPage({
                 )}
               </span>
               <span className="shrink-0 text-xs text-muted">
-                {s.contributorName || tDash("anonymous")} ·{" "}
+                {s.contributorName || t("anonymous")} ·{" "}
                 {new Intl.DateTimeFormat("en-GB", {
                   day: "numeric",
                   month: "short",

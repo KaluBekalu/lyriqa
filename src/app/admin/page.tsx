@@ -51,7 +51,7 @@ export default async function AdminDashboard() {
       </div>
 
       <section className="mt-12 max-w-3xl">
-        <SectionHeading title={t("recentTitle")} sub="Pending queue" />
+        <SectionHeading title={t("recentTitle")} sub={t("recentSub")} />
         {recent.length === 0 && (
           <p className="py-8 text-sm text-muted">{t("emptyPending")}</p>
         )}
