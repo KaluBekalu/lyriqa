@@ -16,25 +16,35 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
   const normalized = normalizeForSearch(q);
   const skel = skeleton(q);
 
+  // Same ranked tiers as /api/search: own-title > full text > skeleton.
   async function searchSongs() {
     const include = { artist: { select: { slug: true, name: true } } } as const;
-    const exact = await prisma.song.findMany({
-      where: {
-        OR: [{ searchText: { contains: normalized } }, { title: { contains: q } }],
-      },
-      take: 50,
-      include,
+    const LIMIT = 60;
+    const out: Awaited<ReturnType<typeof prisma.song.findMany<{ include: typeof include }>>> = [];
+    const seen = new Set<string>();
+
+    async function tier(where: object) {
+      if (out.length >= LIMIT) return;
+      const rows = await prisma.song.findMany({
+        where: { AND: [where, { slug: { notIn: [...seen] } }] },
+        take: LIMIT - out.length,
+        include,
+      });
+      for (const r of rows) {
+        seen.add(r.slug);
+        out.push(r);
+      }
+    }
+
+    await tier({
+      OR: [
+        { title: { contains: q } },
+        { titleLatin: { contains: normalized, mode: "insensitive" } },
+      ],
     });
-    if (skel.length < 3) return exact;
-    const fuzzy = await prisma.song.findMany({
-      where: {
-        searchText: { contains: skel },
-        slug: { notIn: exact.map((s) => s.slug) },
-      },
-      take: 50 - exact.length,
-      include,
-    });
-    return [...exact, ...fuzzy];
+    await tier({ searchText: { contains: normalized } });
+    if (skel.length >= 3) await tier({ searchText: { contains: skel } });
+    return out;
   }
 
   const [songs, artists, albums] = q

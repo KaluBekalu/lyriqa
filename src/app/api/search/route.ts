@@ -2,6 +2,22 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
 import { normalizeForSearch, skeleton } from "@/lib/translit";
 
+const SONG_SELECT = {
+  slug: true,
+  title: true,
+  titleLatin: true,
+  lyricsVisible: true,
+  artist: { select: { name: true } },
+} as const;
+
+type SongHit = {
+  slug: string;
+  title: string;
+  titleLatin: string | null;
+  lyricsVisible: boolean;
+  artist: { name: string };
+};
+
 export async function GET(req: NextRequest) {
   const q = req.nextUrl.searchParams.get("q")?.trim() ?? "";
   if (q.length < 2) {
@@ -10,34 +26,39 @@ export async function GET(req: NextRequest) {
 
   const normalized = normalizeForSearch(q);
   const skel = skeleton(q);
+  const LIMIT = 8;
 
-  const songSelect = {
-    slug: true,
-    title: true,
-    titleLatin: true,
-    artist: { select: { name: true } },
-  } as const;
+  // Ranked tiers: own-title match > full text (artist/lyrics) > skeleton.
+  // Trigram GIN indexes back each `contains`.
+  async function searchSongs(): Promise<Array<SongHit & { via: string }>> {
+    const out: Array<SongHit & { via: string }> = [];
+    const seen = new Set<string>();
 
-  // Exact (normalized) matches rank first; vowel-skeleton matches are a
-  // forgiving fallback for Latin spelling variants.
-  async function searchSongs() {
-    const exact = await prisma.song.findMany({
-      where: {
-        OR: [{ searchText: { contains: normalized } }, { title: { contains: q } }],
+    async function tier(where: object, via: string) {
+      if (out.length >= LIMIT) return;
+      const rows = await prisma.song.findMany({
+        where: { AND: [where, { slug: { notIn: [...seen] } }] },
+        take: LIMIT - out.length,
+        select: SONG_SELECT,
+      });
+      for (const r of rows) {
+        seen.add(r.slug);
+        out.push({ ...r, via });
+      }
+    }
+
+    await tier(
+      {
+        OR: [
+          { title: { contains: q } },
+          { titleLatin: { contains: normalized, mode: "insensitive" } },
+        ],
       },
-      take: 8,
-      select: songSelect,
-    });
-    if (exact.length >= 8 || skel.length < 3) return exact;
-    const fuzzy = await prisma.song.findMany({
-      where: {
-        searchText: { contains: skel },
-        slug: { notIn: exact.map((s) => s.slug) },
-      },
-      take: 8 - exact.length,
-      select: songSelect,
-    });
-    return [...exact, ...fuzzy];
+      "title"
+    );
+    await tier({ searchText: { contains: normalized } }, "text");
+    if (skel.length >= 3) await tier({ searchText: { contains: skel } }, "fuzzy");
+    return out;
   }
 
   const [songs, artists, albums] = await Promise.all([
@@ -50,7 +71,12 @@ export async function GET(req: NextRequest) {
         ],
       },
       take: 4,
-      select: { slug: true, name: true, nameLatin: true },
+      select: {
+        slug: true,
+        name: true,
+        nameLatin: true,
+        _count: { select: { songs: true } },
+      },
     }),
     prisma.album.findMany({
       where: {
@@ -60,7 +86,12 @@ export async function GET(req: NextRequest) {
         ],
       },
       take: 4,
-      select: { slug: true, title: true, artist: { select: { name: true } } },
+      select: {
+        slug: true,
+        title: true,
+        year: true,
+        artist: { select: { name: true } },
+      },
     }),
   ]);
 
@@ -70,11 +101,19 @@ export async function GET(req: NextRequest) {
       title: s.title,
       titleLatin: s.titleLatin,
       artistName: s.artist.name,
+      lyricsVisible: s.lyricsVisible,
+      via: s.via,
     })),
-    artists,
+    artists: artists.map((a) => ({
+      slug: a.slug,
+      name: a.name,
+      nameLatin: a.nameLatin,
+      songCount: a._count.songs,
+    })),
     albums: albums.map((a) => ({
       slug: a.slug,
       title: a.title,
+      year: a.year,
       artistName: a.artist.name,
     })),
   });

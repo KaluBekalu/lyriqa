@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { languageLabel } from "@/lib/format";
+import { NoLyricsBadge } from "./badges";
 
 export type SongRowData = {
   slug: string;
   title: string;
   titleLatin?: string | null;
   language?: string;
+  lyricsVisible?: boolean;
   artist: { slug: string; name: string };
 };
 
@@ -41,6 +43,11 @@ export function SongRow({
           {showLanguage && song.language && song.language !== "AM" && (
             <span className="ml-2 border border-ink/40 px-1.5 py-0.5 text-[0.65rem] text-muted">
               {languageLabel(song.language)}
+            </span>
+          )}
+          {song.lyricsVisible === false && (
+            <span className="ml-2 inline-block align-middle">
+              <NoLyricsBadge />
             </span>
           )}
         </div>

@@ -3,11 +3,18 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { TypeBadge, NoLyricsBadge } from "./badges";
 
 type Results = {
-  songs: { slug: string; title: string; titleLatin: string | null; artistName: string }[];
-  artists: { slug: string; name: string; nameLatin: string }[];
-  albums: { slug: string; title: string; artistName: string }[];
+  songs: {
+    slug: string;
+    title: string;
+    titleLatin: string | null;
+    artistName: string;
+    lyricsVisible: boolean;
+  }[];
+  artists: { slug: string; name: string; nameLatin: string; songCount: number }[];
+  albums: { slug: string; title: string; year: number | null; artistName: string }[];
 };
 
 const EMPTY: Results = { songs: [], artists: [], albums: [] };
@@ -25,6 +32,7 @@ export function InstantSearch({
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const boxRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
@@ -63,12 +71,12 @@ export function InstantSearch({
   }, []);
 
   // "/" anywhere focuses the nearest search box (common reader pattern)
-  const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
       const t = e.target as HTMLElement;
-      if (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable) return;
+      if (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)
+        return;
       e.preventDefault();
       inputRef.current?.focus();
     }
@@ -76,11 +84,74 @@ export function InstantSearch({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const flat = [
-    ...results.songs.map((s) => ({ href: `/songs/${s.slug}`, key: `s-${s.slug}` })),
-    ...results.artists.map((a) => ({ href: `/artists/${a.slug}`, key: `a-${a.slug}` })),
-    ...results.albums.map((a) => ({ href: `/albums/${a.slug}`, key: `al-${a.slug}` })),
-  ];
+  // Artist hits lead when present — an artist-name query should surface the
+  // artist page first, not eight of their songs.
+  const sections: Array<{
+    heading: string;
+    rows: Array<{ href: string; key: string; node: React.ReactNode }>;
+  }> = [];
+
+  if (results.artists.length > 0) {
+    sections.push({
+      heading: "ዘማርያን · Artists",
+      rows: results.artists.map((a) => ({
+        href: `/artists/${a.slug}`,
+        key: `ar-${a.slug}`,
+        node: (
+          <>
+            <TypeBadge kind="artist" />
+            <span className="truncate font-medium">{a.name}</span>
+            <span className="truncate text-xs text-muted">{a.nameLatin}</span>
+            <span className="ml-auto shrink-0 text-xs text-muted">
+              {a.songCount} መዝሙር
+            </span>
+          </>
+        ),
+      })),
+    });
+  }
+  if (results.songs.length > 0) {
+    sections.push({
+      heading: "መዝሙሮች · Songs",
+      rows: results.songs.map((s) => ({
+        href: `/songs/${s.slug}`,
+        key: `s-${s.slug}`,
+        node: (
+          <>
+            <TypeBadge kind="song" />
+            <span className="truncate font-serif">{s.title}</span>
+            {!s.lyricsVisible && <NoLyricsBadge />}
+            <span className="ml-auto shrink-0 text-xs text-muted">
+              {s.artistName}
+            </span>
+          </>
+        ),
+      })),
+    });
+  }
+  if (results.albums.length > 0) {
+    sections.push({
+      heading: "አልበሞች · Albums",
+      rows: results.albums.map((a) => ({
+        href: `/albums/${a.slug}`,
+        key: `al-${a.slug}`,
+        node: (
+          <>
+            <TypeBadge kind="album" />
+            <span className="truncate font-serif">{a.title}</span>
+            {a.year && (
+              <span className="shrink-0 text-xs text-muted">{a.year}</span>
+            )}
+            <span className="ml-auto shrink-0 text-xs text-muted">
+              {a.artistName}
+            </span>
+          </>
+        ),
+      })),
+    });
+  }
+
+  const flat = sections.flatMap((s) => s.rows);
 
   function onKeyDown(e: React.KeyboardEvent) {
     if (e.key === "ArrowDown") {
@@ -101,9 +172,7 @@ export function InstantSearch({
     }
   }
 
-  let flatIndex = -1;
-  const rowClass = (i: number) =>
-    `block px-4 py-2 text-sm ${i === active ? "bg-paper-deep text-accent" : ""}`;
+  let i = -1;
 
   return (
     <div ref={boxRef} className="relative">
@@ -115,7 +184,9 @@ export function InstantSearch({
         onChange={(e) => setQ(e.target.value)}
         onKeyDown={onKeyDown}
         onFocus={() => q.trim().length >= 2 && setOpen(true)}
-        placeholder={compact ? "ፈልግ ( / )" : "መዝሙር፣ ዘማሪ ወይም ግጥም ይፈልጉ… (Ge'ez or Latin)"}
+        placeholder={
+          compact ? "ፈልግ ( / )" : "መዝሙር፣ ዘማሪ ወይም ግጥም ይፈልጉ… (Ge'ez or Latin)"
+        }
         className={
           compact
             ? "w-full border border-paper/30 bg-paper/10 px-3 py-1.5 text-sm text-paper placeholder:text-paper/50 focus:border-gold focus:outline-none"
@@ -125,75 +196,34 @@ export function InstantSearch({
         aria-label="Search"
       />
       {open && flat.length > 0 && (
-        <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-96 overflow-y-auto border border-rule bg-paper shadow-none">
-          {results.songs.length > 0 && (
-            <div>
-              <p className="border-b border-rule px-4 pb-1 pt-2 text-[0.65rem] uppercase tracking-[0.2em] text-muted">
-                መዝሙሮች
+        <div className="absolute left-0 right-0 top-full z-20 mt-1 max-h-96 overflow-y-auto border border-rule bg-paper text-left text-ink">
+          {sections.map((section) => (
+            <div key={section.heading}>
+              <p className="border-b border-rule bg-paper-deep/50 px-3 pb-1 pt-2 text-[0.65rem] uppercase tracking-[0.2em] text-muted">
+                {section.heading}
               </p>
-              {results.songs.map((s) => {
-                flatIndex++;
-                const i = flatIndex;
+              {section.rows.map((row) => {
+                i++;
+                const idx = i;
                 return (
                   <Link
-                    key={`s-${s.slug}`}
-                    href={`/songs/${s.slug}`}
-                    className={rowClass(i)}
+                    key={row.key}
+                    href={row.href}
                     onClick={() => setOpen(false)}
+                    className={`flex items-center gap-2 px-3 py-2 text-sm ${
+                      idx === active ? "bg-paper-deep text-accent" : ""
+                    }`}
                   >
-                    <span className="font-serif">{s.title}</span>
-                    <span className="ml-2 text-muted">{s.artistName}</span>
+                    {row.node}
                   </Link>
                 );
               })}
             </div>
-          )}
-          {results.artists.length > 0 && (
-            <div>
-              <p className="border-b border-rule px-4 pb-1 pt-2 text-[0.65rem] uppercase tracking-[0.2em] text-muted">
-                ዘማርያን
-              </p>
-              {results.artists.map((a) => {
-                flatIndex++;
-                const i = flatIndex;
-                return (
-                  <Link
-                    key={`a-${a.slug}`}
-                    href={`/artists/${a.slug}`}
-                    className={rowClass(i)}
-                    onClick={() => setOpen(false)}
-                  >
-                    {a.name} <span className="text-muted">{a.nameLatin}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          )}
-          {results.albums.length > 0 && (
-            <div>
-              <p className="border-b border-rule px-4 pb-1 pt-2 text-[0.65rem] uppercase tracking-[0.2em] text-muted">
-                አልበሞች
-              </p>
-              {results.albums.map((a) => {
-                flatIndex++;
-                const i = flatIndex;
-                return (
-                  <Link
-                    key={`al-${a.slug}`}
-                    href={`/albums/${a.slug}`}
-                    className={rowClass(i)}
-                    onClick={() => setOpen(false)}
-                  >
-                    {a.title} <span className="text-muted">{a.artistName}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          )}
+          ))}
           <Link
             href={`/search?q=${encodeURIComponent(q.trim())}`}
             onClick={() => setOpen(false)}
-            className="block border-t border-rule px-4 py-2.5 text-sm font-medium text-accent hover:bg-paper-deep"
+            className="block border-t border-rule px-3 py-2.5 text-sm font-medium text-accent hover:bg-paper-deep"
           >
             ሁሉንም ውጤቶች ይመልከቱ →
           </Link>

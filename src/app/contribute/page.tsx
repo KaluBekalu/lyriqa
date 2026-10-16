@@ -46,7 +46,9 @@ export default async function ContributePage({
                   artistName: song.artist.name,
                   albumTitle: song.album?.title ?? "",
                   language: song.language,
-                  body: song.body,
+                  // never leak unpublished lyric bodies through the
+                  // correction form — prefill only what's publicly visible
+                  body: song.lyricsVisible ? song.body : "",
                   youtubeUrl: song.youtubeUrl ?? "",
                 }
               : { title: prefillTitle }
