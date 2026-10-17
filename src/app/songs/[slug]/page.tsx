@@ -39,6 +39,22 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
   const song = await getSong(slug);
   if (!song) notFound();
 
+  // lyriqa-original songs credit their submitter by name when one exists
+  const submitterName = song.sourceUrl
+    ? null
+    : (
+        await prisma.submission.findFirst({
+          where: {
+            songId: song.id,
+            kind: "NEW_SONG",
+            status: "APPROVED",
+            contributorName: { not: null },
+          },
+          orderBy: { createdAt: "asc" },
+          select: { contributorName: true },
+        })
+      )?.contributorName?.trim() || null;
+
   const otherAlbums = await prisma.album.findMany({
     where: { artistId: song.artistId, NOT: { id: song.albumId ?? "" } },
     orderBy: { year: "desc" },
@@ -127,8 +143,19 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
               </p>
             ) : (
               <p className="mt-8 border-t border-rule pt-3 text-xs text-muted">
-                ምንጭ፦ ግጥሙ ለ<span className="font-medium">Lyriqa</span> በቀጥታ
-                የቀረበ/የተዘጋጀ ነው። የግጥሙ መብት የደራሲው ነው —{" "}
+                ምንጭ፦ ግጥሙ{" "}
+                {submitterName ? (
+                  <>
+                    በ<span className="font-medium">{submitterName}</span> በኩል ለ
+                    <span className="font-medium">Lyriqa</span> የቀረበ ነው።
+                  </>
+                ) : (
+                  <>
+                    ለ<span className="font-medium">Lyriqa</span> በቀጥታ
+                    የቀረበ/የተዘጋጀ ነው።
+                  </>
+                )}{" "}
+                የግጥሙ መብት የደራሲው ነው —{" "}
                 <Link href="/rights" className="text-accent hover:underline">
                   የመብት ጥያቄ
                 </Link>
