@@ -1,4 +1,5 @@
 import { normalizeForSearch, translit, buildSearchText } from "@/lib/translit";
+import { stripSectionHeaders } from "@/lib/lyrics";
 
 export type NewSongPayload = {
   title: string;
@@ -31,7 +32,7 @@ export function buildNewSongData(p: NewSongPayload) {
     songSlug: slugify(p.title),
     artistSlug: slugify(p.artistName),
     albumSlug: p.albumTitle ? slugify(p.albumTitle) : null,
-    searchText: buildSearchText(p.title, p.artistName, p.body),
+    searchText: buildSearchText(p.title, p.artistName, stripSectionHeaders(p.body)),
     song: {
       title: p.title.trim(),
       language: p.language,
@@ -57,6 +58,6 @@ export function mergeCorrection(
     title,
     body,
     youtubeUrl,
-    searchText: buildSearchText(title, existing.artistName, body),
+    searchText: buildSearchText(title, existing.artistName, stripSectionHeaders(body)),
   };
 }

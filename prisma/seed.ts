@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { buildSearchText } from "../src/lib/translit";
+import { stripSectionHeaders } from "../src/lib/lyrics";
 import { ARTISTS, CATEGORIES, CATEGORY_GROUPS } from "./seed-data";
 
 const prisma = new PrismaClient({
@@ -68,7 +69,7 @@ async function main() {
         s.titleLatin,
         a.name,
         a.nameLatin,
-        s.body
+        stripSectionHeaders(s.body)
       );
       const created = await prisma.song.upsert({
         where: { slug: s.slug },

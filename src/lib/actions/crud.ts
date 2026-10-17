@@ -5,6 +5,7 @@ import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { buildSearchText } from "@/lib/translit";
 import { slugify } from "@/lib/review";
+import { stripSectionHeaders } from "@/lib/lyrics";
 import type { Language, ArtistType } from "@/generated/prisma/enums";
 
 export type CrudResult = { ok?: boolean; error?: string };
@@ -30,7 +31,7 @@ export async function upsertSong(formData: FormData): Promise<CrudResult> {
   const artist = await prisma.artist.findUnique({ where: { id: artistId } });
   if (!artist) return { error: "Artist not found." };
 
-  const searchText = buildSearchText(title, titleLatin, artist.name, artist.nameLatin, body);
+  const searchText = buildSearchText(title, titleLatin, artist.name, artist.nameLatin, stripSectionHeaders(body));
   const data = { title, titleLatin, body, language, youtubeUrl, artistId, albumId, trackNo, lyricsVisible, searchText };
 
   if (id) {
