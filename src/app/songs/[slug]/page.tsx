@@ -109,7 +109,7 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
             <div className="mt-8">
               <LyricsBody body={song.body} types={await getSectionTypes()} />
             </div>
-            {song.sourceUrl && (
+            {song.sourceUrl ? (
               <p className="mt-8 border-t border-rule pt-3 text-xs text-muted">
                 ምንጭ፦ ግጥሙ በ{" "}
                 <a
@@ -121,6 +121,14 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
                   WikiMezmur
                 </a>{" "}
                 ማኅበረሰብ የተገለበጠ ነው። የግጥሙ መብት የደራሲው ነው —{" "}
+                <Link href="/rights" className="text-accent hover:underline">
+                  የመብት ጥያቄ
+                </Link>
+              </p>
+            ) : (
+              <p className="mt-8 border-t border-rule pt-3 text-xs text-muted">
+                ምንጭ፦ ግጥሙ ለ<span className="font-medium">Lyriqa</span> በቀጥታ
+                የቀረበ/የተዘጋጀ ነው። የግጥሙ መብት የደራሲው ነው —{" "}
                 <Link href="/rights" className="text-accent hover:underline">
                   የመብት ጥያቄ
                 </Link>
