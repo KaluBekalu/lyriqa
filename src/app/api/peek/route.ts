@@ -34,7 +34,7 @@ export async function GET(req: NextRequest) {
   const flat: { text: string; chorus: boolean }[] = [];
   for (const stanza of parseLyrics(song.body)) {
     for (const line of stanza.lines) {
-      flat.push({ text: line, chorus: stanza.kind === "chorus" });
+      flat.push({ text: line, chorus: stanza.type === "chorus" });
     }
   }
 

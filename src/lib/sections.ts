@@ -1,4 +1,5 @@
 import { cache } from "react";
+import type { Section } from "@/lib/lyrics";
 
 // TODO(Task 1): replace with prisma.sectionType.findMany once the SectionType
 // table lands — this static list mirrors prisma/seed-data SECTION_TYPES.
@@ -46,3 +47,30 @@ export const STATIC_SECTION_TYPES: SectionTypeRow[] = [
 export const getSectionTypes = cache(
   async (): Promise<SectionTypeRow[]> => STATIC_SECTION_TYPES
 );
+
+export const COLOR_TOKENS = ["accent", "gold", "ink", "muted"] as const;
+
+export function sectionDisplay(s: Section, byType: Map<string, SectionTypeRow>) {
+  const t = s.type === "custom" ? undefined : byType.get(s.type);
+  const labelBase =
+    s.type === "custom"
+      ? s.label ?? ""
+      : t && (t.labelShown || s.ordinal)
+        ? `${t.name}${s.ordinal ? ` ${s.ordinal}` : ""} · ${t.nameLatin}`
+        : "";
+  const label = labelBase + (s.repeat && s.repeat > 1 ? ` ×${s.repeat}` : "");
+  const classes = [
+    "stanza",
+    t?.highlight ? "highlight" : "",
+    s.type === "chorus" ? "chorus" : "", // back-compat hook for CSS/tests
+    t?.italic ? "italic" : "",
+    t?.bold ? "font-bold" : "",
+    t?.underline ? "underline" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+  const style =
+    t && t.indent > 0 ? { paddingLeft: `${t.indent * 1.4}rem` } : undefined;
+  const labelStyle = t?.color ? { color: `var(--${t.color})` } : undefined;
+  return { label, classes, style, labelStyle };
+}

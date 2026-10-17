@@ -4,6 +4,7 @@ import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
 import { formatDuration, languageLabel } from "@/lib/format";
 import { LyricsBody } from "@/components/LyricsBody";
+import { getSectionTypes } from "@/lib/sections";
 import { YouTubeEmbed } from "@/components/YouTubeEmbed";
 import { SongActions } from "@/components/SongActions";
 import { SectionHeading } from "@/components/SectionHeading";
@@ -106,7 +107,7 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
         {song.lyricsVisible ? (
           <>
             <div className="mt-8">
-              <LyricsBody body={song.body} />
+              <LyricsBody body={song.body} types={await getSectionTypes()} />
             </div>
             {song.sourceUrl && (
               <p className="mt-8 border-t border-rule pt-3 text-xs text-muted">

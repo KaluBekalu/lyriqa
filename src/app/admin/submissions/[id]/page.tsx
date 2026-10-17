@@ -7,6 +7,7 @@ import { ReviewButtons } from "@/components/admin/ReviewButtons";
 import { languageLabel } from "@/lib/format";
 import { BackButton } from "@/components/BackButton";
 import type { CorrectionPayload, NewSongPayload } from "@/lib/review";
+import { getSectionTypes } from "@/lib/sections";
 
 export default async function SubmissionDetailPage({
   params,
@@ -110,7 +111,7 @@ export default async function SubmissionDetailPage({
             <p className="mb-4 text-xs uppercase tracking-[0.2em] text-muted">
               ቅድመ-እይታ
             </p>
-            <LyricsBody body={p.body ?? ""} />
+            <LyricsBody body={p.body ?? ""} types={await getSectionTypes()} />
           </div>
         ) : submission.song ? (
           <DiffView

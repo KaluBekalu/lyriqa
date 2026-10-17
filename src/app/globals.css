@@ -214,13 +214,15 @@ html[data-lyrics-size="xl"] .lyrics { font-size: 1.7rem; }
   margin-top: 1.9rem;
 }
 
-.lyrics .chorus {
+.lyrics .chorus,
+.lyrics .highlight {
   border-left: 3px solid var(--accent);
   background: color-mix(in srgb, var(--paper-deep) 55%, transparent);
   padding: 0.8rem 1.4rem;
   font-style: italic;
 }
 
+.lyrics .section-label,
 .lyrics .chorus-label {
   font-family: var(--font-sans);
   font-style: normal;

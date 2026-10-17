@@ -85,7 +85,7 @@ async function candidates() {
     include: { artist: { select: { name: true, nameLatin: true } } },
   });
   return songs.filter(
-    (s) => !parseLyrics(s.body).some((st) => st.kind === "chorus")
+    (s) => !parseLyrics(s.body).some((st) => st.type === "chorus")
   );
 }
 

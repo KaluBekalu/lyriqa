@@ -2,17 +2,21 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { Stanza } from "@/lib/lyrics";
+import type { Section } from "@/lib/lyrics";
+import type { SectionTypeRow } from "@/lib/sections";
+import { sectionDisplay } from "@/lib/sections";
 
 export function Presenter({
   title,
   artistName,
   stanzas,
+  byType,
   backHref,
 }: {
   title: string;
   artistName: string;
-  stanzas: Stanza[];
+  stanzas: Section[];
+  byType: [string, SectionTypeRow][];
   backHref: string;
 }) {
   const router = useRouter();
@@ -45,7 +49,9 @@ export function Presenter({
     return () => window.removeEventListener("keydown", onKey);
   }, [next, prev, router, backHref]);
 
+  const byTypeMap = new Map(byType);
   const stanza = stanzas[i];
+  const d = sectionDisplay(stanza, byTypeMap);
 
   return (
     <div
@@ -94,9 +100,9 @@ export function Presenter({
 
       <div className="flex flex-1 items-center justify-center px-10 pb-24 text-center">
         <div>
-          {stanza.kind === "chorus" && (
-            <p className="mb-6 text-sm uppercase tracking-[0.3em] text-accent">
-              አዝማች · Chorus
+          {d.label && (
+            <p className="section-label mb-6 text-sm uppercase tracking-[0.3em] text-accent">
+              {d.label}
             </p>
           )}
           <div
@@ -115,7 +121,7 @@ export function Presenter({
           <button
             key={j}
             type="button"
-            aria-label={`Stanza ${j + 1}`}
+            aria-label={`Section ${j + 1}`}
             onClick={(e) => {
               e.stopPropagation();
               setI(j);
@@ -123,7 +129,7 @@ export function Presenter({
             className={`h-2 w-2 rounded-full ${
               j === i
                 ? "bg-accent"
-                : s.kind === "chorus"
+                : s.type === "chorus"
                   ? "border border-accent bg-transparent"
                   : "bg-rule"
             }`}
