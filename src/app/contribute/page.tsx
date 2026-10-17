@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db";
+import { getSectionTypes } from "@/lib/sections";
 import { ContributeForm } from "@/components/ContributeForm";
 import { BackButton } from "@/components/BackButton";
 
@@ -11,12 +12,15 @@ export default async function ContributePage({
   const songSlug = typeof sp.song === "string" ? sp.song : "";
   const prefillTitle = typeof sp.title === "string" ? sp.title : "";
 
-  const song = songSlug
-    ? await prisma.song.findUnique({
-        where: { slug: songSlug },
-        include: { artist: true, album: true },
-      })
-    : null;
+  const [song, sectionTypes] = await Promise.all([
+    songSlug
+      ? prisma.song.findUnique({
+          where: { slug: songSlug },
+          include: { artist: true, album: true },
+        })
+      : null,
+    getSectionTypes(),
+  ]);
 
   return (
     <div className="py-10">
@@ -42,6 +46,11 @@ export default async function ContributePage({
 
       <div className="mt-8">
         <ContributeForm
+          types={sectionTypes.map(({ slug, name, nameLatin }) => ({
+            slug,
+            name,
+            nameLatin,
+          }))}
           prefill={
             song
               ? {

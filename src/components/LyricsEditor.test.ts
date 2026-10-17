@@ -1,32 +1,69 @@
 import { describe, it, expect } from "vitest";
 import { bodyToSections, sectionsToBody } from "./LyricsEditor";
+import type { SectionTypeInfo } from "@/lib/lyrics";
+
+const TYPES: SectionTypeInfo[] = [
+  { slug: "verse", name: "ቁጥር", nameLatin: "Verse" },
+  { slug: "chorus", name: "አዝማች", nameLatin: "Chorus" },
+  { slug: "bridge", name: "ድልድይ", nameLatin: "Bridge" },
+];
 
 describe("LyricsEditor body compilation", () => {
-  it("compiles sections to canonical body with chorus marker", () => {
+  it("compiles plain verse sections without headers", () => {
     const body = sectionsToBody([
-      { id: 1, kind: "verse", text: "አንድ\nሁለት", repeat: 1 },
-      { id: 2, kind: "chorus", text: "አዝማች መስመር", repeat: 2 },
+      { id: 1, type: "verse", label: "", text: "አንድ\nሁለት", repeat: 1 },
+      { id: 2, type: "verse", label: "", text: "ሶስት", repeat: 1 },
     ]);
-    expect(body).toBe("አንድ\nሁለት\n\n[chorus]\nአዝማች መስመር (2x)");
+    expect(body).toBe("አንድ\nሁለት\n\nሶስት");
   });
 
-  it("drops empty sections", () => {
+  it("drops empty verse sections", () => {
     const body = sectionsToBody([
-      { id: 1, kind: "verse", text: "  ", repeat: 1 },
-      { id: 2, kind: "verse", text: "መስመር", repeat: 1 },
+      { id: 1, type: "verse", label: "", text: "  ", repeat: 1 },
+      { id: 2, type: "verse", label: "", text: "መስመር", repeat: 1 },
     ]);
     expect(body).toBe("መስመር");
   });
 
   it("round-trips body -> sections -> body", () => {
     const original = "አንድ\nሁለት\n\n[chorus]\nእዩልኝ ጌታን (፪x)\n\nሶስት\nአራት";
-    const sections = bodyToSections(original);
+    const sections = bodyToSections(original, TYPES);
     expect(sections).toHaveLength(3);
-    expect(sections[1].kind).toBe("chorus");
+    expect(sections[1].type).toBe("chorus");
     expect(sections[1].repeat).toBe(2);
     expect(sections[1].text).toBe("እዩልኝ ጌታን");
     expect(sectionsToBody(sections)).toBe(
-      "አንድ\nሁለት\n\n[chorus]\nእዩልኝ ጌታን (2x)\n\nሶስት\nአራት"
+      "አንድ\nሁለት\n\n[chorus x2]\nእዩልኝ ጌታን\n\nሶስት\nአራት"
     );
+  });
+});
+
+describe("grammar round-trip", () => {
+  it("emits headers for non-verse sections and verse ordinals/repeats", () => {
+    const body = sectionsToBody([
+      { id: 1, type: "verse", label: "", text: "ሀ", repeat: 1 },
+      { id: 2, type: "bridge", label: "", text: "ለ", repeat: 1 },
+      { id: 3, type: "chorus", label: "", text: "ሐ", repeat: 2 },
+      { id: 4, type: "custom", label: "ልዩ", text: "መ", repeat: 1 },
+      { id: 5, type: "verse", label: "", text: "ሠ", repeat: 3 },
+    ]);
+    expect(body).toBe("ሀ\n\n[bridge]\nለ\n\n[chorus x2]\nሐ\n\n[: ልዩ]\nመ\n\n[verse x3]\nሠ");
+  });
+
+  it("round-trips: parse(emit(x)) preserves type, repeat and custom labels", () => {
+    const body = "[bridge]\nለ\n\n[chorus x2]\nሐ\n\n[: ልዩ]\nመ";
+    const sections = bodyToSections(body, TYPES);
+    expect(sections.map((s) => [s.type, s.repeat, s.label])).toEqual([
+      ["bridge", 1, ""],
+      ["chorus", 2, ""],
+      ["custom", 1, "ልዩ"],
+    ]);
+    expect(sectionsToBody(sections)).toBe(body);
+  });
+
+  it("still extracts legacy last-line (Nx) repeats", () => {
+    const sections = bodyToSections("[chorus]\nሀ ለም (2x)", TYPES);
+    expect(sections[0].repeat).toBe(2);
+    expect(sections[0].text).toBe("ሀ ለም");
   });
 });

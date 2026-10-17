@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { submitContribution, type SubmitState } from "@/lib/actions/submit";
+import type { SectionTypeInfo } from "@/lib/lyrics";
 import { LyricsEditor } from "./LyricsEditor";
 
 type Prefill = {
@@ -23,7 +24,13 @@ function Err({ errors, k }: { errors?: Record<string, string>; k: string }) {
   return <p className="mt-1 text-xs text-accent">{errors[k]}</p>;
 }
 
-export function ContributeForm({ prefill = {} as Prefill }) {
+export function ContributeForm({
+  prefill = {} as Prefill,
+  types,
+}: {
+  prefill?: Prefill;
+  types: SectionTypeInfo[];
+}) {
   const isCorrection = Boolean(prefill.songSlug);
   const [state, formAction, pending] = useActionState<SubmitState, FormData>(
     submitContribution,
@@ -124,6 +131,7 @@ export function ContributeForm({ prefill = {} as Prefill }) {
           name="body"
           initialBody={prefill.body ?? ""}
           error={errors?.body}
+          types={types}
         />
       </div>
 

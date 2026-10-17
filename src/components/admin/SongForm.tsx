@@ -146,6 +146,9 @@ export function SongForm({
           defaultValue={song.body}
           className={`${inputCls} font-serif leading-7`}
         />
+        <p className="mt-1 text-xs text-muted">
+          ክፍሎች፦ [አዝማች], [bridge], [verse 2], [chorus x2], [: ልዩ ስም]
+        </p>
       </div>
 
       <div className="flex gap-3">

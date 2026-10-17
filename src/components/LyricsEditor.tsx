@@ -1,53 +1,71 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { parseLyrics } from "@/lib/lyrics";
+import { parseLyrics, type SectionTypeInfo } from "@/lib/lyrics";
 
 export type EditorSection = {
   id: number;
-  kind: "verse" | "chorus";
+  type: string; // SectionType slug, or "custom"
+  label: string; // custom display label when type === "custom"
   text: string;
-  repeat: number; // 1 = sung once; N > 1 renders as (Nx) on the last line
+  repeat: number;
+  ordinal?: number;
 };
 
 let nextId = 1;
 function makeSection(partial?: Partial<EditorSection>): EditorSection {
-  return { id: nextId++, kind: "verse", text: "", repeat: 1, ...partial };
+  return { id: nextId++, type: "verse", label: "", text: "", repeat: 1, ...partial };
 }
 
 const REPEAT_RE = /\s*\((\d+|[፩-፱])\s*[xX×]\)\s*$/;
 const ETH_DIGITS: Record<string, number> = { "፩": 1, "፪": 2, "፫": 3, "፬": 4, "፭": 5, "፮": 6, "፯": 7, "፰": 8, "፱": 9 };
 
 /** Prefill: split an existing body into editor sections. */
-export function bodyToSections(body: string): EditorSection[] {
+export function bodyToSections(
+  body: string,
+  types: SectionTypeInfo[]
+): EditorSection[] {
   if (!body.trim()) return [makeSection()];
-  return parseLyrics(body).map((st) => {
-    let repeat = 1;
+  return parseLyrics(body, types).map((st) => {
+    let repeat = st.repeat ?? 1;
     const lines = [...st.lines];
-    const last = lines[lines.length - 1] ?? "";
-    const m = last.match(REPEAT_RE);
-    if (m) {
-      repeat = ETH_DIGITS[m[1]] ?? parseInt(m[1], 10) ?? 1;
-      lines[lines.length - 1] = last.replace(REPEAT_RE, "").trim();
+    if (st.repeat === undefined) {
+      const last = lines[lines.length - 1] ?? "";
+      const m = last.match(REPEAT_RE);
+      if (m) {
+        repeat = ETH_DIGITS[m[1]] ?? parseInt(m[1], 10) ?? 1;
+        lines[lines.length - 1] = last.replace(REPEAT_RE, "").trim();
+      }
     }
-    return makeSection({ kind: st.kind, text: lines.join("\n"), repeat });
+    return makeSection({
+      type: st.type,
+      label: st.label ?? "",
+      ordinal: st.ordinal,
+      text: lines.join("\n"),
+      repeat,
+    });
   });
 }
 
 /** Compile editor sections into the canonical body format. */
 export function sectionsToBody(sections: EditorSection[]): string {
   return sections
-    .filter((s) => s.text.trim())
+    .filter((s) => s.text.trim() || s.type !== "verse")
     .map((s) => {
-      const lines = s.text
+      const text = s.text
         .split("\n")
         .map((l) => l.trim())
-        .filter(Boolean);
-      if (s.repeat > 1 && lines.length > 0) {
-        lines[lines.length - 1] = `${lines[lines.length - 1]} (${s.repeat}x)`;
+        .filter(Boolean)
+        .join("\n");
+      let header = "";
+      if (s.type === "custom") {
+        header = `[: ${s.label.trim() || "ክፍል"}]`;
+      } else if (s.type !== "verse" || s.ordinal || s.repeat > 1) {
+        const bits = [s.type];
+        if (s.ordinal) bits.push(String(s.ordinal));
+        header = `[${bits.join(" ")}${s.repeat > 1 ? ` x${s.repeat}` : ""}]`;
       }
-      const text = lines.join("\n");
-      return s.kind === "chorus" ? `[chorus]\n${text}` : text;
+      return header ? (text ? `${header}\n${text}` : header) : text;
     })
     .join("\n\n");
 }
@@ -56,13 +74,15 @@ export function LyricsEditor({
   name,
   initialBody = "",
   error,
+  types,
 }: {
   name: string; // hidden form field name carrying the compiled body
   initialBody?: string;
   error?: string;
+  types: SectionTypeInfo[];
 }) {
   const [sections, setSections] = useState<EditorSection[]>(() =>
-    bodyToSections(initialBody)
+    bodyToSections(initialBody, types)
   );
   const dragFrom = useRef<number | null>(null);
   const [dragOver, setDragOver] = useState<number | null>(null);
@@ -73,8 +93,8 @@ export function LyricsEditor({
   function remove(id: number) {
     setSections((ss) => (ss.length > 1 ? ss.filter((s) => s.id !== id) : ss));
   }
-  function add(kind: "verse" | "chorus") {
-    setSections((ss) => [...ss, makeSection({ kind })]);
+  function add(type: string) {
+    setSections((ss) => [...ss, makeSection({ type })]);
   }
   function duplicate(id: number) {
     setSections((ss) => {
@@ -93,6 +113,11 @@ export function LyricsEditor({
     });
   }
 
+  // verse/chorus have dedicated add buttons; the rest go in the "+" menu
+  const extraTypes = types.filter(
+    (t) => t.slug !== "verse" && t.slug !== "chorus"
+  );
+
   return (
     <div>
       {/* clear writing instructions */}
@@ -100,7 +125,7 @@ export function LyricsEditor({
         <p className="font-medium">እንዴት እንደሚጻፍ፦</p>
         <ul className="mt-1 list-inside list-disc text-muted">
           <li>እያንዳንዱን ቁጥር (አንጓ) እንደ የራሱ ክፍል ያስገቡ — በክፍሉ ውስጥ አንድ መስመር በአንድ ረድፍ።</li>
-          <li>አዝማቹን «አዝማች» ብለው ምልክት ያድርጉ — በገጹ ላይ በልዩ ቅርጽ ይታያል።</li>
+          <li>አዝማቹን «አዝማች» ብለው ምልክት ያድርጉ — ድልድይ፣ መግቢያና ሌሎች የክፍል አይነቶችም አሉ፤ እያንዳንዱ በገጹ ላይ በራሱ ቅርጽ ይታያል።</li>
           <li>ክፍል የሚደጋገም ከሆነ ×2, ×3… ይምረጡ — እንደገና መጻፍ አያስፈልግም።</li>
           <li>ክፍሎችን በመጎተት ወይም በ↑↓ ቅደም ተከተላቸውን ይቀይሩ።</li>
         </ul>
@@ -126,12 +151,12 @@ export function LyricsEditor({
               setDragOver(null);
             }}
             className={`border-[1.5px] bg-paper ${
-              s.kind === "chorus" ? "border-accent" : "border-ink"
+              s.type === "chorus" ? "border-accent" : "border-ink"
             } ${dragOver === i ? "outline outline-2 outline-gold" : ""}`}
           >
             <div
               className={`flex flex-wrap items-center gap-2 border-b px-3 py-1.5 ${
-                s.kind === "chorus"
+                s.type === "chorus"
                   ? "border-accent/40 bg-accent/5"
                   : "border-rule bg-paper-deep/40"
               }`}
@@ -144,16 +169,28 @@ export function LyricsEditor({
                 ⠿
               </span>
               <select
-                value={s.kind}
-                onChange={(e) =>
-                  update(s.id, { kind: e.target.value as "verse" | "chorus" })
-                }
+                value={s.type}
+                onChange={(e) => update(s.id, { type: e.target.value })}
                 className="border border-rule bg-paper px-2 py-0.5 text-sm"
                 aria-label="Section type"
               >
-                <option value="verse">ቁጥር · Verse</option>
-                <option value="chorus">አዝማች · Chorus</option>
+                {types.map((t) => (
+                  <option key={t.slug} value={t.slug}>
+                    {t.name} · {t.nameLatin}
+                  </option>
+                ))}
+                <option value="custom">ሌላ… · Custom</option>
               </select>
+              {s.type === "custom" && (
+                <input
+                  type="text"
+                  value={s.label}
+                  onChange={(e) => update(s.id, { label: e.target.value })}
+                  placeholder="የክፍሉ ስም"
+                  className="w-28 border border-rule bg-paper px-2 py-0.5 text-sm"
+                  aria-label="Custom section name"
+                />
+              )}
               <select
                 value={s.repeat}
                 onChange={(e) => update(s.id, { repeat: Number(e.target.value) })}
@@ -179,7 +216,7 @@ export function LyricsEditor({
               onChange={(e) => update(s.id, { text: e.target.value })}
               rows={Math.max(3, s.text.split("\n").length)}
               placeholder={
-                s.kind === "chorus" ? "የአዝማቹ መስመሮች…" : "የቁጥሩ መስመሮች…"
+                s.type === "chorus" ? "የአዝማቹ መስመሮች…" : "የክፍሉ መስመሮች…"
               }
               className="w-full resize-y bg-transparent px-3 py-2 font-serif leading-7 focus:outline-none"
             />
@@ -189,13 +226,29 @@ export function LyricsEditor({
 
       {error && <p className="mt-2 text-xs text-accent">{error}</p>}
 
-      <div className="mt-3 flex gap-2">
+      <div className="mt-3 flex flex-wrap gap-2">
         <button type="button" onClick={() => add("verse")} className="btn text-sm">
           + ቁጥር ጨምር
         </button>
         <button type="button" onClick={() => add("chorus")} className="btn text-sm">
           + አዝማች ጨምር
         </button>
+        <select
+          value=""
+          onChange={(e) => {
+            if (e.target.value) add(e.target.value);
+          }}
+          className="btn cursor-pointer text-sm"
+          aria-label="Add another section type"
+        >
+          <option value="">+ ሌላ ክፍል…</option>
+          {extraTypes.map((t) => (
+            <option key={t.slug} value={t.slug}>
+              {t.name} · {t.nameLatin}
+            </option>
+          ))}
+          <option value="custom">ሌላ… · Custom</option>
+        </select>
       </div>
     </div>
   );
