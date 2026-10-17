@@ -56,7 +56,7 @@ export function sectionDisplay(s: Section, byType: Map<string, SectionTypeRow>) 
     s.type === "custom"
       ? s.label ?? ""
       : t && (t.labelShown || s.ordinal)
-        ? `${t.name}${s.ordinal ? ` ${s.ordinal}` : ""} · ${t.nameLatin}`
+        ? `${t.name}${s.ordinal ? ` ${s.ordinal}` : ""} · ${t.nameLatin}${s.ordinal ? ` ${s.ordinal}` : ""}`
         : "";
   const repeatSuffix = s.repeat && s.repeat > 1 ? `×${s.repeat}` : "";
   const label = labelBase

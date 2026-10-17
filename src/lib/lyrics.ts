@@ -60,6 +60,22 @@ function parseHeader(line: string, types: SectionTypeInfo[]): Header | null {
   return t ? { type: t.slug, ordinal, repeat } : { type: "custom", label: token, ordinal, repeat };
 }
 
+/**
+ * Assign display ordinals to verses in document order. Explicit [verse N]
+ * ordinals win and advance the counter. Bodies with fewer than two verses
+ * stay unnumbered (a lone "ቁጥር 1" is noise).
+ */
+export function numberVerses(sections: Section[]): Section[] {
+  if (sections.filter((s) => s.type === "verse").length < 2) return sections;
+  let next = 1;
+  return sections.map((s) => {
+    if (s.type !== "verse") return s;
+    const ordinal = s.ordinal ?? next;
+    next = ordinal + 1;
+    return { ...s, ordinal };
+  });
+}
+
 export function stripSectionHeaders(body: string): string {
   return body
     .split("\n")

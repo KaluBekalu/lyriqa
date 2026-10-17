@@ -1,10 +1,10 @@
-import { parseLyrics } from "@/lib/lyrics";
+import { parseLyrics, numberVerses } from "@/lib/lyrics";
 import { sectionDisplay } from "@/lib/sections";
 import type { SectionTypeRow } from "@/lib/sections";
 
 export function LyricsBody({ body, types }: { body: string; types: SectionTypeRow[] }) {
   const byType = new Map(types.map((t) => [t.slug, t]));
-  const sections = parseLyrics(body, types);
+  const sections = numberVerses(parseLyrics(body, types));
   return (
     <div className="lyrics">
       {sections.map((s, i) => {

@@ -120,6 +120,21 @@ export function LyricsEditor({
     (t) => t.slug !== "verse" && t.slug !== "chorus"
   );
 
+  // display numbers for verses (mirrors numberVerses: explicit ordinals win,
+  // single-verse bodies stay unnumbered)
+  const verseNumbers = useMemo(() => {
+    const nums = new Map<number, number>();
+    if (sections.filter((s) => s.type === "verse").length < 2) return nums;
+    let next = 1;
+    for (const s of sections) {
+      if (s.type !== "verse") continue;
+      const n = s.ordinal ?? next;
+      nums.set(s.id, n);
+      next = n + 1;
+    }
+    return nums;
+  }, [sections]);
+
   return (
     <div>
       {/* clear writing instructions */}
@@ -202,6 +217,11 @@ export function LyricsEditor({
                   className="w-28 border border-rule bg-paper px-2 py-0.5 text-sm"
                   aria-label="Custom section name"
                 />
+              )}
+              {verseNumbers.has(s.id) && (
+                <span className="text-sm font-medium text-muted" aria-label={`Verse ${verseNumbers.get(s.id)}`}>
+                  {verseNumbers.get(s.id)}
+                </span>
               )}
               <select
                 value={s.repeat}

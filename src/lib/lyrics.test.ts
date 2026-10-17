@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseLyrics, chunkSections } from "./lyrics";
+import { parseLyrics, chunkSections, numberVerses } from "./lyrics";
 import type { SectionTypeInfo } from "./lyrics";
 import { stripSectionHeaders } from "./lyrics";
 
@@ -208,5 +208,31 @@ describe("stripSectionHeaders", () => {
 
   it("preserves parser-rejected bracket lines like [2x]", () => {
     expect(stripSectionHeaders("[chorus]\n[2x]\nሀ")).toBe("[2x]\nሀ");
+  });
+});
+
+describe("numberVerses", () => {
+  const TYPES2 = [
+    { slug: "verse", name: "ቁጥር", nameLatin: "Verse" },
+    { slug: "chorus", name: "አዝማች", nameLatin: "Chorus" },
+  ];
+
+  it("numbers verses sequentially, skipping non-verse sections", () => {
+    const out = numberVerses(parseLyrics("ሀ\n\n[chorus]\nለ\n\nሐ", TYPES2));
+    expect(out.map((s) => [s.type, s.ordinal])).toEqual([
+      ["verse", 1],
+      ["chorus", undefined],
+      ["verse", 2],
+    ]);
+  });
+
+  it("lets explicit ordinals win and advance the counter", () => {
+    const out = numberVerses(parseLyrics("[verse 3]\nሀ\n\nለ", TYPES2));
+    expect(out.map((s) => s.ordinal)).toEqual([3, 4]);
+  });
+
+  it("leaves single-verse bodies unnumbered", () => {
+    const out = numberVerses(parseLyrics("ሀ\n\n[chorus]\nለ", TYPES2));
+    expect(out[0].ordinal).toBeUndefined();
   });
 });

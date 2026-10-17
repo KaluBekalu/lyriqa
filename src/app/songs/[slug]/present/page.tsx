@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import { prisma } from "@/lib/db";
-import { parseLyrics, chunkSections } from "@/lib/lyrics";
+import { parseLyrics, chunkSections, numberVerses } from "@/lib/lyrics";
 import { getSectionTypes } from "@/lib/sections";
 import { Presenter } from "@/components/Presenter";
 
@@ -16,7 +16,7 @@ export default async function PresentPage({
   if (!song.lyricsVisible) redirect(`/songs/${song.slug}`);
 
   const types = await getSectionTypes();
-  const sections = chunkSections(parseLyrics(song.body, types));
+  const sections = chunkSections(numberVerses(parseLyrics(song.body, types)));
 
   return (
     <Presenter
