@@ -58,7 +58,12 @@ export function sectionDisplay(s: Section, byType: Map<string, SectionTypeRow>) 
       : t && (t.labelShown || s.ordinal)
         ? `${t.name}${s.ordinal ? ` ${s.ordinal}` : ""} · ${t.nameLatin}`
         : "";
-  const label = labelBase + (s.repeat && s.repeat > 1 ? ` ×${s.repeat}` : "");
+  const repeatSuffix = s.repeat && s.repeat > 1 ? `×${s.repeat}` : "";
+  const label = labelBase
+    ? repeatSuffix
+      ? `${labelBase} ${repeatSuffix}`
+      : labelBase
+    : repeatSuffix;
   const classes = [
     "stanza",
     t?.highlight ? "highlight" : "",

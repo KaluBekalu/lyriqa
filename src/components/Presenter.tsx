@@ -101,7 +101,7 @@ export function Presenter({
       <div className="flex flex-1 items-center justify-center px-10 pb-24 text-center">
         <div>
           {d.label && (
-            <p className="section-label mb-6 text-sm uppercase tracking-[0.3em] text-accent">
+            <p className="section-label mb-6 text-sm uppercase tracking-[0.3em] text-accent" style={d.labelStyle}>
               {d.label}
             </p>
           )}
