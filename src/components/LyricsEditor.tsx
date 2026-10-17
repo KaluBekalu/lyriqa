@@ -158,7 +158,12 @@ export function LyricsEditor({
                 keep normal text selection */}
             <div
               draggable
-              onDragStart={() => (dragFrom.current = i)}
+              onDragStart={(e) => {
+                dragFrom.current = i;
+                // drag ghost = the whole section card, not just this bar
+                const card = e.currentTarget.parentElement;
+                if (card) e.dataTransfer.setDragImage(card, 24, 16);
+              }}
               className={`cursor-grab flex flex-wrap items-center gap-2 border-b px-3 py-1.5 ${
                 s.type === "chorus"
                   ? "border-accent/40 bg-accent/5"
