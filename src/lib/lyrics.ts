@@ -47,6 +47,8 @@ function parseHeader(line: string, types: SectionTypeInfo[]): Header | null {
     ordinal = parseInt(ord[1], 10);
     token = token.slice(0, ord.index).trim();
   }
+  // Strip parser-rejected repeat markers like [2x] (digits + x with no section name)
+  token = token.replace(/^\d+\s*[x×]\s*$/i, "").trim();
   if (!token) return null;
   const lower = token.toLowerCase();
   const t = types.find(
@@ -61,7 +63,7 @@ function parseHeader(line: string, types: SectionTypeInfo[]): Header | null {
 export function stripSectionHeaders(body: string): string {
   return body
     .split("\n")
-    .filter((l) => !HEADER_RE.test(l.trim()))
+    .filter((l) => parseHeader(l.trim(), BUILTIN_ALIASES) === null)
     .join("\n");
 }
 
@@ -244,7 +246,11 @@ export function chunkSections(sections: Section[], maxLines = 6): Section[] {
       continue;
     }
     for (let i = 0; i < s.lines.length; i += maxLines) {
-      out.push({ type: s.type, label: s.label, ordinal: s.ordinal, repeat: s.repeat, lines: s.lines.slice(i, i + maxLines) });
+      out.push(
+        i === 0
+          ? { ...s, lines: s.lines.slice(i, i + maxLines) }
+          : { type: s.type, lines: s.lines.slice(i, i + maxLines) }
+      );
     }
   }
   return out;

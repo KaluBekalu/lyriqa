@@ -57,6 +57,14 @@ describe("chunkSections", () => {
     const lines = Array.from({ length: 8 }, (_, i) => `l${i}`);
     expect(chunkSections([{ type: "verse", lines }], 6)).toHaveLength(1);
   });
+
+  it("keeps repeat/ordinal only on the first chunk of a split section", () => {
+    const lines = Array.from({ length: 14 }, (_, i) => `መስመር ${i + 1}`);
+    const out = chunkSections([{ type: "chorus", repeat: 2, lines }], 6);
+    expect(out.length).toBeGreaterThan(1);
+    expect(out[0].repeat).toBe(2);
+    expect(out.slice(1).every((c) => c.repeat === undefined)).toBe(true);
+  });
 });
 
 describe("አዝ chorus markers (wikimezmur convention)", () => {
@@ -139,6 +147,12 @@ const TYPES: SectionTypeInfo[] = [
 ];
 
 describe("section grammar", () => {
+  it("rejects pure-repeat brackets as headers, keeping them as lyric text", () => {
+    const out = parseLyrics("[2x]\nሀ", TYPES);
+    expect(out).toHaveLength(1);
+    expect(out[0].lines).toEqual(["[2x]", "ሀ"]);
+  });
+
   it("resolves slug, Latin and ግዕዝ aliases case-insensitively", () => {
     const out = parseLyrics("[Bridge]\nመስመር\n\n[ድልድይ]\nሁለት", TYPES);
     expect(out.map((s) => s.type)).toEqual(["bridge", "bridge"]);
@@ -190,5 +204,9 @@ describe("section grammar", () => {
 describe("stripSectionHeaders", () => {
   it("removes header lines, keeps lyric lines", () => {
     expect(stripSectionHeaders("[chorus x2]\nሀለም\n[: ልዩ]\nሁለት")).toBe("ሀለም\nሁለት");
+  });
+
+  it("preserves parser-rejected bracket lines like [2x]", () => {
+    expect(stripSectionHeaders("[chorus]\n[2x]\nሀ")).toBe("[2x]\nሀ");
   });
 });
