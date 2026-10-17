@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 
 /**
@@ -11,6 +12,7 @@ import { ConfirmDialog } from "@/components/ConfirmDialog";
  */
 export function UnsavedChangesGuard({ active }: { active: boolean }) {
   const router = useRouter();
+  const t = useTranslations("common.unsaved");
   const [pendingHref, setPendingHref] = useState<string | null>(null);
 
   // hard exits: close tab, reload, external nav
@@ -47,10 +49,10 @@ export function UnsavedChangesGuard({ active }: { active: boolean }) {
   return (
     <ConfirmDialog
       open={pendingHref !== null}
-      title="ለውጦች አልተላኩም"
-      message="በቅጹ ላይ ያልተላኩ ለውጦች አሉ። ገጹን ለቀው ሲወጡ ይጠፋሉ።"
-      confirmLabel="አዎ፣ ውጣ"
-      cancelLabel="ተመለስ"
+      title={t("title")}
+      message={t("message")}
+      confirmLabel={t("confirm")}
+      cancelLabel={t("cancel")}
       onCancel={() => setPendingHref(null)}
       onConfirm={() => {
         const href = pendingHref!;

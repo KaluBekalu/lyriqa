@@ -2,12 +2,17 @@ export const dynamic = "force-dynamic";
 
 import { prisma } from "@/lib/db";
 import { GroupCards } from "@/components/admin/GroupCards";
-
-export const metadata = { title: "Admin · ምድቦች" };
+import { getTranslations } from "next-intl/server";
 
 const fmt = new Intl.DateTimeFormat("en-CA");
 
+export async function generateMetadata() {
+  const t = await getTranslations("admin.groups");
+  return { title: `Admin · ${t("heading")}` };
+}
+
 export default async function AdminCategoriesPage() {
+  const t = await getTranslations("admin.groups");
   const groups = await prisma.categoryGroup.findMany({
     orderBy: { nameLatin: "asc" },
     include: {
@@ -27,9 +32,9 @@ export default async function AdminCategoriesPage() {
 
   return (
     <div>
-      <h1 className="font-serif text-3xl font-bold">ምድቦች</h1>
+      <h1 className="font-serif text-3xl font-bold">{t("heading")}</h1>
       <p className="mt-1 text-sm text-muted">
-        ምድቦች በቡድን (ገጽታ፣ ቅኝት፣ ምት፣ ዘውግ…) ይደራጃሉ። ቡድን ይክፈቱ፤ ምድቦቹን እና መዝሙሮቹን ያስተዳድሩ።
+        {t("subtitle")}
       </p>
       <div className="mt-8">
         <GroupCards

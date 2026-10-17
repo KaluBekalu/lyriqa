@@ -147,21 +147,11 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
               </p>
             ) : (
               <p className="mt-8 border-t border-rule pt-3 text-xs text-muted">
-                ምንጭ፦ ግጥሙ{" "}
-                {submitterName ? (
-                  <>
-                    በ<span className="font-medium">{submitterName}</span> በኩል ለ
-                    <span className="font-medium">Lyriqa</span> የቀረበ ነው።
-                  </>
-                ) : (
-                  <>
-                    ለ<span className="font-medium">Lyriqa</span> በቀጥታ
-                    የቀረበ/የተዘጋጀ ነው።
-                  </>
-                )}{" "}
-                የግጥሙ መብት የደራሲው ነው —{" "}
+                {submitterName
+                  ? t("sourceLyriqaBy", { name: submitterName })
+                  : t("sourceLyriqa")}{" "}
                 <Link href="/rights" className="text-accent hover:underline">
-                  የመብት ጥያቄ
+                  {t("rightsLink")}
                 </Link>
               </p>
             )}

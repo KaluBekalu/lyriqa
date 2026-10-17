@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import {
   upsertCategoryGroup,
@@ -31,6 +32,7 @@ export function GroupDetail({
   categories: Cat[];
 }) {
   const router = useRouter();
+  const t = useTranslations("admin.groups");
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
   const [editingId, setEditingId] = useState<string | null>(null); // category being renamed
@@ -51,8 +53,8 @@ export function GroupDetail({
   return (
     <div className="max-w-3xl">
       <p className="text-xs uppercase tracking-[0.2em] text-muted">
-        <Link href="/admin/categories" className="hover:text-accent">ምድቦች</Link>
-        {" › "}ቡድን
+        <Link href="/admin/categories" className="hover:text-accent">{t("heading")}</Link>
+        {" › "}{t("breadcrumbGroup")}
       </p>
 
       {error && (
@@ -71,13 +73,13 @@ export function GroupDetail({
           name="name"
           defaultValue={group.name}
           className={`${inputCls} font-serif text-xl font-bold`}
-          aria-label="የቡድን ስም (ግዕዝ)"
+          aria-label={t("nameGeezAria")}
         />
         <input
           name="nameLatin"
           defaultValue={group.nameLatin}
           className={inputCls}
-          aria-label="Name (Latin)"
+          aria-label={t("nameLatinAria")}
         />
         <label className="flex items-center gap-1.5 text-xs">
           <input
@@ -86,16 +88,16 @@ export function GroupDetail({
             defaultChecked={group.singleChoice}
             className="accent-[#96271a]"
           />
-          ነጠላ ምርጫ
+          {t("singleChoiceLabel")}
         </label>
         <button type="submit" disabled={pending} className="btn ml-auto text-sm disabled:opacity-50">
-          አስቀምጥ
+          {t("saveBtn")}
         </button>
       </form>
 
       {/* category rows */}
       <h2 className="mt-8 font-serif text-lg font-bold">
-        ምድቦች <span className="text-sm font-normal text-muted">({categories.length})</span>
+        {t("categoriesHeading")} <span className="text-sm font-normal text-muted">({categories.length})</span>
       </h2>
       <div className="mt-2">
         {categories.map((c) =>
@@ -106,19 +108,19 @@ export function GroupDetail({
               className="-mx-3 flex flex-wrap items-center gap-2 border-b border-rule px-3 py-2.5"
             >
               <input type="hidden" name="id" value={c.id} />
-              <input name="name" defaultValue={c.name} className={inputCls} aria-label="ስም (ግዕዝ)" />
+              <input name="name" defaultValue={c.name} className={inputCls} aria-label={t("categoryNameGeezAria")} />
               <input
                 name="nameLatin"
                 defaultValue={c.nameLatin}
                 className={inputCls}
-                aria-label="Name (Latin)"
+                aria-label={t("nameLatinAria")}
               />
               <span className="ml-auto flex gap-2">
                 <button type="submit" disabled={pending} className="btn text-sm disabled:opacity-50">
-                  አስቀምጥ
+                  {t("saveBtn")}
                 </button>
                 <button type="button" onClick={() => setEditingId(null)} className="btn text-sm">
-                  ተመለስ
+                  {t("cancelBtn")}
                 </button>
               </span>
             </form>
@@ -134,9 +136,9 @@ export function GroupDetail({
                 <span className="font-medium">{c.name}</span>
                 <span className="text-sm text-muted">{c.nameLatin}</span>
               </Link>
-              <span className="text-xs text-muted">{c.songCount} መዝሙር</span>
+              <span className="text-xs text-muted">{t("memberSongCount", { n: c.songCount })}</span>
               <span className="text-xs text-muted">{c.createdAt}</span>
-              <span className="text-xs text-muted">{c.creatorName ?? "ዘር"}</span>
+              <span className="text-xs text-muted">{c.creatorName ?? t("creatorFallback")}</span>
               <span className="flex gap-2">
                 <button
                   type="button"
@@ -144,7 +146,7 @@ export function GroupDetail({
                   onClick={() => setEditingId(c.id)}
                   className="btn text-sm disabled:opacity-50"
                 >
-                  አርትዕ
+                  {t("editBtn")}
                 </button>
                 <button
                   type="button"
@@ -152,14 +154,14 @@ export function GroupDetail({
                   onClick={() => setDeleting(c)}
                   className="btn text-sm disabled:opacity-50"
                 >
-                  ሰርዝ
+                  {t("deleteBtn")}
                 </button>
               </span>
             </div>
           )
         )}
         {categories.length === 0 && (
-          <p className="py-6 text-sm text-muted">በዚህ ቡድን ገና ምድብ የለም።</p>
+          <p className="py-6 text-sm text-muted">{t("emptyCategories")}</p>
         )}
       </div>
 
@@ -169,27 +171,27 @@ export function GroupDetail({
         className="mt-6 flex flex-wrap items-end gap-2"
       >
         <input type="hidden" name="groupId" value={group.id} />
-        <input name="name" placeholder="ስም (ግዕዝ)" className={inputCls} aria-label="ስም (ግዕዝ)" />
+        <input name="name" placeholder={t("categoryNameGeezPlaceholder")} className={inputCls} aria-label={t("categoryNameGeezAria")} />
         <input
           name="nameLatin"
-          placeholder="Name (Latin)"
+          placeholder={t("nameLatinPlaceholder")}
           className={inputCls}
-          aria-label="Name (Latin)"
+          aria-label={t("nameLatinAria")}
         />
         <button type="submit" disabled={pending} className="btn btn-primary text-sm disabled:opacity-50">
-          + ምድብ ጨምር
+          {t("addCategoryBtn")}
         </button>
       </form>
 
       <ConfirmDialog
         open={deleting !== null}
-        title="ምድቡ ይሰረዝ?"
+        title={t("deleteCategoryTitle")}
         message={
           deleting
-            ? `«${deleting.name}» ይወገዳል። በምድቡ ያሉት ${deleting.songCount} መዝሙሮች አይነኩም — ከምድቡ ብቻ ይላቀቃሉ።`
+            ? t("deleteCategoryMessage", { name: deleting.name, count: deleting.songCount })
             : ""
         }
-        confirmLabel="አዎ፣ ሰርዝ"
+        confirmLabel={t("deleteCategoryConfirm")}
         onCancel={() => setDeleting(null)}
         onConfirm={() => {
           const target = deleting!;

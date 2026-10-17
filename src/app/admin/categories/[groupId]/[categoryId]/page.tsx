@@ -5,8 +5,12 @@ import { prisma } from "@/lib/db";
 import { normalizeForSearch } from "@/lib/translit";
 import { BackButton } from "@/components/BackButton";
 import { CategoryDetail } from "@/components/admin/CategoryDetail";
+import { getTranslations } from "next-intl/server";
 
-export const metadata = { title: "Admin · ምድብ" };
+export async function generateMetadata() {
+  const t = await getTranslations("admin.categories");
+  return { title: `Admin · ${t("heading")}` };
+}
 
 export default async function AdminCategoryDetailPage({
   params,

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import {
   upsertCategoryGroup,
@@ -26,6 +27,7 @@ const inputCls =
 
 export function GroupCards({ groups }: { groups: Group[] }) {
   const router = useRouter();
+  const t = useTranslations("admin.groups");
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
   const [creating, setCreating] = useState(false);
@@ -56,16 +58,16 @@ export function GroupCards({ groups }: { groups: Group[] }) {
       <input
         name="name"
         defaultValue={g?.name}
-        placeholder="ስም (ግዕዝ) ለምሳሌ፦ ቅኝት"
+        placeholder={t("nameGeezPlaceholder")}
         className={`${inputCls} font-serif font-bold`}
-        aria-label="የቡድን ስም (ግዕዝ)"
+        aria-label={t("nameGeezAria")}
       />
       <input
         name="nameLatin"
         defaultValue={g?.nameLatin}
-        placeholder="Name (Latin) e.g. Scale"
+        placeholder={t("nameLatinPlaceholder")}
         className={inputCls}
-        aria-label="Name (Latin)"
+        aria-label={t("nameLatinAria")}
       />
       <label className="flex items-center gap-1.5 text-xs">
         <input
@@ -74,18 +76,18 @@ export function GroupCards({ groups }: { groups: Group[] }) {
           defaultChecked={g?.singleChoice}
           className="accent-[#96271a]"
         />
-        ነጠላ ምርጫ (በመዝሙር አንድ ብቻ)
+        {t("singleChoice")}
       </label>
       <div className="mt-1 flex gap-2">
         <button type="submit" disabled={pending} className="btn btn-primary text-sm disabled:opacity-50">
-          አስቀምጥ
+          {t("saveBtn")}
         </button>
         <button
           type="button"
           onClick={() => (g ? setEditingId(null) : setCreating(false))}
           className="btn text-sm"
         >
-          ተመለስ
+          {t("cancelBtn")}
         </button>
       </div>
     </form>
@@ -114,7 +116,7 @@ export function GroupCards({ groups }: { groups: Group[] }) {
                     {g.name}
                     {g.singleChoice && (
                       <span className="ml-2 align-middle border border-ink/40 px-1.5 py-0.5 text-[0.6rem] text-muted">
-                        ነጠላ
+                        {t("singleChoiceShort")}
                       </span>
                     )}
                   </p>
@@ -123,10 +125,10 @@ export function GroupCards({ groups }: { groups: Group[] }) {
                   </p>
                 </Link>
                 <p className="mt-3 text-sm text-muted">
-                  {g.categoryCount} ምድቦች · {g.songCount} መዝሙር
+                  {t("catCount", { count: g.categoryCount, songs: g.songCount })}
                 </p>
                 <p className="mt-1 text-xs text-muted">
-                  ተፈጠረ {g.createdAt} · {g.creatorName ?? "ዘር"}
+                  {t("createdAt", { date: g.createdAt, creator: g.creatorName ?? t("creatorFallback") })}
                 </p>
                 <div className="mt-4 flex gap-2">
                   <button
@@ -138,7 +140,7 @@ export function GroupCards({ groups }: { groups: Group[] }) {
                     }}
                     className="btn text-sm disabled:opacity-50"
                   >
-                    አርትዕ
+                    {t("editBtn")}
                   </button>
                   <button
                     type="button"
@@ -146,7 +148,7 @@ export function GroupCards({ groups }: { groups: Group[] }) {
                     onClick={() => setDeleting(g)}
                     className="btn text-sm disabled:opacity-50"
                   >
-                    ሰርዝ
+                    {t("deleteBtn")}
                   </button>
                 </div>
               </>
@@ -167,7 +169,7 @@ export function GroupCards({ groups }: { groups: Group[] }) {
               }}
               className="flex h-full min-h-28 w-full items-center justify-center font-serif text-lg hover:text-accent"
             >
-              + ቡድን ጨምር
+              {t("addGroup")}
             </button>
           )}
         </div>
@@ -175,13 +177,13 @@ export function GroupCards({ groups }: { groups: Group[] }) {
 
       <ConfirmDialog
         open={deleting !== null}
-        title="ቡድኑ ይሰረዝ?"
+        title={t("deleteTitle")}
         message={
           deleting
-            ? `«${deleting.name}» ይወገዳል። ${deleting.categoryCount} ምድቦች ያሉት ቡድን መሰረዝ አይቻልም — መጀመሪያ ምድቦቹን ይሰርዙ።`
+            ? t("deleteMessage", { name: deleting.name, count: deleting.categoryCount })
             : ""
         }
-        confirmLabel="አዎ፣ ሰርዝ"
+        confirmLabel={t("deleteConfirm")}
         onCancel={() => setDeleting(null)}
         onConfirm={() => {
           const target = deleting!;

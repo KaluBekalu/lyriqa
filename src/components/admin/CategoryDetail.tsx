@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import {
   upsertCategory,
@@ -42,6 +43,7 @@ export function CategoryDetail({
   results: Result[];
 }) {
   const router = useRouter();
+  const t = useTranslations("admin.groups");
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -60,14 +62,14 @@ export function CategoryDetail({
   return (
     <div className="max-w-2xl">
       <p className="text-xs uppercase tracking-[0.2em] text-muted">
-        <Link href="/admin/categories" className="hover:text-accent">ምድቦች</Link>
+        <Link href="/admin/categories" className="hover:text-accent">{t("heading")}</Link>
         {" › "}
         <Link href={`/admin/categories/${category.groupId}`} className="hover:text-accent">
           {category.groupName}
         </Link>
         {" › "}
         {category.nameLatin}
-        {category.singleChoice && " · ነጠላ ምርጫ"}
+        {category.singleChoice && ` · ${t("singleChoiceShort")}`}
       </p>
 
       {error && (
@@ -86,17 +88,17 @@ export function CategoryDetail({
           name="name"
           defaultValue={category.name}
           className={`${inputCls} font-serif text-xl font-bold`}
-          aria-label="ስም (ግዕዝ)"
+          aria-label={t("categoryNameGeezAria")}
         />
         <input
           name="nameLatin"
           defaultValue={category.nameLatin}
           className={inputCls}
-          aria-label="Name (Latin)"
+          aria-label={t("nameLatinAria")}
         />
         <span className="ml-auto flex gap-2">
           <button type="submit" disabled={pending} className="btn text-sm disabled:opacity-50">
-            አስቀምጥ
+            {t("saveBtn")}
           </button>
           <button
             type="button"
@@ -104,14 +106,14 @@ export function CategoryDetail({
             onClick={() => setConfirmingDelete(true)}
             className="btn text-sm disabled:opacity-50"
           >
-            ሰርዝ
+            {t("deleteBtn")}
           </button>
         </span>
       </form>
 
       {/* members */}
       <h2 className="mt-8 font-serif text-lg font-bold">
-        መዝሙሮች <span className="text-sm font-normal text-muted">({members.length})</span>
+        {t("songsHeading")} <span className="text-sm font-normal text-muted">({members.length})</span>
       </h2>
       <div className="mt-2">
         {members.map((m) => (
@@ -127,23 +129,23 @@ export function CategoryDetail({
               onClick={() => run(() => removeSongFromCategory(m.id, category.id))}
               className="btn ml-auto text-sm disabled:opacity-50"
             >
-              አስወግድ
+              {t("removeBtn")}
             </button>
           </div>
         ))}
         {members.length === 0 && (
-          <p className="py-6 text-sm text-muted">በዚህ ምድብ ገና መዝሙር የለም።</p>
+          <p className="py-6 text-sm text-muted">{t("emptySongs")}</p>
         )}
       </div>
 
       {/* search to add */}
-      <h2 className="mt-10 font-serif text-lg font-bold">መዝሙር ጨምር</h2>
+      <h2 className="mt-10 font-serif text-lg font-bold">{t("addSongHeading")}</h2>
       <form className="mt-2 max-w-sm">
         <input
           type="search"
           name="q"
           defaultValue={query}
-          placeholder="በርዕስ ፈልግ…"
+          placeholder={t("searchPlaceholder")}
           className={`${inputCls} w-full`}
         />
       </form>
@@ -156,7 +158,7 @@ export function CategoryDetail({
             <span className="font-serif">{r.title}</span>
             <span className="text-xs text-muted">{r.artistName}</span>
             {category.singleChoice && r.currentInGroup && (
-              <span className="text-xs text-accent">ከ«{r.currentInGroup}» ይዛወራል</span>
+              <span className="text-xs text-accent">{t("willMoveFrom", { name: r.currentInGroup })}</span>
             )}
             <button
               type="button"
@@ -164,20 +166,20 @@ export function CategoryDetail({
               onClick={() => run(() => addSongToCategory(r.id, category.id))}
               className="btn ml-auto text-sm disabled:opacity-50"
             >
-              ጨምር
+              {t("addBtn")}
             </button>
           </div>
         ))}
         {query && results.length === 0 && (
-          <p className="py-6 text-sm text-muted">ምንም አልተገኘም።</p>
+          <p className="py-6 text-sm text-muted">{t("noResults")}</p>
         )}
       </div>
 
       <ConfirmDialog
         open={confirmingDelete}
-        title="ምድቡ ይሰረዝ?"
-        message={`«${category.name}» ይወገዳል። በምድቡ ያሉት ${members.length} መዝሙሮች አይነኩም — ከምድቡ ብቻ ይላቀቃሉ።`}
-        confirmLabel="አዎ፣ ሰርዝ"
+        title={t("deleteCategoryTitle")}
+        message={t("deleteCategoryMessage", { name: category.name, count: members.length })}
+        confirmLabel={t("deleteCategoryConfirm")}
         onCancel={() => setConfirmingDelete(false)}
         onConfirm={() => {
           setConfirmingDelete(false);

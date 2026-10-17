@@ -4,10 +4,14 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db";
 import { BackButton } from "@/components/BackButton";
 import { GroupDetail } from "@/components/admin/GroupDetail";
-
-export const metadata = { title: "Admin · ቡድን" };
+import { getTranslations } from "next-intl/server";
 
 const fmt = new Intl.DateTimeFormat("en-CA");
+
+export async function generateMetadata() {
+  const t = await getTranslations("admin.groups");
+  return { title: `Admin · ${t("breadcrumbGroup")}` };
+}
 
 export default async function AdminGroupPage({
   params,
