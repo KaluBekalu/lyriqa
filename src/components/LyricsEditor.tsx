@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, useMemo } from "react";
 import { parseLyrics, type SectionTypeInfo } from "@/lib/lyrics";
 
 export type EditorSection = {
@@ -87,6 +87,8 @@ export function LyricsEditor({
   const dragFrom = useRef<number | null>(null);
   const [dragOver, setDragOver] = useState<number | null>(null);
 
+  const compiled = useMemo(() => sectionsToBody(sections), [sections]);
+
   function update(id: number, patch: Partial<EditorSection>) {
     setSections((ss) => ss.map((s) => (s.id === id ? { ...s, ...patch } : s)));
   }
@@ -94,7 +96,7 @@ export function LyricsEditor({
     setSections((ss) => (ss.length > 1 ? ss.filter((s) => s.id !== id) : ss));
   }
   function add(type: string) {
-    setSections((ss) => [...ss, makeSection({ type })]);
+    setSections((ss) => [...ss, makeSection({ type, ...(type === "custom" ? { label: "ክፍል" } : {}) })]);
   }
   function duplicate(id: number) {
     setSections((ss) => {
@@ -131,7 +133,7 @@ export function LyricsEditor({
         </ul>
       </div>
 
-      <input type="hidden" name={name} value={sectionsToBody(sections)} />
+      <input type="hidden" name={name} value={compiled} />
 
       <div className="flex flex-col gap-3">
         {sections.map((s, i) => (
@@ -170,7 +172,10 @@ export function LyricsEditor({
               </span>
               <select
                 value={s.type}
-                onChange={(e) => update(s.id, { type: e.target.value })}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  update(s.id, { type: v, ...(v === "custom" && !s.label.trim() ? { label: "ክፍል" } : {}) });
+                }}
                 className="border border-rule bg-paper px-2 py-0.5 text-sm"
                 aria-label="Section type"
               >
