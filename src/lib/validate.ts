@@ -1,3 +1,6 @@
+export const EMAIL_RE = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+export const YOUTUBE_RE = /^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//;
+
 export type SubmissionFields = {
   kind: "NEW_SONG" | "CORRECTION";
   title: string;
@@ -37,13 +40,13 @@ export function validateSubmission(f: SubmissionFields): ValidationResult {
   if (lines.length < 2) errors.body = "ቢያንስ ሁለት መስመር ግጥም ያስገቡ";
 
   if (f.youtubeUrl && f.youtubeUrl.trim()) {
-    if (!/^https?:\/\/(www\.)?(youtube\.com|youtu\.be)\//.test(f.youtubeUrl.trim())) {
+    if (!YOUTUBE_RE.test(f.youtubeUrl.trim())) {
       errors.youtubeUrl = "የያዩቲዩብ አገናኝ ብቻ";
     }
   }
 
   if (f.contributorEmail && f.contributorEmail.trim()) {
-    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.contributorEmail.trim())) {
+    if (!EMAIL_RE.test(f.contributorEmail.trim())) {
       errors.contributorEmail = "ትክክለኛ ኢሜይል ያስገቡ";
     }
   }

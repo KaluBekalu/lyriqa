@@ -47,7 +47,7 @@ export async function submitContribution(
     h.get("x-forwarded-for")?.split(",")[0]?.trim() ??
     h.get("x-real-ip") ??
     "local";
-  if (rateLimited(ip)) {
+  if (process.env.NODE_ENV !== "development" && rateLimited(ip)) {
     return {
       status: "error",
       errors: { form: "በጣም ብዙ ልመናዎች — ትንሽ ቆይተው ይሞክሩ።" },

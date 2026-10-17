@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import { submitContribution, type SubmitState } from "@/lib/actions/submit";
+import { EMAIL_RE, YOUTUBE_RE } from "@/lib/validate";
 import type { SectionTypeInfo } from "@/lib/lyrics";
 import { LyricsEditor } from "./LyricsEditor";
 import { UnsavedChangesGuard } from "./UnsavedChangesGuard";
@@ -34,6 +35,8 @@ export function ContributeForm({
 }) {
   const isCorrection = Boolean(prefill.songSlug);
   const [dirty, setDirty] = useState(false);
+  // inline (pre-submit) hints for the optional detail fields
+  const [hints, setHints] = useState<{ email?: string; youtube?: string }>({});
   const [state, formAction, pending] = useActionState<SubmitState, FormData>(
     submitContribution,
     { status: "idle" }
@@ -164,10 +167,19 @@ export function ContributeForm({
               <input
                 id="youtubeUrl"
                 name="youtubeUrl"
+                inputMode="url"
                 defaultValue={prefill.youtubeUrl}
                 className={inputCls}
                 placeholder="https://youtube.com/watch?v=…"
+                onBlur={(e) => {
+                  const v = e.target.value.trim();
+                  setHints((h) => ({
+                    ...h,
+                    youtube: v && !YOUTUBE_RE.test(v) ? "የዩቲዩብ አገናኝ ብቻ" : undefined,
+                  }));
+                }}
               />
+              {hints.youtube && <p className="mt-1 text-xs text-accent">{hints.youtube}</p>}
               <Err errors={errors} k="youtubeUrl" />
             </div>
           </div>
@@ -179,13 +191,33 @@ export function ContributeForm({
             <label className={labelCls} htmlFor="contributorName">
               ስም
             </label>
-            <input id="contributorName" name="contributorName" className={inputCls} />
+            <input
+              id="contributorName"
+              name="contributorName"
+              maxLength={60}
+              autoComplete="name"
+              className={inputCls}
+            />
           </div>
           <div>
             <label className={labelCls} htmlFor="contributorEmail">
               ኢሜይል
             </label>
-            <input id="contributorEmail" name="contributorEmail" className={inputCls} />
+            <input
+              id="contributorEmail"
+              name="contributorEmail"
+              inputMode="email"
+              autoComplete="email"
+              className={inputCls}
+              onBlur={(e) => {
+                const v = e.target.value.trim();
+                setHints((h) => ({
+                  ...h,
+                  email: v && !EMAIL_RE.test(v) ? "ትክክለኛ ኢሜይል ያስገቡ" : undefined,
+                }));
+              }}
+            />
+            {hints.email && <p className="mt-1 text-xs text-accent">{hints.email}</p>}
             <Err errors={errors} k="contributorEmail" />
           </div>
         </div>
