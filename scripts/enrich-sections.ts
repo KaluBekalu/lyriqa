@@ -19,7 +19,7 @@ import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import Anthropic from "@anthropic-ai/sdk";
 import { PrismaClient } from "../src/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { parseLyrics } from "../src/lib/lyrics";
+import { parseLyrics, stripSectionHeaders } from "../src/lib/lyrics";
 import { buildSearchText } from "../src/lib/translit";
 
 const MODEL = "claude-haiku-4-5";
@@ -218,7 +218,7 @@ async function apply(dryRun: boolean) {
             song.titleLatin,
             song.artist.name,
             song.artist.nameLatin,
-            newBody
+            stripSectionHeaders(newBody)
           ),
         },
       });
