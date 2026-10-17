@@ -340,6 +340,10 @@
       "contributor": "Contributor",
       "date": "Date",
       "viewCurrent": "View current →",
+      "proposedTitle": "Proposed title change",
+      "proposedLanguage": "Proposed language change",
+      "proposedAlbum": "Proposed album change",
+      "notAutoApplied": "(applied manually)",
       "preview": "Preview",
       "adminNote": "Admin note",
       "originalDeleted": "The original song was deleted."

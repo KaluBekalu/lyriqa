@@ -92,6 +92,7 @@ export async function approveSubmission(submissionId: string) {
         body: submission.song.body,
         youtubeUrl: submission.song.youtubeUrl,
         artistName: submission.song.artist.name,
+        language: submission.song.language,
       },
       p
     );

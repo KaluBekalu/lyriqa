@@ -14,7 +14,7 @@ export default async function SubmissionDetailPage({
   const { id } = await params;
   const submission = await prisma.submission.findUnique({
     where: { id },
-    include: { song: { include: { artist: true } } },
+    include: { song: { include: { artist: true, album: true } } },
   });
   if (!submission) notFound();
 
@@ -56,17 +56,57 @@ export default async function SubmissionDetailPage({
           </>
         )}
         {!isNew && submission.song && (
-          <div>
-            <dt className="text-muted">{tForms("artistField")}</dt>
-            <dd>
-              <Link
-                href={`/songs/${submission.song.slug}`}
-                className="text-accent hover:underline"
-              >
-                {submission.song.artist.name} — {t("viewCurrent")}
-              </Link>
-            </dd>
-          </div>
+          <>
+            <div>
+              <dt className="text-muted">{tForms("artistField")}</dt>
+              <dd>
+                <Link
+                  href={`/songs/${submission.song.slug}`}
+                  className="text-accent hover:underline"
+                >
+                  {submission.song.artist.name} — {t("viewCurrent")}
+                </Link>
+              </dd>
+            </div>
+            {p.title?.trim() && p.title.trim() !== submission.song.title && (
+              <div className="col-span-2">
+                <dt className="text-muted">{t("proposedTitle")}</dt>
+                <dd>
+                  <s className="text-muted">{submission.song.title}</s>{" "}
+                  → <b>{p.title.trim()}</b>
+                </dd>
+              </div>
+            )}
+            {p.language && p.language !== submission.song.language && (
+              <div className="col-span-2">
+                <dt className="text-muted">{t("proposedLanguage")}</dt>
+                <dd>
+                  <s className="text-muted">
+                    {["AM", "TI", "OM"].includes(submission.song.language)
+                      ? tLang(submission.song.language as "AM" | "TI" | "OM")
+                      : submission.song.language}
+                  </s>{" "}
+                  →{" "}
+                  <b>
+                    {["AM", "TI", "OM"].includes(p.language)
+                      ? tLang(p.language as "AM" | "TI" | "OM")
+                      : p.language}
+                  </b>
+                </dd>
+              </div>
+            )}
+            {p.albumTitle?.trim() &&
+              p.albumTitle.trim() !== (submission.song.album?.title ?? "") && (
+                <div className="col-span-2">
+                  <dt className="text-muted">{t("proposedAlbum")}</dt>
+                  <dd>
+                    <s className="text-muted">{submission.song.album?.title || "—"}</s>{" "}
+                    → <b>{p.albumTitle.trim()}</b>{" "}
+                    <span className="text-xs text-muted">{t("notAutoApplied")}</span>
+                  </dd>
+                </div>
+              )}
+          </>
         )}
         <div>
           <dt className="text-muted">{t("contributor")}</dt>

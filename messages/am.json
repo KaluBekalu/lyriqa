@@ -264,7 +264,7 @@
       "invalidYoutube": "የያዩቲዩብ አገናኝ ብቻ",
       "invalidEmail": "ትክክለኛ ኢሜይል ያስገቡ",
       "honeypot": "Submission rejected.",
-      "rateLimited": "በጣም ብዙ ልመናዎች — ትንሽ ቆይተው ይሞክሩ።",
+      "rateLimited": "በጣም ብዙ ጥያቄዎች — ትንሽ ቆይተው ይሞክሩ።",
       "songNotFound": "መዝሙሩ አልተገኘም።"
     }
   },
@@ -340,6 +340,10 @@
       "contributor": "አስተዋጽዎ ያደረጉ",
       "date": "ቀን",
       "viewCurrent": "አሁን ያለውን ይመልከቱ →",
+      "proposedTitle": "የቀረበ የርዕስ ለውጥ",
+      "proposedLanguage": "የቀረበ የቋንቋ ለውጥ",
+      "proposedAlbum": "የቀረበ የአልበም ለውጥ",
+      "notAutoApplied": "(በእጅ ይተገበራል)",
       "preview": "ቅድመ-እይታ",
       "adminNote": "የአስተዳዳሪ ማስታወሻ",
       "originalDeleted": "የመጀመሪያው መዝሙር ተሰርዟል።"
