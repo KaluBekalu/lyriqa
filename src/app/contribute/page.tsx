@@ -46,6 +46,7 @@ export default async function ContributePage({
 
       <div className="mt-8">
         <ContributeForm
+          key={song?.slug ?? "new"}
           types={sectionTypes.map(({ slug, name, nameLatin }) => ({
             slug,
             name,

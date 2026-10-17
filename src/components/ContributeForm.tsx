@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { submitContribution, type SubmitState } from "@/lib/actions/submit";
 import type { SectionTypeInfo } from "@/lib/lyrics";
 import { LyricsEditor } from "./LyricsEditor";
+import { UnsavedChangesGuard } from "./UnsavedChangesGuard";
 
 type Prefill = {
   songSlug?: string;
@@ -32,6 +33,7 @@ export function ContributeForm({
   types: SectionTypeInfo[];
 }) {
   const isCorrection = Boolean(prefill.songSlug);
+  const [dirty, setDirty] = useState(false);
   const [state, formAction, pending] = useActionState<SubmitState, FormData>(
     submitContribution,
     { status: "idle" }
@@ -52,7 +54,13 @@ export function ContributeForm({
   const errors = state.status === "error" ? state.errors : undefined;
 
   return (
-    <form action={formAction} className="flex max-w-xl flex-col gap-5">
+    <form
+      action={formAction}
+      onChange={() => setDirty(true)}
+      className="flex max-w-xl flex-col gap-5"
+    >
+      {/* don't block navigation mid-submit — the action is already in flight */}
+      <UnsavedChangesGuard active={dirty && !pending} />
       <input type="hidden" name="kind" value={isCorrection ? "CORRECTION" : "NEW_SONG"} />
       {prefill.songSlug && (
         <input type="hidden" name="songSlug" value={prefill.songSlug} />
