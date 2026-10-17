@@ -139,8 +139,6 @@ export function LyricsEditor({
         {sections.map((s, i) => (
           <div
             key={s.id}
-            draggable
-            onDragStart={() => (dragFrom.current = i)}
             onDragOver={(e) => {
               e.preventDefault();
               setDragOver(i);
@@ -156,8 +154,12 @@ export function LyricsEditor({
               s.type === "chorus" ? "border-accent" : "border-ink"
             } ${dragOver === i ? "outline outline-2 outline-gold" : ""}`}
           >
+            {/* only the header bar initiates a drag — the textarea below must
+                keep normal text selection */}
             <div
-              className={`flex flex-wrap items-center gap-2 border-b px-3 py-1.5 ${
+              draggable
+              onDragStart={() => (dragFrom.current = i)}
+              className={`cursor-grab flex flex-wrap items-center gap-2 border-b px-3 py-1.5 ${
                 s.type === "chorus"
                   ? "border-accent/40 bg-accent/5"
                   : "border-rule bg-paper-deep/40"
