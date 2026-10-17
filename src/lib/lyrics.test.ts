@@ -1,16 +1,18 @@
 import { describe, it, expect } from "vitest";
-import { parseLyrics, chunkStanzas } from "./lyrics";
+import { parseLyrics, chunkSections } from "./lyrics";
+import type { SectionTypeInfo } from "./lyrics";
+import { stripSectionHeaders } from "./lyrics";
 
 describe("parseLyrics", () => {
   it("splits stanzas on blank lines", () => {
     const out = parseLyrics("a\nb\n\nc\nd");
     expect(out).toHaveLength(2);
-    expect(out[0]).toEqual({ kind: "verse", lines: ["a", "b"] });
+    expect(out[0]).toEqual({ type: "verse", lines: ["a", "b"] });
   });
 
   it("marks [chorus] stanzas and strips the marker", () => {
     const out = parseLyrics("verse line\n\n[chorus]\nchorus line");
-    expect(out[1]).toEqual({ kind: "chorus", lines: ["chorus line"] });
+    expect(out[1]).toEqual({ type: "chorus", lines: ["chorus line"] });
   });
 
   it("ignores extra blank lines and whitespace", () => {
@@ -31,7 +33,7 @@ describe("degenerate single-line collapse", () => {
   it("keeps chorus stanzas as boundaries while merging", () => {
     const body = "አንድ\n\nሁለት\n\n[chorus]\nየአዝማች መስመር\n\nሶስት\n\nአራት";
     const out = parseLyrics(body);
-    expect(out.map((s) => s.kind)).toEqual(["verse", "chorus", "verse"]);
+    expect(out.map((s) => s.type)).toEqual(["verse", "chorus", "verse"]);
     expect(out[0].lines).toEqual(["አንድ", "ሁለት"]);
     expect(out[2].lines).toEqual(["ሶስት", "አራት"]);
   });
@@ -42,10 +44,10 @@ describe("degenerate single-line collapse", () => {
   });
 });
 
-describe("chunkStanzas", () => {
+describe("chunkSections", () => {
   it("splits oversized stanzas for presenter slides", () => {
     const lines = Array.from({ length: 14 }, (_, i) => `መስመር ${i + 1}`);
-    const out = chunkStanzas([{ kind: "verse", lines }], 6);
+    const out = chunkSections([{ type: "verse", lines }], 6);
     expect(out).toHaveLength(3);
     expect(out[0].lines).toHaveLength(6);
     expect(out[2].lines).toHaveLength(2);
@@ -53,33 +55,33 @@ describe("chunkStanzas", () => {
 
   it("keeps slightly-long stanzas whole", () => {
     const lines = Array.from({ length: 8 }, (_, i) => `l${i}`);
-    expect(chunkStanzas([{ kind: "verse", lines }], 6)).toHaveLength(1);
+    expect(chunkSections([{ type: "verse", lines }], 6)).toHaveLength(1);
   });
 });
 
 describe("አዝ chorus markers (wikimezmur convention)", () => {
   it("detects አዝ፦ with inline text", () => {
     const out = parseLyrics("መስመር አንድ\nመስመር ሁለት\n\nአዝ፦ ያላንተ ኑሮ\nሁለተኛ የአዝማች መስመር");
-    expect(out[1].kind).toBe("chorus");
+    expect(out[1].type).toBe("chorus");
     expect(out[1].lines[0]).toBe("ያላንተ ኑሮ");
     expect(out[1].lines[1]).toBe("ሁለተኛ የአዝማች መስመር");
   });
 
   it("detects bare አዝ and አዝማች variants", () => {
-    expect(parseLyrics("አዝ ላመስግንህ ላመስግንህ")[0].kind).toBe("chorus");
-    expect(parseLyrics("አዝማች፦ ክብር ለአንተ")[0].kind).toBe("chorus");
-    expect(parseLyrics("አዝ: እረኛዬ")[0].kind).toBe("chorus");
+    expect(parseLyrics("አዝ ላመስግንህ ላመስግንህ")[0].type).toBe("chorus");
+    expect(parseLyrics("አዝማች፦ ክብር ለአንተ")[0].type).toBe("chorus");
+    expect(parseLyrics("አዝ: እረኛዬ")[0].type).toBe("chorus");
   });
 
   it("does not mistake normal words starting with አዝ", () => {
     const out = parseLyrics("አዝማሪው ዘመረ\nሁለተኛ መስመር");
-    expect(out[0].kind).toBe("verse");
+    expect(out[0].type).toBe("verse");
     expect(out[0].lines[0]).toBe("አዝማሪው ዘመረ");
   });
 
   it("splits chorus mid-stanza when marker appears inline", () => {
     const out = parseLyrics("መስመር አንድ\nአዝ፦ አዝማች መስመር");
-    expect(out.map((s) => s.kind)).toEqual(["verse", "chorus"]);
+    expect(out.map((s) => s.type)).toEqual(["verse", "chorus"]);
   });
 });
 
@@ -102,7 +104,7 @@ describe("chorus expansion by repetition (ሲነጋ case)", () => {
 
   it("extends the chorus to the full repeated block", () => {
     const out = parseLyrics(body);
-    const choruses = out.filter((s) => s.kind === "chorus");
+    const choruses = out.filter((s) => s.type === "chorus");
     expect(choruses).toHaveLength(2);
     expect(choruses[0].lines).toEqual([
       "ሲነጋም ሲመሽም",
@@ -111,20 +113,82 @@ describe("chorus expansion by repetition (ሲነጋ case)", () => {
       "ዘላለማዊው ፍቅርህ ነው (፪x)",
     ]);
     // the verse keeps only its own lines
-    const verse = out.find((s) => s.kind === "verse")!;
+    const verse = out.find((s) => s.type === "verse")!;
     expect(verse.lines[0]).toBe("እንዴት ደረሳል ያደረግህልኝ?");
   });
 
   it("repeat-count markers (፪x vs 2x) do not break matching", () => {
     const out = parseLyrics(body);
-    const choruses = out.filter((s) => s.kind === "chorus");
+    const choruses = out.filter((s) => s.type === "chorus");
     expect(choruses[1].lines).toHaveLength(4);
   });
 
   it("single-occurrence markers stay as-is", () => {
     const one = parseLyrics("አዝ፦ አዝማች መስመር\n\nመስመር አንድ\n\nመስመር ሁለት\n\nመስመር ሶስት");
-    const ch = one.filter((s) => s.kind === "chorus");
+    const ch = one.filter((s) => s.type === "chorus");
     expect(ch).toHaveLength(1);
     expect(ch[0].lines).toEqual(["አዝማች መስመር"]);
+  });
+});
+
+const TYPES: SectionTypeInfo[] = [
+  { slug: "verse", name: "ቁጥር", nameLatin: "Verse" },
+  { slug: "chorus", name: "አዝማች", nameLatin: "Chorus" },
+  { slug: "bridge", name: "ድልድይ", nameLatin: "Bridge" },
+  { slug: "instrumental", name: "የሙዚቃ ክፍል", nameLatin: "Instrumental" },
+];
+
+describe("section grammar", () => {
+  it("resolves slug, Latin and ግዕዝ aliases case-insensitively", () => {
+    const out = parseLyrics("[Bridge]\nመስመር\n\n[ድልድይ]\nሁለት", TYPES);
+    expect(out.map((s) => s.type)).toEqual(["bridge", "bridge"]);
+  });
+
+  it("parses ordinal and repeat suffixes", () => {
+    const out = parseLyrics("[verse 2]\nሀ\n\n[chorus x2]\nለ\n\n[verse 3 x4]\nመ", TYPES);
+    expect(out[0]).toMatchObject({ type: "verse", ordinal: 2 });
+    expect(out[1]).toMatchObject({ type: "chorus", repeat: 2 });
+    expect(out[2]).toMatchObject({ type: "verse", ordinal: 3, repeat: 4 });
+  });
+
+  it("keeps explicit empty sections, drops headerless empties", () => {
+    const out = parseLyrics("[instrumental]\n\nሀ", TYPES);
+    expect(out[0]).toMatchObject({ type: "instrumental", lines: [] });
+    expect(out[1].lines).toEqual(["ሀ"]);
+  });
+
+  it("maps unknown tokens and [: label] to custom", () => {
+    const out = parseLyrics("[whatever]\nሀ\n\n[: የመዘምራን ክፍል]\nለ", TYPES);
+    expect(out[0]).toMatchObject({ type: "custom", label: "whatever" });
+    expect(out[1]).toMatchObject({ type: "custom", label: "የመዘምራን ክፍል" });
+  });
+
+  it("treats two headers in one block as two sections", () => {
+    const out = parseLyrics("[bridge]\n[chorus]\nለ", TYPES);
+    expect(out[0]).toMatchObject({ type: "bridge", lines: [] });
+    expect(out[1]).toMatchObject({ type: "chorus", lines: ["ለ"] });
+  });
+
+  it("defaults to builtin aliases when no types passed", () => {
+    const out = parseLyrics("[አዝማች]\nሀ");
+    expect(out[0].type).toBe("chorus");
+  });
+
+  it("gates heuristics: explicit structure disables degenerate collapse", () => {
+    const body = "[bridge]\nሀ\n\nለ\n\nሐ\n\nመ\n\nሠ\n\nረ";
+    const out = parseLyrics(body, TYPES);
+    // single-line verses stay separate — transcriber's structure is authoritative
+    expect(out.length).toBeGreaterThan(2);
+  });
+
+  it("still runs heuristics on chorus-only bodies", () => {
+    const body = "መስመር አንድ\n\nመስመር ሁለት\n\nመስመር ሶስት\n\nመስመር አራት\n\nመስመር አምስት";
+    expect(parseLyrics(body, TYPES)).toHaveLength(1); // degenerate collapse intact
+  });
+});
+
+describe("stripSectionHeaders", () => {
+  it("removes header lines, keeps lyric lines", () => {
+    expect(stripSectionHeaders("[chorus x2]\nሀለም\n[: ልዩ]\nሁለት")).toBe("ሀለም\nሁለት");
   });
 });

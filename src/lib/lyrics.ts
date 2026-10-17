@@ -1,17 +1,69 @@
-export type Stanza = { kind: "verse" | "chorus"; lines: string[] };
+export type SectionTypeInfo = { slug: string; name: string; nameLatin: string };
+export type Section = {
+  type: string;
+  label?: string;
+  ordinal?: number;
+  repeat?: number;
+  lines: string[];
+};
 
 /**
- * Parse a lyrics body into stanzas. Stanzas are separated by blank lines.
- * A stanza whose first line is `[chorus]` is a chorus (marker not displayed).
+ * Parse a lyrics body into sections. Sections are separated by blank lines.
+ * A section whose first line is `[chorus]` is a chorus (marker not displayed).
  *
  * Degenerate bodies — where the transcriber left a blank line after every
- * single line, so "stanzas" are all one line — are collapsed back into
+ * single line, so "sections" are all one line — are collapsed back into
  * contiguous blocks so they don't render with huge gaps.
  */
 // Wiki transcriber convention: chorus lines start with "አዝ፦", "አዝ:",
-// "አዝማች፦" or bare "አዝ " — normalize them to our [chorus] stanza marker.
+// "አዝማች፦" or bare "አዝ " — normalize them to our [chorus] section marker.
 // (አዝ must be followed by punctuation/space so words like አዝማሪ don't match.)
 const AZ_MARKER = /^(?:አዝማች|አዝ)(?=\s|[፦:\-–—።.]|$)\s*[፦:\-–—።.]*\s*/;
+
+const BUILTIN_ALIASES: SectionTypeInfo[] = [
+  { slug: "verse", name: "ቁጥር", nameLatin: "Verse" },
+  { slug: "chorus", name: "አዝማች", nameLatin: "Chorus" },
+];
+
+const HEADER_RE = /^\[\s*(:?)\s*([^\]]*?)\s*\]$/;
+
+type Header = Omit<Section, "lines">;
+
+function parseHeader(line: string, types: SectionTypeInfo[]): Header | null {
+  const m = line.trim().match(HEADER_RE);
+  if (!m) return null;
+  const [, colon, inner] = m;
+  if (colon) return inner ? { type: "custom", label: inner } : null;
+  let token = inner;
+  let repeat: number | undefined;
+  let ordinal: number | undefined;
+  const rep = token.match(/\s*[x×]\s*(\d+)\s*$/i);
+  if (rep) {
+    repeat = parseInt(rep[1], 10);
+    token = token.slice(0, rep.index).trim();
+  }
+  const ord = token.match(/\s+(\d+)$/);
+  if (ord) {
+    ordinal = parseInt(ord[1], 10);
+    token = token.slice(0, ord.index).trim();
+  }
+  if (!token) return null;
+  const lower = token.toLowerCase();
+  const t = types.find(
+    (t) =>
+      t.slug.toLowerCase() === lower ||
+      t.nameLatin.toLowerCase() === lower ||
+      t.name === token
+  );
+  return t ? { type: t.slug, ordinal, repeat } : { type: "custom", label: token, ordinal, repeat };
+}
+
+export function stripSectionHeaders(body: string): string {
+  return body
+    .split("\n")
+    .filter((l) => !HEADER_RE.test(l.trim()))
+    .join("\n");
+}
 
 function normalizeChorusMarkers(body: string): string {
   return body
@@ -20,28 +72,57 @@ function normalizeChorusMarkers(body: string): string {
       const m = line.trim().match(AZ_MARKER);
       if (!m) return [line];
       const rest = line.trim().slice(m[0].length).trim();
-      // blank line forces a stanza boundary before the chorus
+      // blank line forces a section boundary before the chorus
       return rest ? ["", "[chorus]", rest] : ["", "[chorus]"];
     })
     .join("\n");
 }
 
-export function parseLyrics(body: string): Stanza[] {
-  const stanzas = normalizeChorusMarkers(body)
-    .replace(/\r\n/g, "\n")
-    .split(/\n\s*\n/)
-    .map((block) => block.trim())
-    .filter(Boolean)
-    .map((block) => {
-      const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
-      if (lines[0]?.toLowerCase() === "[chorus]") {
-        return { kind: "chorus" as const, lines: lines.slice(1) };
-      }
-      return { kind: "verse" as const, lines };
-    })
-    .filter((s) => s.lines.length > 0);
+export function parseLyrics(
+  body: string,
+  types: SectionTypeInfo[] = BUILTIN_ALIASES
+): Section[] {
+  const all = types.some((t) => t.slug === "chorus")
+    ? types
+    : [...BUILTIN_ALIASES, ...types];
 
-  return expandChorusesByRepetition(collapseDegenerate(stanzas));
+  const blocks = normalizeChorusMarkers(body)
+    .replace(/\r\n/g, "\n")
+    .split(/\n\s*\n/);
+
+  const sections: Section[] = [];
+  for (const block of blocks) {
+    const lines = block.split("\n").map((l) => l.trim()).filter(Boolean);
+    let header: Header | null = null;
+    let started = false; // saw a header in this block
+    let cur: string[] = [];
+    const flush = () => {
+      if (header) sections.push({ ...header, lines: cur });
+      else if (cur.length > 0) sections.push({ type: "verse", lines: cur });
+      header = null;
+      cur = [];
+    };
+    for (const line of lines) {
+      const h = parseHeader(line, all);
+      if (h) {
+        if (started || cur.length > 0) flush();
+        header = h;
+        started = true;
+      } else {
+        cur.push(line);
+      }
+    }
+    flush();
+  }
+
+  const hasStructure = sections.some(
+    (s) =>
+      (s.type !== "verse" && s.type !== "chorus") ||
+      s.ordinal !== undefined ||
+      s.repeat !== undefined
+  );
+  if (hasStructure) return sections;
+  return expandChorusesByRepetition(collapseDegenerate(sections));
 }
 
 /** Normalize a line for repetition comparison: ignore repeat markers like
@@ -61,16 +142,16 @@ function lineKey(l: string): string {
  * occurs more than once, the longest line-sequence common to every
  * occurrence is the full chorus. Pull those lines out of the verses.
  */
-function expandChorusesByRepetition(stanzas: Stanza[]): Stanza[] {
-  const chorusSeeds = stanzas.filter((s) => s.kind === "chorus");
-  if (chorusSeeds.length < 2) return stanzas;
+function expandChorusesByRepetition(sections: Section[]): Section[] {
+  const chorusSeeds = sections.filter((s) => s.type === "chorus");
+  if (chorusSeeds.length < 2) return sections;
 
-  // flatten to lines, remembering stanza kind boundaries
-  const flat: { text: string; key: string; kind: Stanza["kind"] }[] = [];
-  const starts: number[] = []; // flat index where each chorus stanza begins
-  for (const s of stanzas) {
-    if (s.kind === "chorus") starts.push(flat.length);
-    for (const l of s.lines) flat.push({ text: l, key: lineKey(l), kind: s.kind });
+  // flatten to lines, remembering section type boundaries
+  const flat: { text: string; key: string; type: string }[] = [];
+  const starts: number[] = []; // flat index where each chorus section begins
+  for (const s of sections) {
+    if (s.type === "chorus") starts.push(flat.length);
+    for (const l of s.lines) flat.push({ text: l, key: lineKey(l), type: s.type });
   }
 
   // group chorus occurrences by their first line
@@ -96,34 +177,34 @@ function expandChorusesByRepetition(stanzas: Stanza[]): Stanza[] {
     }
     for (const p of positions) chorusRanges.push([p, p + len]);
   }
-  if (chorusRanges.length === 0) return stanzas;
+  if (chorusRanges.length === 0) return sections;
 
   const isChorusLine = new Array(flat.length).fill(false);
   for (const [a, b] of chorusRanges) {
     for (let i = a; i < b; i++) isChorusLine[i] = true;
   }
 
-  // rebuild stanzas from the flat line list along chorus/verse boundaries,
-  // preserving original stanza breaks where kinds don't change
-  const out: Stanza[] = [];
+  // rebuild sections from the flat line list along chorus/verse boundaries,
+  // preserving original section breaks where types don't change
+  const out: Section[] = [];
   let i = 0;
-  for (const s of stanzas) {
-    let current: Stanza | null = null;
+  for (const s of sections) {
+    let current: Section | null = null;
     for (const l of s.lines) {
-      const kind: Stanza["kind"] = isChorusLine[i] ? "chorus" : "verse";
-      if (!current || current.kind !== kind) {
-        current = { kind, lines: [] };
+      const type = isChorusLine[i] ? "chorus" : "verse";
+      if (!current || current.type !== type) {
+        current = { type, lines: [] };
         out.push(current);
       }
       current.lines.push(l);
       i++;
     }
   }
-  // merge adjacent chorus fragments split only by original stanza borders
-  const merged: Stanza[] = [];
+  // merge adjacent chorus fragments split only by original section borders
+  const merged: Section[] = [];
   for (const s of out) {
     const prev = merged[merged.length - 1];
-    if (prev && prev.kind === "chorus" && s.kind === "chorus") {
+    if (prev && prev.type === "chorus" && s.type === "chorus") {
       prev.lines.push(...s.lines);
     } else {
       merged.push(s);
@@ -132,38 +213,38 @@ function expandChorusesByRepetition(stanzas: Stanza[]): Stanza[] {
   return merged;
 }
 
-function collapseDegenerate(stanzas: Stanza[]): Stanza[] {
-  if (stanzas.length < 4) return stanzas;
-  const singles = stanzas.filter((s) => s.lines.length === 1).length;
-  if (singles / stanzas.length < 0.8) return stanzas;
+function collapseDegenerate(sections: Section[]): Section[] {
+  if (sections.length < 4) return sections;
+  const singles = sections.filter((s) => s.lines.length === 1).length;
+  if (singles / sections.length < 0.8) return sections;
 
-  // Merge runs of single-line verses; keep chorus/multi-line stanzas intact.
-  const out: Stanza[] = [];
-  for (const s of stanzas) {
+  // Merge runs of single-line verses; keep chorus/multi-line sections intact.
+  const out: Section[] = [];
+  for (const s of sections) {
     const prev = out[out.length - 1];
     if (
-      s.kind === "verse" &&
+      s.type === "verse" &&
       s.lines.length === 1 &&
-      prev?.kind === "verse"
+      prev?.type === "verse"
     ) {
       prev.lines.push(...s.lines);
     } else {
-      out.push({ kind: s.kind, lines: [...s.lines] });
+      out.push({ type: s.type, lines: [...s.lines] });
     }
   }
   return out;
 }
 
-/** Split oversized stanzas into display chunks (e.g. presenter slides). */
-export function chunkStanzas(stanzas: Stanza[], maxLines = 6): Stanza[] {
-  const out: Stanza[] = [];
-  for (const s of stanzas) {
+/** Split oversized sections into display chunks (e.g. presenter slides). */
+export function chunkSections(sections: Section[], maxLines = 6): Section[] {
+  const out: Section[] = [];
+  for (const s of sections) {
     if (s.lines.length <= maxLines + 2) {
       out.push(s);
       continue;
     }
     for (let i = 0; i < s.lines.length; i += maxLines) {
-      out.push({ kind: s.kind, lines: s.lines.slice(i, i + maxLines) });
+      out.push({ type: s.type, label: s.label, ordinal: s.ordinal, repeat: s.repeat, lines: s.lines.slice(i, i + maxLines) });
     }
   }
   return out;
