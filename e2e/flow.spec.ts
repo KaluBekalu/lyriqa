@@ -97,9 +97,11 @@ test("category groups: create, assign, move, remove", async ({ page }) => {
   await page.goto("/admin/categories");
   // open the create card
   await page.getByRole("button", { name: "+ ቡድን ጨምር" }).click();
-  // fill the create form (aria-labels from GroupCards groupForm)
-  await page.getByLabel("የቡድን ስም (ግዕዝ)").fill(GROUP);
-  await page.getByLabel("Name (Latin)").fill(GROUP_LATIN);
+  // fill the create form — scope to the card that contains "የቡድን ስም (ግዕዝ)" to avoid
+  // matching edit forms on other cards once multiple groups exist
+  const createGroupForm = page.locator("form", { has: page.getByLabel("የቡድን ስም (ግዕዝ)") });
+  await createGroupForm.getByLabel("የቡድን ስም (ግዕዝ)").fill(GROUP);
+  await createGroupForm.getByLabel("Name (Latin)", { exact: true }).fill(GROUP_LATIN);
   await page.getByRole("checkbox", { name: /ነጠላ ምርጫ/ }).check();
   await page.getByRole("button", { name: "አስቀምጥ" }).click();
   // the new group card should appear with the group name
@@ -129,21 +131,22 @@ test("category groups: create, assign, move, remove", async ({ page }) => {
   await page.getByPlaceholder("በርዕስ ፈልግ…").fill("eyulign");
   await page.keyboard.press("Enter");
   await page.waitForURL(/[?&]q=eyulign/);
-  await page.getByRole("button", { name: "ጨምር" }).first().click();
-  // member count heading: "መዝሙሮች (1)"
-  await expect(page.locator("h2", { hasText: /መዝሙሮች/ })).toContainText("1");
-  // the song row has an አስወግድ button
-  await expect(
-    page.locator(".row-hover", { hasText: /እዩልኝ/ }).getByRole("button", { name: "አስወግድ" })
-  ).toBeVisible();
-
-  // stats check: group card on index should show "1 መዝሙር" (distinct count)
-  await page.goto("/admin/categories");
-  await expect(
-    page.locator(".bg-paper").filter({ has: page.getByRole("link", { name: GROUP }) }).getByText(/1 መዝሙር/)
-  ).toBeVisible();
+  await page.locator(".row-hover", { hasText: /እዩልኝ/ }).first().getByRole("button", { name: "ጨምር" }).click();
 
   try {
+    // member count heading: "መዝሙሮች (1)"
+    await expect(page.locator("h2", { hasText: /መዝሙሮች/ })).toContainText("(1)");
+    // the song row has an አስወግድ button
+    await expect(
+      page.locator(".row-hover", { hasText: /እዩልኝ/ }).getByRole("button", { name: "አስወግድ" })
+    ).toBeVisible();
+
+    // stats check: group card on index should show "1 መዝሙር" (distinct count)
+    await page.goto("/admin/categories");
+    await expect(
+      page.locator(".bg-paper").filter({ has: page.getByRole("link", { name: GROUP }) }).getByText(/1 መዝሙር/)
+    ).toBeVisible();
+
     // ── Step 5: CAT_B song page → move hint → add song ──────────────────────
     // navigate back to group page and click CAT_B
     await page.getByRole("link", { name: GROUP }).click();
@@ -156,7 +159,7 @@ test("category groups: create, assign, move, remove", async ({ page }) => {
     await page.waitForURL(/[?&]q=eyulign/);
     // single-choice hint: the song is currently in CAT_A
     await expect(page.getByText(`ከ«${CAT_A}» ይዛወራል`)).toBeVisible();
-    await page.getByRole("button", { name: "ጨምር" }).first().click();
+    await page.locator(".row-hover", { hasText: /እዩልኝ/ }).first().getByRole("button", { name: "ጨምር" }).click();
     // song now in CAT_B
     await expect(
       page.locator(".row-hover", { hasText: /እዩልኝ/ }).getByRole("button", { name: "አስወግድ" })
@@ -192,7 +195,7 @@ test("category groups: create, assign, move, remove", async ({ page }) => {
       if (await catBLink.isVisible()) {
         await catBLink.click();
         await page.waitForURL(/\/admin\/categories\/[^/]+\/[^/]+$/);
-        const removeBtn = page.getByRole("button", { name: "አስወግድ" }).first();
+        const removeBtn = page.locator(".row-hover", { hasText: /እዩልኝ/ }).getByRole("button", { name: "አስወግድ" });
         if (await removeBtn.isVisible()) {
           await removeBtn.click();
         }
