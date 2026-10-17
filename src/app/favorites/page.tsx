@@ -3,6 +3,7 @@
 import { Suspense, useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   getFavorites,
   getCollections,
@@ -71,9 +72,10 @@ export default function FavoritesPage() {
 }
 
 function FavoritesInner() {
+  const t = useTranslations("favoritesPage");
   const searchParams = useSearchParams();
   const sharedParam = searchParams.get("c");
-  const sharedName = searchParams.get("name") ?? "የተጋራ ዝርዝር";
+  const sharedName = searchParams.get("name") ?? t("defaultSharedName");
   const sharedSlugs = sharedParam ? decodeShare(sharedParam) : [];
 
   const [favorites, setFavorites] = useState<string[]>([]);
@@ -106,14 +108,14 @@ function FavoritesInner() {
 
   return (
     <div className="py-10">
-      <h1 className="font-serif text-3xl font-bold">ተወዳጆች</h1>
+      <h1 className="font-serif text-3xl font-bold">{t("heading")}</h1>
       <p className="mt-1 text-sm text-muted">
-        በዚህ መሳሪያ ላይ ብቻ ይቀመጣል — መለያ አያስፈልግም።
+        {t("subtitle")}
       </p>
 
       {sharedSlugs.length > 0 && (
         <section className="mt-10 border border-accent/40 p-5">
-          <SectionHeading title={sharedName} sub="Shared with you" />
+          <SectionHeading title={sharedName} sub={t("sharedSub")} />
           <SongList songs={sharedSongs} />
           <button
             type="button"
@@ -123,14 +125,14 @@ function FavoritesInner() {
               refresh();
             }}
           >
-            + ወደ ዝርዝሮቼ አስገባ
+            {t("addToMine")}
           </button>
         </section>
       )}
 
       <div className="mt-10 grid gap-12 lg:grid-cols-2">
         <section>
-          <SectionHeading title="የተቀመጡ መዝሙሮች" sub="Favorites" />
+          <SectionHeading title={t("savedTitle")} sub={t("savedSub")} />
           {favSongs.length > 0 ? (
             <>
               <SongList songs={favSongs} />
@@ -138,7 +140,7 @@ function FavoritesInner() {
                 <input
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
-                  placeholder="አዲስ ዝርዝር ስም…"
+                  placeholder={t("newListPlaceholder")}
                   className="border border-rule bg-white/60 px-3 py-1.5 text-sm focus:border-accent focus:outline-none"
                 />
                 <button
@@ -151,29 +153,29 @@ function FavoritesInner() {
                     refresh();
                   }}
                 >
-                  + ዝርዝር ፍጠር
+                  {t("createList")}
                 </button>
                 <button
                   type="button"
                   className="btn"
-                  onClick={() => copyShare("ተወዳጆች", favorites)}
+                  onClick={() => copyShare(t("heading"), favorites)}
                 >
-                  {copiedFor === "ተወዳጆች" ? "✓ ተቀድቷል" : "⧉ አጋራ"}
+                  {copiedFor === t("heading") ? t("copied") : t("share")}
                 </button>
               </div>
             </>
           ) : (
             <p className="py-8 text-sm text-muted">
-              ገና ምንም አልተቀመጠም። በመዝሙር ገጽ ላይ ☆ ይጫኑ።
+              {t("favoritesEmpty")}
             </p>
           )}
         </section>
 
         <section>
-          <SectionHeading title="ዝርዝሮች" sub="Collections" />
+          <SectionHeading title={t("collectionsTitle")} sub={t("collectionsSub")} />
           {collections.length === 0 && (
             <p className="py-8 text-sm text-muted">
-              ከተወዳጆችዎ ዝርዝር ፍጠሩ — ለመዘምራን ልምምድ፣ ለፕሮግራም…
+              {t("collectionsEmpty")}
             </p>
           )}
           {collections.map((c) => (
@@ -205,6 +207,7 @@ function CollectionBlock({
   onShare: () => void;
   onDelete: () => void;
 }) {
+  const t = useTranslations("favoritesPage");
   const songs = useSongSummaries(col.slugs);
   return (
     <div className="mb-8 border border-rule p-4">
@@ -212,7 +215,7 @@ function CollectionBlock({
         <h3 className="font-serif text-lg">{col.name}</h3>
         <div className="flex gap-3 text-sm">
           <button type="button" onClick={onShare} className="text-muted hover:text-accent">
-            {copied ? "✓" : "⧉ አጋራ"}
+            {copied ? "✓" : t("share")}
           </button>
           <button type="button" onClick={onDelete} className="text-muted hover:text-accent">
             ✕

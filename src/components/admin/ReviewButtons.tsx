@@ -2,10 +2,12 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { approveSubmission, rejectSubmission } from "@/lib/actions/review";
 
 export function ReviewButtons({ submissionId }: { submissionId: string }) {
   const router = useRouter();
+  const t = useTranslations("admin.review");
   const [pending, start] = useTransition();
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
@@ -33,7 +35,7 @@ export function ReviewButtons({ submissionId }: { submissionId: string }) {
           onClick={() => run(() => approveSubmission(submissionId))}
           className="btn btn-primary px-6 py-2.5 disabled:opacity-50"
         >
-          ✓ አጽድቅ እና አትም
+          {t("approve")}
         </button>
         <button
           type="button"
@@ -41,7 +43,7 @@ export function ReviewButtons({ submissionId }: { submissionId: string }) {
           onClick={() => setShowReject((v) => !v)}
           className="btn px-6 py-2.5 disabled:opacity-50"
         >
-          ✕ ከልክል
+          {t("reject")}
         </button>
       </div>
       {showReject && (
@@ -49,7 +51,7 @@ export function ReviewButtons({ submissionId }: { submissionId: string }) {
           <input
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            placeholder="ምክንያት (አማራጭ)…"
+            placeholder={t("notePlaceholder")}
             className="flex-1 border border-rule bg-white/60 px-3 py-2 text-sm focus:border-accent focus:outline-none"
           />
           <button
@@ -58,7 +60,7 @@ export function ReviewButtons({ submissionId }: { submissionId: string }) {
             onClick={() => run(() => rejectSubmission(submissionId, note))}
             className="btn disabled:opacity-50"
           >
-            አረጋግጥ
+            {t("confirmReject")}
           </button>
         </div>
       )}

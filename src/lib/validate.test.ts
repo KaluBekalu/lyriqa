@@ -19,8 +19,8 @@ describe("validateSubmission", () => {
     const r = validateSubmission({ ...base, title: " ", artistName: "" });
     expect(r.ok).toBe(false);
     if (!r.ok) {
-      expect(r.errors.title).toBeDefined();
-      expect(r.errors.artistName).toBeDefined();
+      expect(r.errors.title).toBe("errors.titleRequired");
+      expect(r.errors.artistName).toBe("errors.artistRequired");
     }
   });
 
@@ -33,11 +33,13 @@ describe("validateSubmission", () => {
   it("requires at least two lyric lines", () => {
     const r = validateSubmission({ ...base, body: "አንድ መስመር" });
     expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.body).toBe("errors.bodyTooShort");
   });
 
   it("rejects non-youtube media links", () => {
     const r = validateSubmission({ ...base, youtubeUrl: "https://evil.com/x" });
     expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.youtubeUrl).toBe("errors.invalidYoutube");
   });
 
   it("accepts youtube links", () => {
@@ -49,11 +51,12 @@ describe("validateSubmission", () => {
   it("requires the rights affirmation", () => {
     const r = validateSubmission({ ...base, rightsAffirmed: false });
     expect(r.ok).toBe(false);
-    if (!r.ok) expect(r.errors.rightsAffirmed).toBeDefined();
+    if (!r.ok) expect(r.errors.rightsAffirmed).toBe("errors.rightsRequired");
   });
 
   it("rejects honeypot submissions", () => {
     const r = validateSubmission({ ...base, website: "spam.com" });
     expect(r.ok).toBe(false);
+    if (!r.ok) expect(r.errors.form).toBe("errors.honeypot");
   });
 });

@@ -2,14 +2,9 @@ export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import { prisma } from "@/lib/db";
+import { getTranslations } from "next-intl/server";
 
 export const metadata = { title: "Submissions" };
-
-const TABS = [
-  { key: "PENDING", label: "በመጠባበቅ" },
-  { key: "APPROVED", label: "የጸደቁ" },
-  { key: "REJECTED", label: "የተከለከሉ" },
-] as const;
 
 export default async function SubmissionsPage({
   searchParams,
@@ -18,6 +13,14 @@ export default async function SubmissionsPage({
   const status = (
     typeof sp.status === "string" ? sp.status : "PENDING"
   ).toUpperCase() as "PENDING" | "APPROVED" | "REJECTED";
+
+  const t = await getTranslations("admin.submissions");
+
+  const TABS = [
+    { key: "PENDING", label: t("tabPending") },
+    { key: "APPROVED", label: t("tabApproved") },
+    { key: "REJECTED", label: t("tabRejected") },
+  ] as const;
 
   const submissions = await prisma.submission.findMany({
     where: { status },
@@ -28,23 +31,23 @@ export default async function SubmissionsPage({
 
   return (
     <div>
-      <h1 className="font-serif text-3xl font-bold">ገቢ አስተዋጽዎች</h1>
+      <h1 className="font-serif text-3xl font-bold">{t("heading")}</h1>
 
       <div className="mt-6 flex gap-2 border-b border-rule pb-4">
-        {TABS.map((t) => (
+        {TABS.map((tab) => (
           <Link
-            key={t.key}
-            href={`/admin/submissions?status=${t.key}`}
-            className={`chip ${status === t.key ? "chip-active" : ""}`}
+            key={tab.key}
+            href={`/admin/submissions?status=${tab.key}`}
+            className={`chip ${status === tab.key ? "chip-active" : ""}`}
           >
-            {t.label}
+            {tab.label}
           </Link>
         ))}
       </div>
 
       <div className="mt-4 max-w-3xl">
         {submissions.length === 0 && (
-          <p className="py-10 text-sm text-muted">ባዶ ነው።</p>
+          <p className="py-10 text-sm text-muted">{t("empty")}</p>
         )}
         {submissions.map((s) => {
           const p = s.payload as { title?: string; artistName?: string };
@@ -56,17 +59,17 @@ export default async function SubmissionsPage({
             >
               <span>
                 <span className="mr-2 border border-rule px-1.5 py-0.5 text-[0.65rem] uppercase text-muted">
-                  {s.kind === "NEW_SONG" ? "አዲስ መዝሙር" : "እርማት"}
+                  {s.kind === "NEW_SONG" ? t("kindNewSong") : t("kindCorrection")}
                 </span>
                 <span className="font-serif">
-                  {s.kind === "CORRECTION" ? s.song?.title ?? "(ተሰርዟል)" : p.title}
+                  {s.kind === "CORRECTION" ? s.song?.title ?? t("deleted") : p.title}
                 </span>
                 {s.kind === "NEW_SONG" && p.artistName && (
                   <span className="ml-2 text-sm text-muted">{p.artistName}</span>
                 )}
               </span>
               <span className="shrink-0 text-xs text-muted">
-                {s.contributorName || "ስም-አልባ"} ·{" "}
+                {s.contributorName || t("anonymous")} ·{" "}
                 {new Intl.DateTimeFormat("en-GB", {
                   day: "numeric",
                   month: "short",

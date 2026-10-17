@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { prisma } from "@/lib/db";
-import { formatDuration, languageLabel } from "@/lib/format";
+import { formatDuration } from "@/lib/format";
+import { getTranslations } from "next-intl/server";
 import { LyricsBody } from "@/components/LyricsBody";
 import { getSectionTypes } from "@/lib/sections";
 import { YouTubeEmbed } from "@/components/YouTubeEmbed";
@@ -28,9 +29,10 @@ export async function generateMetadata({
   const { slug } = await params;
   const song = await getSong(slug);
   if (!song) return {};
+  const tMeta = await getTranslations("meta");
   return {
     title: `${song.title} — ${song.artist.name}`,
-    description: `የ"${song.title}" መዝሙር ግጥም በ${song.artist.name}`,
+    description: tMeta("songDesc", { title: song.title, artist: song.artist.name }),
   };
 }
 
@@ -38,6 +40,8 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
   const { slug } = await params;
   const song = await getSong(slug);
   if (!song) notFound();
+  const t = await getTranslations("songPage");
+  const tLang = await getTranslations("languages");
 
   // lyriqa-original songs credit their submitter by name when one exists
   const submitterName = song.sourceUrl
@@ -92,9 +96,9 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
         <p className="rule-double mt-5 text-sm text-muted">
           {[
             song.album?.year,
-            song.trackNo ? `ትራክ ${song.trackNo}` : null,
+            song.trackNo ? t("trackNo", { n: song.trackNo }) : null,
             formatDuration(song.durationSec),
-            languageLabel(song.language),
+            ["AM", "TI", "OM"].includes(song.language) ? tLang(song.language as "AM" | "TI" | "OM") : song.language,
           ]
             .filter(Boolean)
             .join(" · ")}
@@ -127,18 +131,18 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
             </div>
             {song.sourceUrl ? (
               <p className="mt-8 border-t border-rule pt-3 text-xs text-muted">
-                ምንጭ፦ ግጥሙ በ{" "}
+                {t("sourceCredit")}{" "}
                 <a
                   href={song.sourceUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="text-accent hover:underline"
                 >
-                  WikiMezmur
+                  {t("sourceWiki")}
                 </a>{" "}
-                ማኅበረሰብ የተገለበጠ ነው። የግጥሙ መብት የደራሲው ነው —{" "}
+                {t("sourceCommunity")}{" "}
                 <Link href="/rights" className="text-accent hover:underline">
-                  የመብት ጥያቄ
+                  {t("rightsLink")}
                 </Link>
               </p>
             ) : (
@@ -164,17 +168,16 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
           </>
         ) : (
           <div className="mt-8 border-[1.5px] border-ink bg-paper-deep/50 p-8 text-center">
-            <p className="font-serif text-xl">ግጥሙ ገና አልታተመም</p>
+            <p className="font-serif text-xl">{t("noLyricsTitle")}</p>
             <p className="mx-auto mt-3 max-w-md text-sm leading-6 text-muted">
-              የዚህ መዝሙር መረጃ በማህደራችን አለ፣ ግጥሙን ግን የምናሳየው ከመብት ባለቤቱ ፈቃድ
-              ስናገኝ ነው።
+              {t("noLyricsBody")}
             </p>
             <div className="mt-5 flex flex-wrap justify-center gap-3">
               <Link href={`/contribute?song=${song.slug}`} className="btn btn-primary">
-                ✎ ግጥሙን ያበርክቱ
+                {t("contributeBtn")}
               </Link>
               <Link href="/rights" className="btn">
-                የመብት ባለቤት ነዎት? ያግኙን
+                {t("rightsBtn")}
               </Link>
             </div>
           </div>
@@ -190,29 +193,29 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
       <aside className="no-print flex flex-col gap-10">
         {song.album && song.album.songs.length > 1 && (
           <section>
-            <SectionHeading title={song.album.title} sub="From this album" />
-            {song.album.songs.map((t) => (
+            <SectionHeading title={song.album.title} sub={t("fromAlbumSub")} />
+            {song.album.songs.map((track) => (
               <div
-                key={t.slug}
+                key={track.slug}
                 className="row-hover group relative -mx-2 flex items-baseline gap-3 border-b border-rule px-2 py-2"
               >
                 <span className="w-5 shrink-0 text-right text-xs text-muted">
-                  {t.trackNo ?? "·"}
+                  {track.trackNo ?? "·"}
                 </span>
-                {t.slug === song.slug ? (
-                  <span className="font-serif text-accent">{t.title}</span>
+                {track.slug === song.slug ? (
+                  <span className="font-serif text-accent">{track.title}</span>
                 ) : (
-                  <SongPeek slug={t.slug}>
+                  <SongPeek slug={track.slug}>
                   <Link
-                    href={`/songs/${t.slug}`}
+                    href={`/songs/${track.slug}`}
                     className="font-serif group-hover:text-accent after:absolute after:inset-0 after:content-['']"
                   >
-                    {t.title}
+                    {track.title}
                   </Link>
                   </SongPeek>
                 )}
                 <span className="ml-auto text-xs text-muted">
-                  {formatDuration(t.durationSec)}
+                  {formatDuration(track.durationSec)}
                 </span>
               </div>
             ))}
@@ -221,7 +224,7 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
 
         {otherAlbums.length > 0 && (
           <section>
-            <SectionHeading title={`በ${song.artist.name}`} sub="More albums" />
+            <SectionHeading title={`${t("moreAlbumsByPrefix")}${song.artist.name}`} sub={t("moreAlbumsSub")} />
             {otherAlbums.map((al) => (
               <div
                 key={al.slug}

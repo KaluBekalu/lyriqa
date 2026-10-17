@@ -1,19 +1,12 @@
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 /** Letterpress pagination: ← prev · page X of N · next → */
-export function Pager({
-  page,
-  total,
-  pageSize,
-  basePath,
-  params = {},
-}: {
-  page: number;
-  total: number;
-  pageSize: number;
-  basePath: string;
+export function Pager({ page, total, pageSize, basePath, params = {} }: {
+  page: number; total: number; pageSize: number; basePath: string;
   params?: Record<string, string>;
 }) {
+  const t = useTranslations("pager");
   const pages = Math.max(1, Math.ceil(total / pageSize));
   if (pages <= 1) return null;
 
@@ -25,30 +18,22 @@ export function Pager({
   };
 
   return (
-    <nav
-      className="mt-8 flex items-center justify-between gap-4"
-      aria-label="Pagination"
-    >
+    <nav className="mt-8 flex items-center justify-between gap-4" aria-label={t("ariaLabel")}>
       {page > 1 ? (
-        <Link href={href(page - 1)} className="btn">
-          ← ቀዳሚ
-        </Link>
+        <Link href={href(page - 1)} className="btn">← {t("prev")}</Link>
       ) : (
-        <span className="btn opacity-30" aria-disabled>
-          ← ቀዳሚ
-        </span>
+        <span className="btn opacity-30" aria-disabled>← {t("prev")}</span>
       )}
       <span className="text-sm text-muted">
-        ገጽ <b className="text-ink">{page}</b> ከ {pages}
+        {t.rich("pageOf", {
+          page: () => <b className="text-ink">{page}</b>,
+          pages: () => <>{pages}</>,
+        })}
       </span>
       {page < pages ? (
-        <Link href={href(page + 1)} className="btn">
-          ቀጣይ →
-        </Link>
+        <Link href={href(page + 1)} className="btn">{t("next")} →</Link>
       ) : (
-        <span className="btn opacity-30" aria-disabled>
-          ቀጣይ →
-        </span>
+        <span className="btn opacity-30" aria-disabled>{t("next")} →</span>
       )}
     </nav>
   );

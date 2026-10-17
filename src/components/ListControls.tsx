@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 
 /** Sort-alphabet toggle + page-size picker + search box for list pages.
  * Pure GET semantics: everything round-trips through the URL. */
@@ -17,6 +18,7 @@ export function ListControls({
   q: string;
   searchPlaceholder: string;
 }) {
+  const t = useTranslations("search");
   const qs = (over: Record<string, string | null>) => {
     const p = new URLSearchParams(params);
     for (const [k, v] of Object.entries(over)) {
@@ -44,8 +46,8 @@ export function ListControls({
         />
       </form>
 
-      <div className="flex items-center gap-1 text-sm" aria-label="Sort order">
-        <span className="mr-1 text-xs text-muted">ቅደም ተከተል፦</span>
+      <div className="flex items-center gap-1 text-sm" aria-label={t("sortAria")}>
+        <span className="mr-1 text-xs text-muted">{t("sortLabel")}</span>
         <Link
           href={`${basePath}${qs({ sort: null, page: null })}`}
           className={`chip ${sort === "geez" ? "chip-active" : ""}`}
@@ -60,8 +62,8 @@ export function ListControls({
         </Link>
       </div>
 
-      <div className="flex items-center gap-1 text-sm" aria-label="Page size">
-        <span className="mr-1 text-xs text-muted">በገጽ፦</span>
+      <div className="flex items-center gap-1 text-sm" aria-label={t("pageSizeAria")}>
+        <span className="mr-1 text-xs text-muted">{t("pageSizeLabel")}</span>
         {[25, 50, 100].map((n) => (
           <Link
             key={n}

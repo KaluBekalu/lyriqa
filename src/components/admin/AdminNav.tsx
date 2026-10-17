@@ -2,20 +2,22 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 
-const LINKS = [
-  { href: "/admin", label: "ዳሽቦርድ", exact: true },
-  { href: "/admin/submissions", label: "ገቢ አስተዋጽዎች", exact: false },
-  { href: "/admin/songs", label: "መዝሙሮች", exact: false },
-  { href: "/admin/artists", label: "ዘማርያን", exact: false },
-  { href: "/admin/categories", label: "ምድቦች", exact: false },
+const HREFS = [
+  { href: "/admin", exact: true, key: "dashboard" },
+  { href: "/admin/submissions", exact: false, key: "submissions" },
+  { href: "/admin/songs", exact: false, key: "songs" },
+  { href: "/admin/artists", exact: false, key: "artists" },
+  { href: "/admin/categories", exact: false, key: "categories" },
 ] as const;
 
 export function AdminNav() {
   const pathname = usePathname();
+  const t = useTranslations("admin.nav");
   return (
     <nav className="flex flex-wrap gap-4 text-sm">
-      {LINKS.map((l) => {
+      {HREFS.map((l) => {
         const active = l.exact
           ? pathname === l.href
           : pathname === l.href || pathname.startsWith(`${l.href}/`);
@@ -30,7 +32,7 @@ export function AdminNav() {
                 : "hover:text-accent"
             }
           >
-            {l.label}
+            {t(l.key)}
           </Link>
         );
       })}

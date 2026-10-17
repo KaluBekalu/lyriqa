@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { languageTag } from "@/lib/format";
+import { useTranslations } from "next-intl";
 import { NoLyricsBadge } from "./badges";
 import { SongPeek } from "./SongPeek";
 
@@ -27,6 +27,7 @@ export function SongRow({
   showLanguage?: boolean;
   primary?: "geez" | "latin";
 }) {
+  const t = useTranslations("languages");
   const latinFirst = primary === "latin" && song.titleLatin;
   const lead = latinFirst ? song.titleLatin! : song.title;
   const sub = latinFirst ? song.title : song.titleLatin;
@@ -53,7 +54,7 @@ export function SongRow({
           )}
           {showLanguage && song.language && (
             <span className="ml-2 border border-ink/40 px-1.5 py-0.5 text-[0.65rem] text-muted">
-              {languageTag(song.language)}
+              {["AM", "TI", "OM"].includes(song.language) ? t(`tag${song.language}` as "tagAM" | "tagTI" | "tagOM") : song.language}
             </span>
           )}
           {song.lyricsVisible === false && (

@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { upsertSong, deleteSong, type CrudResult } from "@/lib/actions/crud";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 
@@ -32,6 +33,8 @@ export function SongForm({
   albums: { id: string; title: string; artistId: string }[];
 }) {
   const router = useRouter();
+  const t = useTranslations("admin.forms");
+  const tLang = useTranslations("languages");
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
   const [artistId, setArtistId] = useState(song.artistId ?? artists[0]?.id ?? "");
@@ -56,11 +59,11 @@ export function SongForm({
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label className={labelCls}>ርዕስ *</label>
+          <label className={labelCls}>{t("title")}</label>
           <input name="title" defaultValue={song.title} className={inputCls} />
         </div>
         <div>
-          <label className={labelCls}>ርዕስ (Latin)</label>
+          <label className={labelCls}>{t("titleLatin")}</label>
           <input
             name="titleLatin"
             defaultValue={song.titleLatin ?? ""}
@@ -71,7 +74,7 @@ export function SongForm({
 
       <div className="grid gap-5 sm:grid-cols-3">
         <div>
-          <label className={labelCls}>ዘማሪ *</label>
+          <label className={labelCls}>{t("artist")}</label>
           <select
             name="artistId"
             value={artistId}
@@ -86,7 +89,7 @@ export function SongForm({
           </select>
         </div>
         <div>
-          <label className={labelCls}>አልበም</label>
+          <label className={labelCls}>{t("album")}</label>
           <select name="albumId" defaultValue={song.albumId ?? ""} className={inputCls}>
             <option value="">—</option>
             {albums
@@ -99,7 +102,7 @@ export function SongForm({
           </select>
         </div>
         <div>
-          <label className={labelCls}>ትራክ #</label>
+          <label className={labelCls}>{t("trackNo")}</label>
           <input
             name="trackNo"
             type="number"
@@ -111,11 +114,11 @@ export function SongForm({
 
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label className={labelCls}>ቋንቋ</label>
+          <label className={labelCls}>{t("language")}</label>
           <select name="language" defaultValue={song.language ?? "AM"} className={inputCls}>
-            <option value="AM">አማርኛ</option>
-            <option value="TI">ትግርኛ</option>
-            <option value="OM">Afaan Oromoo</option>
+            <option value="AM">{tLang("AM")}</option>
+            <option value="TI">{tLang("TI")}</option>
+            <option value="OM">{tLang("OM")}</option>
           </select>
         </div>
         <div>
@@ -135,11 +138,11 @@ export function SongForm({
           defaultChecked={song.lyricsVisible ?? true}
           className="accent-[#96271a]"
         />
-        ግጥሙ ለሕዝብ ይታይ (መብት የተጣራ)
+        {t("lyricsVisible")}
       </label>
 
       <div>
-        <label className={labelCls}>ግጥም *</label>
+        <label className={labelCls}>{t("lyrics")}</label>
         <textarea
           name="body"
           rows={16}
@@ -157,7 +160,7 @@ export function SongForm({
           disabled={pending}
           className="btn btn-primary px-6 py-2.5 disabled:opacity-50"
         >
-          {pending ? "በማስቀመጥ ላይ…" : "አስቀምጥ"}
+          {pending ? t("saving") : t("save")}
         </button>
         {song.id && (
           <button
@@ -166,15 +169,15 @@ export function SongForm({
             onClick={() => setConfirmingDelete(true)}
             className="btn"
           >
-            ሰርዝ
+            {t("delete")}
           </button>
         )}
       </div>
       <ConfirmDialog
         open={confirmingDelete}
-        title="መዝሙሩ ይሰረዝ?"
-        message="ይህ መዝሙር ከመዝገቡ ሙሉ በሙሉ ይወገዳል። ይህን መመለስ አይቻልም።"
-        confirmLabel="አዎ፣ ሰርዝ"
+        title={t("deleteSongTitle")}
+        message={t("deleteSongMessage")}
+        confirmLabel={t("deleteConfirm")}
         onCancel={() => setConfirmingDelete(false)}
         onConfirm={() => {
           setConfirmingDelete(false);

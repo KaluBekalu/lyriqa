@@ -46,4 +46,19 @@ describe("mergeCorrection", () => {
     const m = mergeCorrection(existing, { title: "እዩልኝ" });
     expect(m.searchText).toContain("eyulny");
   });
+
+  it("applies a proposed language change", () => {
+    const m = mergeCorrection({ ...existing, language: "AM" }, { language: "TI" });
+    expect(m.language).toBe("TI");
+  });
+
+  it("keeps existing language when payload omits it", () => {
+    const m = mergeCorrection({ ...existing, language: "AM" }, { body: "አዲስ" });
+    expect(m.language).toBe("AM");
+  });
+
+  it("ignores an invalid proposed language", () => {
+    const m = mergeCorrection({ ...existing, language: "AM" }, { language: "XX" });
+    expect(m.language).toBe("AM");
+  });
 });

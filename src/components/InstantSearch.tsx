@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { TypeBadge, NoLyricsBadge } from "./badges";
 
 type Results = {
@@ -26,6 +27,7 @@ export function InstantSearch({
   compact?: boolean;
   autoFocus?: boolean;
 }) {
+  const t = useTranslations("search");
   const router = useRouter();
   const [q, setQ] = useState("");
   const [results, setResults] = useState<Results>(EMPTY);
@@ -41,7 +43,7 @@ export function InstantSearch({
       setOpen(false);
       return;
     }
-    const t = setTimeout(async () => {
+    const timer = setTimeout(async () => {
       abortRef.current?.abort();
       const ctrl = new AbortController();
       abortRef.current = ctrl;
@@ -59,7 +61,7 @@ export function InstantSearch({
         /* aborted or offline — keep previous results */
       }
     }, 200);
-    return () => clearTimeout(t);
+    return () => clearTimeout(timer);
   }, [q]);
 
   useEffect(() => {
@@ -74,8 +76,8 @@ export function InstantSearch({
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
-      const t = e.target as HTMLElement;
-      if (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable)
+      const target = e.target as HTMLElement;
+      if (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)
         return;
       e.preventDefault();
       inputRef.current?.focus();
@@ -93,7 +95,7 @@ export function InstantSearch({
 
   if (results.artists.length > 0) {
     sections.push({
-      heading: "ዘማርያን · Artists",
+      heading: t("headingArtists"),
       rows: results.artists.map((a) => ({
         href: `/artists/${a.slug}`,
         key: `ar-${a.slug}`,
@@ -103,7 +105,7 @@ export function InstantSearch({
             <span className="truncate font-medium">{a.name}</span>
             <span className="truncate text-xs text-muted">{a.nameLatin}</span>
             <span className="ml-auto shrink-0 text-xs text-muted">
-              {a.songCount} መዝሙር
+              {t("songCount", { count: a.songCount })}
             </span>
           </>
         ),
@@ -112,7 +114,7 @@ export function InstantSearch({
   }
   if (results.songs.length > 0) {
     sections.push({
-      heading: "መዝሙሮች · Songs",
+      heading: t("headingSongs"),
       rows: results.songs.map((s) => ({
         href: `/songs/${s.slug}`,
         key: `s-${s.slug}`,
@@ -131,7 +133,7 @@ export function InstantSearch({
   }
   if (results.albums.length > 0) {
     sections.push({
-      heading: "አልበሞች · Albums",
+      heading: t("headingAlbums"),
       rows: results.albums.map((a) => ({
         href: `/albums/${a.slug}`,
         key: `al-${a.slug}`,
@@ -184,16 +186,14 @@ export function InstantSearch({
         onChange={(e) => setQ(e.target.value)}
         onKeyDown={onKeyDown}
         onFocus={() => q.trim().length >= 2 && setOpen(true)}
-        placeholder={
-          compact ? "ፈልግ ( / )" : "መዝሙር፣ ዘማሪ ወይም ግጥም ይፈልጉ… (Ge'ez or Latin)"
-        }
+        placeholder={compact ? t("placeholderCompact") : t("placeholder")}
         className={
           compact
             ? "w-full border border-paper/30 bg-paper/10 px-3 py-1.5 text-sm text-paper placeholder:text-paper/50 focus:border-gold focus:outline-none"
             : "w-full border-[1.5px] border-ink bg-white/70 px-5 py-4 font-serif text-lg text-ink placeholder:text-muted focus:border-accent focus:outline-none"
         }
         style={compact ? undefined : { boxShadow: "3px 3px 0 var(--ink)" }}
-        aria-label="Search"
+        aria-label={t("ariaLabel")}
       />
       {open && flat.length > 0 && (
         <div
@@ -231,7 +231,7 @@ export function InstantSearch({
             onClick={() => setOpen(false)}
             className="block border-t border-rule px-3 py-2.5 text-sm font-medium text-accent hover:bg-paper-deep"
           >
-            ሁሉንም ውጤቶች ይመልከቱ →
+            {t("viewAll")}
           </Link>
         </div>
       )}

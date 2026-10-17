@@ -1,13 +1,18 @@
+import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/db";
 import { getSectionTypes } from "@/lib/sections";
 import { ContributeForm } from "@/components/ContributeForm";
 import { BackButton } from "@/components/BackButton";
 
-export const metadata = { title: "አበርክት" };
+export async function generateMetadata() {
+  const tMeta = await getTranslations("meta");
+  return { title: tMeta("contributeTitle"), description: tMeta("contributeDesc") };
+}
 
 export default async function ContributePage({
   searchParams,
 }: PageProps<"/contribute">) {
+  const t = await getTranslations("contribute");
   const sp = await searchParams;
   const songSlug = typeof sp.song === "string" ? sp.song : "";
   const prefillTitle = typeof sp.title === "string" ? sp.title : "";
@@ -28,19 +33,15 @@ export default async function ContributePage({
         <BackButton fallback="/" />
       </div>
       <h1 className="font-serif text-3xl font-bold">
-        {song ? "እርማት ጠቁም" : "መዝሙር አበርክት"}
+        {song ? t("headingEdit") : t("headingNew")}
       </h1>
       <p className="mt-2 max-w-xl text-sm text-muted">
         {song ? (
           <>
-            ለ<span className="font-serif text-ink">“{song.title}”</span> እርማት
-            እየጠቆሙ ነው። ለውጦችዎ በአስተዳዳሪ ከተገመገሙ በኋላ ይታተማሉ።
+            {t("subtitleEditPart1")}<span className="font-serif text-ink">"{song.title}"</span>{t("subtitleEditPart2")}
           </>
         ) : (
-          <>
-            የሚያውቁትን መዝሙር ያካፍሉ። የላኩት ሁሉ በአስተዳዳሪ ተገምግሞ ከጸደቀ በኋላ
-            ለሁሉም ይታያል። መለያ መክፈት አያስፈልግም።
-          </>
+          t("subtitleNew")
         )}
       </p>
 

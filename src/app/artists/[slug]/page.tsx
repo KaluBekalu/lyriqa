@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/db";
 import { formatDuration } from "@/lib/format";
 import { SectionHeading } from "@/components/SectionHeading";
@@ -8,10 +10,24 @@ import { AlbumCover } from "@/components/AlbumCover";
 import { BackButton } from "@/components/BackButton";
 import { SongPeek } from "@/components/SongPeek";
 
+export async function generateMetadata({
+  params,
+}: PageProps<"/artists/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const artist = await prisma.artist.findUnique({ where: { slug } });
+  if (!artist) return {};
+  const tMeta = await getTranslations("meta");
+  return {
+    title: artist.name,
+    description: tMeta("artistDesc", { name: artist.name }),
+  };
+}
+
 export default async function ArtistPage({
   params,
 }: PageProps<"/artists/[slug]">) {
   const { slug } = await params;
+  const t = await getTranslations("artistPage");
   const artist = await prisma.artist.findUnique({
     where: { slug },
     include: {
@@ -30,7 +46,7 @@ export default async function ArtistPage({
         <BackButton fallback="/artists" />
       </div>
       <p className="text-xs uppercase tracking-[0.2em] text-muted">
-        {artist.type === "CHOIR" ? "መዘምራን · Choir" : "ዘማሪ · Singer"}
+        {artist.type === "CHOIR" ? t("choir") : t("singer")}
       </p>
       <h1 className="mt-1 font-serif text-4xl font-bold">{artist.name}</h1>
       <p className="mt-1 text-muted">{artist.nameLatin}</p>
@@ -51,25 +67,25 @@ export default async function ArtistPage({
               </p>
             </div>
             <div className="sm:col-span-3">
-              {album.songs.map((t) => (
+              {album.songs.map((track) => (
                 <div
-                  key={t.slug}
+                  key={track.slug}
                   className="row-hover group relative -mx-3 flex items-baseline gap-3 border-b border-rule px-3 py-2.5"
                 >
                   <span className="w-6 shrink-0 text-right text-xs text-muted">
-                    {t.trackNo ?? "·"}
+                    {track.trackNo ?? "·"}
                   </span>
-                  <SongPeek slug={t.slug}>
+                  <SongPeek slug={track.slug}>
                   <Link
-                    href={`/songs/${t.slug}`}
+                    href={`/songs/${track.slug}`}
                     className="font-serif group-hover:text-accent after:absolute after:inset-0 after:content-['']"
                   >
-                    {t.title}
+                    {track.title}
                   </Link>
                   </SongPeek>
-                  {t.youtubeUrl && <span className="text-xs text-accent">♪</span>}
+                  {track.youtubeUrl && <span className="text-xs text-accent">♪</span>}
                   <span className="ml-auto shrink-0 text-xs text-muted">
-                    {formatDuration(t.durationSec)}
+                    {formatDuration(track.durationSec)}
                   </span>
                 </div>
               ))}
@@ -79,7 +95,7 @@ export default async function ArtistPage({
 
         {artist.songs.length > 0 && (
           <section>
-            <SectionHeading title="ነጠላ መዝሙሮች" sub="Singles" />
+            <SectionHeading title={t("singlesTitle")} sub={t("singlesSub")} />
             <div className="max-w-3xl">
               {artist.songs.map((s) => (
                 <SongRow

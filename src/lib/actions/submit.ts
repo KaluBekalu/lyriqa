@@ -1,6 +1,7 @@
 "use server";
 
 import { headers } from "next/headers";
+import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/db";
 import { validateSubmission, type SubmissionFields } from "@/lib/validate";
 
@@ -27,6 +28,8 @@ export async function submitContribution(
   _prev: SubmitState,
   formData: FormData
 ): Promise<SubmitState> {
+  const t = await getTranslations("contribute");
+
   const f: SubmissionFields = {
     kind: formData.get("kind") === "CORRECTION" ? "CORRECTION" : "NEW_SONG",
     title: String(formData.get("title") ?? ""),
@@ -50,18 +53,25 @@ export async function submitContribution(
   if (process.env.NODE_ENV !== "development" && rateLimited(ip)) {
     return {
       status: "error",
-      errors: { form: "በጣም ብዙ ልመናዎች — ትንሽ ቆይተው ይሞክሩ።" },
+      errors: { form: t("errors.rateLimited") },
     };
   }
 
   const result = validateSubmission(f);
-  if (!result.ok) return { status: "error", errors: result.errors };
+  if (!result.ok) {
+    // Translate the keys returned by validateSubmission
+    const translatedErrors: Record<string, string> = {};
+    for (const [k, v] of Object.entries(result.errors)) {
+      translatedErrors[k] = v.startsWith("errors.") ? t(v as Parameters<typeof t>[0]) : v;
+    }
+    return { status: "error", errors: translatedErrors };
+  }
 
   let songId: string | null = null;
   if (f.kind === "CORRECTION" && songSlug) {
     const song = await prisma.song.findUnique({ where: { slug: songSlug } });
     if (!song) {
-      return { status: "error", errors: { form: "መዝሙሩ አልተገኘም።" } };
+      return { status: "error", errors: { form: t("errors.songNotFound") } };
     }
     songId = song.id;
   }

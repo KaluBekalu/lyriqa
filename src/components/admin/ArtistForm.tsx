@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { upsertArtist, deleteArtist, type CrudResult } from "@/lib/actions/crud";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 
@@ -21,6 +22,7 @@ export function ArtistForm({
   };
 }) {
   const router = useRouter();
+  const t = useTranslations("admin.forms");
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -43,23 +45,23 @@ export function ArtistForm({
       )}
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
-          <label className={labelCls}>ስም (ግዕዝ) *</label>
+          <label className={labelCls}>{t("nameGeez")}</label>
           <input name="name" defaultValue={artist.name} className={inputCls} />
         </div>
         <div>
-          <label className={labelCls}>Name (Latin) *</label>
+          <label className={labelCls}>{t("nameLatin")}</label>
           <input name="nameLatin" defaultValue={artist.nameLatin} className={inputCls} />
         </div>
       </div>
       <div>
-        <label className={labelCls}>ዓይነት</label>
+        <label className={labelCls}>{t("type")}</label>
         <select name="type" defaultValue={artist.type ?? "SINGER"} className={inputCls}>
-          <option value="SINGER">ዘማሪ · Singer</option>
-          <option value="CHOIR">መዘምራን · Choir</option>
+          <option value="SINGER">{t("typeSinger")}</option>
+          <option value="CHOIR">{t("typeChoir")}</option>
         </select>
       </div>
       <div>
-        <label className={labelCls}>አጭር መግለጫ</label>
+        <label className={labelCls}>{t("bio")}</label>
         <textarea name="bio" rows={3} defaultValue={artist.bio ?? ""} className={inputCls} />
       </div>
       <div className="flex gap-3">
@@ -68,7 +70,7 @@ export function ArtistForm({
           disabled={pending}
           className="btn btn-primary px-6 py-2.5 disabled:opacity-50"
         >
-          {pending ? "በማስቀመጥ ላይ…" : "አስቀምጥ"}
+          {pending ? t("saving") : t("save")}
         </button>
         {artist.id && (
           <button
@@ -77,15 +79,15 @@ export function ArtistForm({
             onClick={() => setConfirmingDelete(true)}
             className="btn"
           >
-            ሰርዝ
+            {t("delete")}
           </button>
         )}
       </div>
       <ConfirmDialog
         open={confirmingDelete}
-        title="ዘማሪው ይሰረዝ?"
-        message="ዘማሪው ከመዝገቡ ይወገዳል (መዝሙር ካለው መሰረዝ አይፈቀድም)።"
-        confirmLabel="አዎ፣ ሰርዝ"
+        title={t("deleteArtistTitle")}
+        message={t("deleteArtistMessage")}
+        confirmLabel={t("deleteConfirm")}
         onCancel={() => setConfirmingDelete(false)}
         onConfirm={() => {
           setConfirmingDelete(false);

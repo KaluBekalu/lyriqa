@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/db";
 import { normalizeForSearch } from "@/lib/translit";
 import { SongRow } from "@/components/SongRow";
@@ -9,16 +10,14 @@ import { ListControls, parsePageSize } from "@/components/ListControls";
 import type { Language } from "@/generated/prisma/enums";
 import type { Prisma } from "@/generated/prisma/client";
 
-const LANGS = [
-  { code: "", label: "ሁሉም" },
-  { code: "AM", label: "አማርኛ" },
-  { code: "TI", label: "ትግርኛ" },
-  { code: "OM", label: "Afaan Oromoo" },
-] as const;
-
-export const metadata = { title: "መዝሙሮች" };
+export async function generateMetadata() {
+  const t = await getTranslations("meta");
+  return { title: t("songsTitle"), description: t("songsDesc") };
+}
 
 export default async function SongsPage({ searchParams }: PageProps<"/songs">) {
+  const t = await getTranslations("songs");
+  const tLang = await getTranslations("languages");
   const sp = await searchParams;
   const lang = typeof sp.lang === "string" ? sp.lang : "";
   const cat = typeof sp.cat === "string" ? sp.cat : "";
@@ -26,6 +25,13 @@ export default async function SongsPage({ searchParams }: PageProps<"/songs">) {
   const sort = sp.sort === "latin" ? "latin" : "geez";
   const page = parsePage(sp.page);
   const pageSize = parsePageSize(sp.size);
+
+  const LANGS: { code: string; label: string }[] = [
+    { code: "", label: t("filterAll") },
+    { code: "AM", label: tLang("AM") },
+    { code: "TI", label: tLang("TI") },
+    { code: "OM", label: tLang("OM") },
+  ];
 
   const where: Prisma.SongWhereInput = {
     ...(lang ? { language: lang as Language } : {}),
@@ -78,9 +84,9 @@ export default async function SongsPage({ searchParams }: PageProps<"/songs">) {
   return (
     <div className="py-10">
       <div className="flex items-baseline justify-between gap-4">
-        <h1 className="font-serif text-3xl font-bold">መዝሙሮች</h1>
+        <h1 className="font-serif text-3xl font-bold">{t("heading")}</h1>
         <p className="text-sm text-muted">
-          {q ? `“${q}” — ${total} ውጤቶች` : `${total} መዝሙሮች`}
+          {q ? t("queryCount", { q, total }) : t("resultCount", { total })}
         </p>
       </div>
 
@@ -91,7 +97,7 @@ export default async function SongsPage({ searchParams }: PageProps<"/songs">) {
           sort={sort}
           pageSize={pageSize}
           q={q}
-          searchPlaceholder="በዝርዝሩ ውስጥ ፈልግ… (ርዕስ፣ ዘማሪ፣ ግጥም)"
+          searchPlaceholder={t("searchPlaceholder")}
         />
       </div>
 
@@ -123,14 +129,14 @@ export default async function SongsPage({ searchParams }: PageProps<"/songs">) {
         ))}
         {songs.length === 0 && (
           <div className="py-16 text-center text-muted">
-            <p className="font-serif text-xl">ምንም መዝሙር አልተገኘም</p>
+            <p className="font-serif text-xl">{t("emptyTitle")}</p>
             <p className="mt-2 text-sm">
-              ማጣሪያውን ይቀይሩ ወይም{" "}
+              {t("emptyHint")}{" "}
               <Link
                 href={q ? `/contribute?title=${encodeURIComponent(q)}` : "/contribute"}
                 className="text-accent hover:underline"
               >
-                {q ? `“${q}”ን ያበርክቱ` : "የመጀመሪያውን ያበርክቱ"}
+                {q ? t("emptyContributeWithQ", { q }) : t("emptyContribute")}
               </Link>
             </p>
           </div>

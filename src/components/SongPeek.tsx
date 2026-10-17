@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 
 type Peek = {
   title: string;
@@ -28,6 +29,7 @@ export function SongPeek({
   slug: string;
   children: React.ReactNode;
 }) {
+  const t = useTranslations("song");
   const [peek, setPeek] = useState<Peek | null>(null);
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
@@ -115,7 +117,7 @@ export function SongPeek({
           </span>
           {peek.hidden ? (
             <span className="block text-sm text-muted">
-              ግጥሙ ገና አልታተመም — ዝርዝሩን ለማየት ይጫኑ
+              {t("peekHidden")}
             </span>
           ) : (
             <>
@@ -131,7 +133,7 @@ export function SongPeek({
               ))}
               {peek.more && (
                 <span className="mt-1 block text-xs text-muted">
-                  ⋯ ተጨማሪ ለማንበብ ይጫኑ
+                  {t("peekMore")}
                 </span>
               )}
             </>

@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db";
 import { LyricsBody } from "@/components/LyricsBody";
 import { DiffView } from "@/components/admin/DiffView";
 import { ReviewButtons } from "@/components/admin/ReviewButtons";
-import { languageLabel } from "@/lib/format";
+import { getTranslations } from "next-intl/server";
 import { BackButton } from "@/components/BackButton";
 import type { CorrectionPayload, NewSongPayload } from "@/lib/review";
 import { getSectionTypes } from "@/lib/sections";
@@ -15,9 +15,14 @@ export default async function SubmissionDetailPage({
   const { id } = await params;
   const submission = await prisma.submission.findUnique({
     where: { id },
-    include: { song: { include: { artist: true } } },
+    include: { song: { include: { artist: true, album: true } } },
   });
   if (!submission) notFound();
+
+  const tLang = await getTranslations("languages");
+  const t = await getTranslations("admin.submissions");
+  const tForms = await getTranslations("admin.forms");
+  const tReview = await getTranslations("admin.review");
 
   const isNew = submission.kind === "NEW_SONG";
   const p = submission.payload as unknown as NewSongPayload & CorrectionPayload;
@@ -28,53 +33,93 @@ export default async function SubmissionDetailPage({
         <BackButton fallback="/admin/submissions" />
       </div>
       <p className="text-xs uppercase tracking-[0.2em] text-muted">
-        {isNew ? "አዲስ መዝሙር" : "እርማት"} · {submission.status}
+        {isNew ? t("kindNewSong") : t("kindCorrection")} · {submission.status}
       </p>
       <h1 className="mt-1 font-serif text-3xl font-bold">
-        {isNew ? p.title : submission.song?.title ?? "(መዝሙሩ ተሰርዟል)"}
+        {isNew ? p.title : submission.song?.title ?? t("songDeleted")}
       </h1>
 
       <dl className="mt-4 grid max-w-xl grid-cols-2 gap-x-8 gap-y-2 border-b border-rule pb-4 text-sm">
         {isNew && (
           <>
             <div>
-              <dt className="text-muted">ዘማሪ</dt>
+              <dt className="text-muted">{tForms("artistField")}</dt>
               <dd>{p.artistName}</dd>
             </div>
             <div>
-              <dt className="text-muted">አልበም</dt>
+              <dt className="text-muted">{tForms("album")}</dt>
               <dd>{p.albumTitle || "—"}</dd>
             </div>
             <div>
-              <dt className="text-muted">ቋንቋ</dt>
-              <dd>{languageLabel(p.language)}</dd>
+              <dt className="text-muted">{tForms("language")}</dt>
+              <dd>{["AM", "TI", "OM"].includes(p.language) ? tLang(p.language as "AM" | "TI" | "OM") : p.language}</dd>
             </div>
           </>
         )}
         {!isNew && submission.song && (
-          <div>
-            <dt className="text-muted">ዘማሪ</dt>
-            <dd>
-              <Link
-                href={`/songs/${submission.song.slug}`}
-                className="text-accent hover:underline"
-              >
-                {submission.song.artist.name} — አሁን ያለውን ይመልከቱ →
-              </Link>
-            </dd>
-          </div>
+          <>
+            <div>
+              <dt className="text-muted">{tForms("artistField")}</dt>
+              <dd>
+                <Link
+                  href={`/songs/${submission.song.slug}`}
+                  className="text-accent hover:underline"
+                >
+                  {submission.song.artist.name} — {t("viewCurrent")}
+                </Link>
+              </dd>
+            </div>
+            {p.title?.trim() && p.title.trim() !== submission.song.title && (
+              <div className="col-span-2">
+                <dt className="text-muted">{t("proposedTitle")}</dt>
+                <dd>
+                  <s className="text-muted">{submission.song.title}</s>{" "}
+                  → <b>{p.title.trim()}</b>
+                </dd>
+              </div>
+            )}
+            {p.language && p.language !== submission.song.language && (
+              <div className="col-span-2">
+                <dt className="text-muted">{t("proposedLanguage")}</dt>
+                <dd>
+                  <s className="text-muted">
+                    {["AM", "TI", "OM"].includes(submission.song.language)
+                      ? tLang(submission.song.language as "AM" | "TI" | "OM")
+                      : submission.song.language}
+                  </s>{" "}
+                  →{" "}
+                  <b>
+                    {["AM", "TI", "OM"].includes(p.language)
+                      ? tLang(p.language as "AM" | "TI" | "OM")
+                      : p.language}
+                  </b>
+                </dd>
+              </div>
+            )}
+            {p.albumTitle?.trim() &&
+              p.albumTitle.trim() !== (submission.song.album?.title ?? "") && (
+                <div className="col-span-2">
+                  <dt className="text-muted">{t("proposedAlbum")}</dt>
+                  <dd>
+                    <s className="text-muted">{submission.song.album?.title || "—"}</s>{" "}
+                    → <b>{p.albumTitle.trim()}</b>{" "}
+                    <span className="text-xs text-muted">{t("notAutoApplied")}</span>
+                  </dd>
+                </div>
+              )}
+          </>
         )}
         <div>
-          <dt className="text-muted">አስተዋጽዎ ያደረጉ</dt>
+          <dt className="text-muted">{t("contributor")}</dt>
           <dd>
-            {submission.contributorName || "ስም-አልባ"}
+            {submission.contributorName || t("anonymous")}
             {submission.contributorEmail && (
               <span className="text-muted"> · {submission.contributorEmail}</span>
             )}
           </dd>
         </div>
         <div>
-          <dt className="text-muted">ቀን</dt>
+          <dt className="text-muted">{t("date")}</dt>
           <dd>
             {new Intl.DateTimeFormat("en-GB", {
               dateStyle: "medium",
@@ -99,7 +144,7 @@ export default async function SubmissionDetailPage({
         )}
         {submission.adminNote && (
           <div className="col-span-2">
-            <dt className="text-muted">የአስተዳዳሪ ማስታወሻ</dt>
+            <dt className="text-muted">{t("adminNote")}</dt>
             <dd>{submission.adminNote}</dd>
           </div>
         )}
@@ -109,7 +154,7 @@ export default async function SubmissionDetailPage({
         {isNew ? (
           <div className="border border-rule p-6">
             <p className="mb-4 text-xs uppercase tracking-[0.2em] text-muted">
-              ቅድመ-እይታ
+              {t("preview")}
             </p>
             <LyricsBody body={p.body ?? ""} types={await getSectionTypes()} />
           </div>
@@ -117,9 +162,11 @@ export default async function SubmissionDetailPage({
           <DiffView
             before={submission.song.body}
             after={p.body?.trim() || submission.song.body}
+            beforeLabel={tReview("diffBefore")}
+            afterLabel={tReview("diffAfter")}
           />
         ) : (
-          <p className="text-sm text-muted">የመጀመሪያው መዝሙር ተሰርዟል።</p>
+          <p className="text-sm text-muted">{t("originalDeleted")}</p>
         )}
       </div>
 

@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/auth";
 import { buildSearchText } from "@/lib/translit";
 import { slugify } from "@/lib/review";
 import { stripSectionHeaders } from "@/lib/lyrics";
+import { getTranslations } from "next-intl/server";
 import type { Language, ArtistType } from "@/generated/prisma/enums";
 
 export type CrudResult = { ok?: boolean; error?: string };
@@ -25,11 +26,15 @@ export async function upsertSong(formData: FormData): Promise<CrudResult> {
   const lyricsVisible = formData.get("lyricsVisible") === "on";
 
   if (!title || !body || !artistId) {
-    return { error: "Title, lyrics, and artist are required." };
+    const t = await getTranslations("admin.forms");
+    return { error: t("songRequired") };
   }
 
   const artist = await prisma.artist.findUnique({ where: { id: artistId } });
-  if (!artist) return { error: "Artist not found." };
+  if (!artist) {
+    const t = await getTranslations("admin.forms");
+    return { error: t("artistNotFound") };
+  }
 
   const searchText = buildSearchText(title, titleLatin, artist.name, artist.nameLatin, stripSectionHeaders(body));
   const data = { title, titleLatin, body, language, youtubeUrl, artistId, albumId, trackNo, lyricsVisible, searchText };
@@ -61,7 +66,10 @@ export async function upsertArtist(formData: FormData): Promise<CrudResult> {
   const type = String(formData.get("type") ?? "SINGER") as ArtistType;
   const bio = String(formData.get("bio") ?? "").trim() || null;
 
-  if (!name || !nameLatin) return { error: "Name and Latin name are required." };
+  if (!name || !nameLatin) {
+    const t = await getTranslations("admin.forms");
+    return { error: t("nameRequired") };
+  }
 
   if (id) {
     await prisma.artist.update({ where: { id }, data: { name, nameLatin, type, bio } });
@@ -78,7 +86,8 @@ export async function deleteArtist(id: string): Promise<CrudResult> {
   await requireAdmin();
   const count = await prisma.song.count({ where: { artistId: id } });
   if (count > 0) {
-    return { error: `Artist has ${count} songs — move or delete them first.` };
+    const t = await getTranslations("admin.forms");
+    return { error: t("artistHasSongs", { count }) };
   }
   await prisma.album.deleteMany({ where: { artistId: id } });
   await prisma.artist.delete({ where: { id } });
@@ -91,7 +100,10 @@ export async function upsertCategory(formData: FormData): Promise<CrudResult> {
   const id = String(formData.get("id") ?? "");
   const name = String(formData.get("name") ?? "").trim();
   const nameLatin = String(formData.get("nameLatin") ?? "").trim();
-  if (!name || !nameLatin) return { error: "ስም (ግዕዝ) እና Latin ስም ያስፈልጋሉ።" };
+  if (!name || !nameLatin) {
+    const t = await getTranslations("admin.forms");
+    return { error: t("categoryNameRequired") };
+  }
 
   if (id) {
     await prisma.category.update({ where: { id }, data: { name, nameLatin } });

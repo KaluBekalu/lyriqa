@@ -1,15 +1,20 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/db";
 import { normalizeForSearch, skeleton } from "@/lib/translit";
 import { SongRow } from "@/components/SongRow";
 import { SectionHeading } from "@/components/SectionHeading";
 import { InstantSearch } from "@/components/InstantSearch";
 
-export const metadata = { title: "ፍለጋ" };
+export async function generateMetadata() {
+  const t = await getTranslations("meta");
+  return { title: t("searchTitle"), description: t("searchDesc") };
+}
 
 export default async function SearchPage({ searchParams }: PageProps<"/search">) {
+  const t = await getTranslations("searchPage");
   const sp = await searchParams;
   const q = (typeof sp.q === "string" ? sp.q : "").trim();
 
@@ -74,31 +79,31 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
 
   return (
     <div className="py-10">
-      <h1 className="font-serif text-3xl font-bold">ፍለጋ</h1>
+      <h1 className="font-serif text-3xl font-bold">{t("heading")}</h1>
       <div className="mt-6 max-w-xl">
         <InstantSearch autoFocus />
       </div>
 
       {q && (
         <p className="mt-6 text-sm text-muted">
-          “{q}” — {songs.length + artists.length + albums.length} ውጤቶች
+          {t("queryCount", { q, total: songs.length + artists.length + albums.length })}
         </p>
       )}
 
       <div className="mt-8 grid max-w-4xl gap-12 lg:grid-cols-3">
         <section className="lg:col-span-2">
-          <SectionHeading title="መዝሙሮች" sub="Songs" />
+          <SectionHeading title={t("songsTitle")} sub={t("songsSub")} />
           {songs.map((s) => (
             <SongRow key={s.slug} song={s} showLanguage />
           ))}
           {q && songs.length === 0 && (
             <p className="py-6 text-sm text-muted">
-              ምንም መዝሙር አልተገኘም።{" "}
+              {t("emptyMessage")}{" "}
               <Link
                 href={`/contribute?title=${encodeURIComponent(q)}`}
                 className="text-accent hover:underline"
               >
-                ያውቁታል? “{q}”ን ያበርክቱት →
+                {t("contributeHint", { q })}
               </Link>
             </p>
           )}
@@ -107,7 +112,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
         <div className="flex flex-col gap-10">
           {artists.length > 0 && (
             <section>
-              <SectionHeading title="ዘማርያን" sub="Artists" />
+              <SectionHeading title={t("artistsTitle")} sub={t("artistsSub")} />
               {artists.map((a) => (
                 <div key={a.slug} className="border-b border-rule py-2">
                   <Link href={`/artists/${a.slug}`} className="hover:text-accent">
@@ -120,7 +125,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
           )}
           {albums.length > 0 && (
             <section>
-              <SectionHeading title="አልበሞች" sub="Albums" />
+              <SectionHeading title={t("albumsTitle")} sub={t("albumsSub")} />
               {albums.map((a) => (
                 <div key={a.slug} className="border-b border-rule py-2">
                   <Link href={`/albums/${a.slug}`} className="hover:text-accent">

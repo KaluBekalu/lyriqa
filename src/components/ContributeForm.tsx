@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useState } from "react";
+import { useTranslations } from "next-intl";
 import { submitContribution, type SubmitState } from "@/lib/actions/submit";
 import { EMAIL_RE, YOUTUBE_RE } from "@/lib/validate";
 import type { SectionTypeInfo } from "@/lib/lyrics";
@@ -33,6 +34,8 @@ export function ContributeForm({
   prefill?: Prefill;
   types: SectionTypeInfo[];
 }) {
+  const t = useTranslations("contribute");
+  const tLang = useTranslations("languages");
   const isCorrection = Boolean(prefill.songSlug);
   const [dirty, setDirty] = useState(false);
   // inline (pre-submit) hints for the optional detail fields
@@ -45,10 +48,9 @@ export function ContributeForm({
   if (state.status === "ok") {
     return (
       <div className="border border-rule bg-paper-deep/50 p-8 text-center">
-        <p className="font-serif text-2xl">እናመሰግናለን! 🙏</p>
+        <p className="font-serif text-2xl">{t("successTitle")}</p>
         <p className="mx-auto mt-3 max-w-md text-sm text-muted">
-          አስተዋጽዎዎ ደርሷል። አስተዳዳሪ ከገመገመው እና ካጸደቀው በኋላ በድረ-ገጹ ላይ ይታያል —
-          አብዛኛውን ጊዜ በጥቂት ቀናት ውስጥ።
+          {t("successBody")}
         </p>
       </div>
     );
@@ -78,7 +80,7 @@ export function ContributeForm({
 
       {!isCorrection && (
         <p className="border-l-2 border-green pl-3 text-sm text-muted">
-          የሚያስፈልገው <b className="text-ink">ርዕስ፣ ዘማሪ እና ግጥሙ</b> ብቻ ነው — ሌላው ሁሉ አማራጭ ነው።
+          {t("requiredHint")}
         </p>
       )}
       {errors?.form && (
@@ -89,14 +91,14 @@ export function ContributeForm({
 
       <div>
         <label className={labelCls} htmlFor="title">
-          የመዝሙሩ ርዕስ <span className="text-accent">*</span>
+          {t("titleLabel")} <span className="text-accent">*</span>
         </label>
         <input
           id="title"
           name="title"
           defaultValue={prefill.title}
           className={inputCls}
-          placeholder="ለምሳሌ፦ እዩልኝ"
+          placeholder={t("titlePlaceholder")}
         />
         <Err errors={errors} k="title" />
       </div>
@@ -104,7 +106,7 @@ export function ContributeForm({
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label className={labelCls} htmlFor="artistName">
-            ዘማሪ / መዘምራን {!isCorrection && <span className="text-accent">*</span>}
+            {t("artistLabel")} {!isCorrection && <span className="text-accent">*</span>}
           </label>
           <input
             id="artistName"
@@ -119,7 +121,7 @@ export function ContributeForm({
 
       <div>
         <label className={labelCls} htmlFor="language">
-          ቋንቋ <span className="text-accent">*</span>
+          {t("languageLabel")} <span className="text-accent">*</span>
         </label>
         <select
           id="language"
@@ -127,16 +129,16 @@ export function ContributeForm({
           defaultValue={prefill.language ?? "AM"}
           className={inputCls}
         >
-          <option value="AM">አማርኛ</option>
-          <option value="TI">ትግርኛ</option>
-          <option value="OM">Afaan Oromoo</option>
+          <option value="AM">{tLang("AM")}</option>
+          <option value="TI">{tLang("TI")}</option>
+          <option value="OM">{tLang("OM")}</option>
         </select>
         <Err errors={errors} k="language" />
       </div>
 
       <div>
         <label className={labelCls}>
-          ግጥም <span className="text-accent">*</span>
+          {t("lyricsLabel")} <span className="text-accent">*</span>
         </label>
         <LyricsEditor
           name="body"
@@ -149,12 +151,12 @@ export function ContributeForm({
 
       <details className="border-t border-rule pt-4">
         <summary className="cursor-pointer text-sm font-medium text-accent">
-          ተጨማሪ ዝርዝሮች — አልበም፣ ዩቲዩብ፣ ስለ እርስዎ (አማራጭ)
+          {t("optionalDetails")}
         </summary>
         <div className="mt-4 flex flex-col gap-5">
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
-              <label className={labelCls} htmlFor="albumTitle">አልበም</label>
+              <label className={labelCls} htmlFor="albumTitle">{t("albumLabel")}</label>
               <input
                 id="albumTitle"
                 name="albumTitle"
@@ -163,19 +165,19 @@ export function ContributeForm({
               />
             </div>
             <div>
-              <label className={labelCls} htmlFor="youtubeUrl">የዩቲዩብ አገናኝ</label>
+              <label className={labelCls} htmlFor="youtubeUrl">{t("youtubeLabel")}</label>
               <input
                 id="youtubeUrl"
                 name="youtubeUrl"
                 inputMode="url"
                 defaultValue={prefill.youtubeUrl}
                 className={inputCls}
-                placeholder="https://youtube.com/watch?v=…"
+                placeholder={t("youtubePlaceholder")}
                 onBlur={(e) => {
                   const v = e.target.value.trim();
                   setHints((h) => ({
                     ...h,
-                    youtube: v && !YOUTUBE_RE.test(v) ? "የዩቲዩብ አገናኝ ብቻ" : undefined,
+                    youtube: v && !YOUTUBE_RE.test(v) ? t("errors.invalidYoutube") : undefined,
                   }));
                 }}
               />
@@ -184,12 +186,12 @@ export function ContributeForm({
             </div>
           </div>
         <p className="mb-0 text-sm text-muted">
-          ስለ እርስዎ <span className="text-xs">(ለምስጋና ብቻ)</span>
+          {t("contributorInfo")} <span className="text-xs">({t("contributorInfoHint")})</span>
         </p>
         <div className="grid gap-5 sm:grid-cols-2">
           <div>
             <label className={labelCls} htmlFor="contributorName">
-              ስም
+              {t("nameLabel")}
             </label>
             <input
               id="contributorName"
@@ -201,7 +203,7 @@ export function ContributeForm({
           </div>
           <div>
             <label className={labelCls} htmlFor="contributorEmail">
-              ኢሜይል
+              {t("emailLabel")}
             </label>
             <input
               id="contributorEmail"
@@ -213,7 +215,7 @@ export function ContributeForm({
                 const v = e.target.value.trim();
                 setHints((h) => ({
                   ...h,
-                  email: v && !EMAIL_RE.test(v) ? "ትክክለኛ ኢሜይል ያስገቡ" : undefined,
+                  email: v && !EMAIL_RE.test(v) ? t("errors.invalidEmail") : undefined,
                 }));
               }}
             />
@@ -226,10 +228,7 @@ export function ContributeForm({
 
       <label className="flex items-start gap-2 text-sm leading-6">
         <input type="checkbox" name="rightsAffirmed" className="mt-1.5 accent-[#96271a]" />
-        <span>
-          ይህን ግጥም የማጋራት መብት እንዳለኝ አረጋግጣለሁ (የራሴ ሥራ ነው፣ ፈቃድ አለኝ ወይም
-          የሕዝብ ቅርስ ነው)።
-        </span>
+        <span>{t("rightsCheckbox")}</span>
       </label>
       <Err errors={errors} k="rightsAffirmed" />
 
@@ -238,7 +237,7 @@ export function ContributeForm({
         disabled={pending}
         className="btn btn-primary self-start px-6 py-2.5 disabled:opacity-50"
       >
-        {pending ? "በመላክ ላይ…" : isCorrection ? "እርማቱን ላክ" : "መዝሙሩን ላክ"}
+        {pending ? t("submitting") : isCorrection ? t("submitEdit") : t("submitNew")}
       </button>
     </form>
   );

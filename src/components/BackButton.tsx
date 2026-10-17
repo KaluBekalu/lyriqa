@@ -1,16 +1,18 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 
 /** History-aware back button: goes back if there is somewhere to go back
  * to, otherwise to the section fallback (deep links, fresh tabs). */
 export function BackButton({
   fallback = "/",
-  label = "ተመለስ",
+  label,
 }: {
   fallback?: string;
   label?: string;
 }) {
+  const t = useTranslations("common");
   const router = useRouter();
   return (
     <button
@@ -20,9 +22,9 @@ export function BackButton({
         else router.push(fallback);
       }}
       className="btn no-print text-sm"
-      aria-label="Back"
+      aria-label={t("back")}
     >
-      ← {label}
+      ← {label ?? t("back")}
     </button>
   );
 }

@@ -14,7 +14,14 @@ export type CorrectionPayload = {
   title?: string | null;
   body?: string | null;
   youtubeUrl?: string | null;
+  language?: string | null;
+  // stored for admin display; not auto-applied on approval
+  artistName?: string | null;
+  albumTitle?: string | null;
 };
+
+export const SONG_LANGUAGES = ["AM", "TI", "OM"] as const;
+export type SongLanguage = (typeof SONG_LANGUAGES)[number];
 
 /** URL-safe slug from a (possibly Ge'ez) string. */
 export function slugify(s: string): string {
@@ -45,7 +52,13 @@ export function buildNewSongData(p: NewSongPayload) {
 /** Merge a CORRECTION payload over an existing song's fields. Only fields
  * present (non-empty) in the payload replace existing values. */
 export function mergeCorrection(
-  existing: { title: string; body: string; youtubeUrl: string | null; artistName: string },
+  existing: {
+    title: string;
+    body: string;
+    youtubeUrl: string | null;
+    artistName: string;
+    language?: string;
+  },
   p: CorrectionPayload
 ) {
   const title = p.title?.trim() || existing.title;
@@ -54,10 +67,14 @@ export function mergeCorrection(
     p.youtubeUrl?.trim() !== undefined && p.youtubeUrl?.trim() !== ""
       ? p.youtubeUrl!.trim()
       : existing.youtubeUrl;
+  const language = (SONG_LANGUAGES as readonly string[]).includes(p.language ?? "")
+    ? (p.language as SongLanguage)
+    : existing.language;
   return {
     title,
     body,
     youtubeUrl,
+    ...(language ? { language: language as SongLanguage } : {}),
     searchText: buildSearchText(title, existing.artistName, stripSectionHeaders(body)),
   };
 }
