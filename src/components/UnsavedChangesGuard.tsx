@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
@@ -22,6 +22,10 @@ export function UnsavedChangesGuard({ active }: { active: boolean }) {
   const [pendingHref, setPendingHref] = useState<string | null>(null);
   // track whether we need to do a real back-nav on confirm
   const [pendingBack, setPendingBack] = useState(false);
+  // set once the user confirmed leaving: our own confirm-navigation popstate
+  // must pass through, and the cleanup must not pop the sentinel (that would
+  // navigate again after we already left)
+  const leavingRef = useRef(false);
 
   // hard exits: close tab, reload, external nav
   useEffect(() => {
@@ -41,6 +45,9 @@ export function UnsavedChangesGuard({ active }: { active: boolean }) {
     history.pushState(null, "", window.location.href);
 
     function onPopstate() {
+      // Our own confirm-navigation (history.go(-2)) also fires popstate —
+      // let it through so the router actually leaves.
+      if (leavingRef.current) return;
       // Re-push the sentinel so we stay here while the dialog is open.
       history.pushState(null, "", window.location.href);
       setPendingBack(true);
@@ -50,11 +57,10 @@ export function UnsavedChangesGuard({ active }: { active: boolean }) {
     window.addEventListener("popstate", onPopstate);
     return () => {
       window.removeEventListener("popstate", onPopstate);
-      // Remove the sentinel entry we pushed when active became false / unmount.
-      // history.back() here would navigate; use go(-1) but only if we actually
-      // pushed a sentinel and no dialog is open. We use replaceState as a
-      // lighter clean-up that just drops the duplicate URL from the stack.
-      history.go(-1);
+      // Pop the sentinel only when deactivating IN PLACE (form became clean /
+      // submit started). After a confirmed departure the pointer is already
+      // past the sentinel — another go(-1) would navigate a second time.
+      if (!leavingRef.current) history.go(-1);
     };
   }, [active]);
 
@@ -96,9 +102,11 @@ export function UnsavedChangesGuard({ active }: { active: boolean }) {
         const isBack = pendingBack;
         setPendingHref(null);
         setPendingBack(false);
+        leavingRef.current = true;
         if (isBack) {
-          // Stack state: [real-prev] [original-sentinel] [re-pushed-sentinel] ← current
-          // We need to go back 2 to reach real-prev (skipping both sentinels).
+          // Stack: [real-prev] [original-entry] [re-pushed-sentinel] ← here.
+          // Two back-steps reach real-prev; the resulting popstate passes
+          // through because leavingRef is set.
           history.go(-2);
         } else {
           router.push(href);
