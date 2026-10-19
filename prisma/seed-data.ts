@@ -33,6 +33,12 @@ type SeedArtist = {
   looseSongs?: SeedSong[];
 };
 
+export const LANGUAGES = [
+  { code: "am", name: "አማርኛ", nameLatin: "Amharic", approved: true, builtin: true },
+  { code: "ti", name: "ትግርኛ", nameLatin: "Tigrinya", approved: true, builtin: true },
+  { code: "om", name: "Afaan Oromoo", nameLatin: "Afaan Oromoo", approved: true, builtin: true },
+];
+
 export const CATEGORIES = [
   { slug: "misgana", name: "ምስጋና", nameLatin: "Praise" },
   { slug: "nisiha", name: "የንስሐ", nameLatin: "Repentance" },

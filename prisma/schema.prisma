@@ -12,12 +12,6 @@ enum ArtistType {
   CHOIR
 }
 
-enum Language {
-  AM
-  TI
-  OM
-}
-
 enum SubmissionKind {
   NEW_SONG
   CORRECTION
@@ -60,13 +54,24 @@ model Album {
   @@index([titleLatin(ops: raw("gin_trgm_ops"))], map: "Album_titleLatin_trgm_idx", type: Gin)
 }
 
+model Language {
+  id       String  @id
+  code     String  @unique
+  name     String
+  nameLatin String
+  approved Boolean @default(false)
+  builtin  Boolean @default(false)
+  songs    Song[]
+}
+
 model Song {
   id          String         @id @default(cuid())
   slug        String         @unique
   title       String
   titleLatin  String?
   body        String
-  language    Language       @default(AM)
+  language    Language       @relation(fields: [languageId], references: [id])
+  languageId  String
   trackNo     Int?
   durationSec Int?
   youtubeUrl  String?

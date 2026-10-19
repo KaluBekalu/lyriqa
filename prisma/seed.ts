@@ -4,13 +4,31 @@ import { PrismaClient } from "../src/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { buildSearchText } from "../src/lib/translit";
 import { stripSectionHeaders } from "../src/lib/lyrics";
-import { ARTISTS, CATEGORIES, CATEGORY_GROUPS } from "./seed-data";
+import { ARTISTS, LANGUAGES, CATEGORIES, CATEGORY_GROUPS } from "./seed-data";
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
 });
 
 async function main() {
+  // Seed languages
+  const languageIds: Record<string, string> = {};
+  for (const l of LANGUAGES) {
+    const lang = await prisma.language.upsert({
+      where: { code: l.code },
+      update: {},
+      create: {
+        id: `seed-lang-${l.code}`,
+        code: l.code,
+        name: l.name,
+        nameLatin: l.nameLatin,
+        approved: l.approved,
+        builtin: l.builtin,
+      },
+    });
+    languageIds[l.code] = lang.id;
+  }
+
   const groupIds: Record<string, string> = {};
   for (const g of CATEGORY_GROUPS) {
     const group = await prisma.categoryGroup.upsert({
@@ -79,7 +97,7 @@ async function main() {
           title: s.title,
           titleLatin: s.titleLatin,
           body: s.body,
-          language: s.language,
+          languageId: languageIds[s.language.toLowerCase()],
           trackNo: s.trackNo,
           durationSec: s.durationSec,
           youtubeUrl: s.youtubeUrl,
