@@ -255,7 +255,11 @@ export function LyricsEditor({
               onChange={(e) => update(s.id, { text: e.target.value })}
               rows={Math.max(3, s.text.split("\n").length)}
               placeholder={
-                s.type === "chorus" ? t("chorusPlaceholder") : t("sectionPlaceholder")
+                s.type === "chorus"
+                  ? t("chorusPlaceholder")
+                  : s.type === "verse"
+                    ? t("versePlaceholder")
+                    : t("sectionPlaceholder")
               }
               className="w-full resize-y bg-transparent px-3 py-2 font-serif leading-7 focus:outline-none"
             />
