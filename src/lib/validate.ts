@@ -7,6 +7,7 @@ export type SubmissionFields = {
   artistName: string;
   albumTitle?: string;
   language: string;
+  newLanguage?: string;
   body: string;
   youtubeUrl?: string;
   contributorName?: string;
@@ -19,9 +20,10 @@ export type ValidationResult =
   | { ok: true }
   | { ok: false; errors: Record<string, string> };
 
-const LANGUAGES = ["AM", "TI", "OM"];
-
-export function validateSubmission(f: SubmissionFields): ValidationResult {
+export function validateSubmission(
+  f: SubmissionFields,
+  approvedCodes: string[]
+): ValidationResult {
   const errors: Record<string, string> = {};
 
   if (f.website && f.website.trim() !== "") {
@@ -32,7 +34,16 @@ export function validateSubmission(f: SubmissionFields): ValidationResult {
   if (!f.title.trim()) errors.title = "errors.titleRequired";
   if (f.kind === "NEW_SONG" && !f.artistName.trim())
     errors.artistName = "errors.artistRequired";
-  if (!LANGUAGES.includes(f.language)) errors.language = "errors.languageRequired";
+
+  if (f.language === "__new__") {
+    const trimmed = (f.newLanguage ?? "").trim();
+    if (!trimmed || trimmed.length > 40) {
+      errors.newLanguage = "errors.newLanguageRequired";
+    }
+  } else if (!approvedCodes.includes(f.language)) {
+    errors.language = "errors.languageRequired";
+  }
+
   if (!f.rightsAffirmed)
     errors.rightsAffirmed = "errors.rightsRequired";
 

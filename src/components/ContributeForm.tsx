@@ -30,16 +30,19 @@ function Err({ errors, k }: { errors?: Record<string, string>; k: string }) {
 export function ContributeForm({
   prefill = {} as Prefill,
   types,
+  languages,
 }: {
   prefill?: Prefill;
   types: SectionTypeInfo[];
+  languages: { code: string; name: string }[];
 }) {
   const t = useTranslations("contribute");
-  const tLang = useTranslations("languages");
   const isCorrection = Boolean(prefill.songSlug);
   const [dirty, setDirty] = useState(false);
   // inline (pre-submit) hints for the optional detail fields
   const [hints, setHints] = useState<{ email?: string; youtube?: string }>({});
+  const defaultLanguage = prefill.language?.toLowerCase() ?? "am";
+  const [selectedLanguage, setSelectedLanguage] = useState(defaultLanguage);
   const [state, formAction, pending] = useActionState<SubmitState, FormData>(
     submitContribution,
     { status: "idle" }
@@ -126,15 +129,36 @@ export function ContributeForm({
         <select
           id="language"
           name="language"
-          defaultValue={prefill.language ?? "AM"}
+          defaultValue={defaultLanguage}
           className={inputCls}
+          onChange={(e) => setSelectedLanguage(e.target.value)}
         >
-          <option value="AM">{tLang("AM")}</option>
-          <option value="TI">{tLang("TI")}</option>
-          <option value="OM">{tLang("OM")}</option>
+          {languages.map((lang) => (
+            <option key={lang.code} value={lang.code}>
+              {lang.name}
+            </option>
+          ))}
+          <option value="__new__">{t("newLanguageOption")}</option>
         </select>
         <Err errors={errors} k="language" />
       </div>
+
+      {selectedLanguage === "__new__" && (
+        <div>
+          <label className={labelCls} htmlFor="newLanguage">
+            {t("newLanguageLabel")} <span className="text-accent">*</span>
+          </label>
+          <input
+            id="newLanguage"
+            name="newLanguage"
+            required
+            maxLength={40}
+            className={inputCls}
+            placeholder={t("newLanguagePlaceholder")}
+          />
+          <Err errors={errors} k="newLanguage" />
+        </div>
+      )}
 
       <div>
         <label className={labelCls}>

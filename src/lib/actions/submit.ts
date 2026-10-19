@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/db";
 import { validateSubmission, type SubmissionFields } from "@/lib/validate";
+import { getApprovedLanguages } from "@/lib/languages";
 
 // Best-effort in-memory rate limit: max 5 submissions per IP per hour.
 const hits = new Map<string, number[]>();
@@ -35,7 +36,8 @@ export async function submitContribution(
     title: String(formData.get("title") ?? ""),
     artistName: String(formData.get("artistName") ?? ""),
     albumTitle: String(formData.get("albumTitle") ?? ""),
-    language: String(formData.get("language") ?? "AM"),
+    language: String(formData.get("language") ?? ""),
+    newLanguage: String(formData.get("newLanguage") ?? ""),
     body: String(formData.get("body") ?? ""),
     youtubeUrl: String(formData.get("youtubeUrl") ?? ""),
     contributorName: String(formData.get("contributorName") ?? ""),
@@ -57,7 +59,10 @@ export async function submitContribution(
     };
   }
 
-  const result = validateSubmission(f);
+  const approvedLanguages = await getApprovedLanguages();
+  const approvedCodes = approvedLanguages.map((l) => l.code);
+
+  const result = validateSubmission(f, approvedCodes);
   if (!result.ok) {
     // Translate the keys returned by validateSubmission
     const translatedErrors: Record<string, string> = {};
@@ -87,6 +92,7 @@ export async function submitContribution(
         artistName: f.artistName.trim(),
         albumTitle: f.albumTitle?.trim() || null,
         language: f.language,
+        newLanguage: f.language === "__new__" ? f.newLanguage?.trim() || null : null,
         body: f.body.trim(),
         youtubeUrl: f.youtubeUrl?.trim() || null,
       },

@@ -1,6 +1,7 @@
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/db";
 import { getSectionTypes } from "@/lib/sections";
+import { getApprovedLanguages } from "@/lib/languages";
 import { ContributeForm } from "@/components/ContributeForm";
 import { BackButton } from "@/components/BackButton";
 
@@ -17,14 +18,15 @@ export default async function ContributePage({
   const songSlug = typeof sp.song === "string" ? sp.song : "";
   const prefillTitle = typeof sp.title === "string" ? sp.title : "";
 
-  const [song, sectionTypes] = await Promise.all([
+  const [song, sectionTypes, approvedLanguages] = await Promise.all([
     songSlug
       ? prisma.song.findUnique({
           where: { slug: songSlug },
-          include: { artist: true, album: true },
+          include: { artist: true, album: true, language: true },
         })
       : null,
     getSectionTypes(),
+    getApprovedLanguages(),
   ]);
 
   return (
@@ -48,6 +50,7 @@ export default async function ContributePage({
       <div className="mt-8">
         <ContributeForm
           key={song?.slug ?? "new"}
+          languages={approvedLanguages.map(({ code, name }) => ({ code, name }))}
           types={sectionTypes.map(({ slug, name, nameLatin }) => ({
             slug,
             name,
@@ -60,7 +63,7 @@ export default async function ContributePage({
                   title: song.title,
                   artistName: song.artist.name,
                   albumTitle: song.album?.title ?? "",
-                  language: song.language,
+                  language: song.language.code,
                   // never leak unpublished lyric bodies through the
                   // correction form — prefill only what's publicly visible
                   body: song.lyricsVisible ? song.body : "",

@@ -279,8 +279,12 @@
       "invalidEmail": "ትክክለኛ ኢሜይል ያስገቡ",
       "honeypot": "Submission rejected.",
       "rateLimited": "በጣም ብዙ ጥያቄዎች — ትንሽ ቆይተው ይሞክሩ።",
-      "songNotFound": "መዝሙሩ አልተገኘም።"
-    }
+      "songNotFound": "መዝሙሩ አልተገኘም።",
+      "newLanguageRequired": "አዲሱን ቋንቋ ስም ያስገቡ"
+    },
+    "newLanguageOption": "ሌላ ቋንቋ… · Other",
+    "newLanguageLabel": "አዲስ ቋንቋ",
+    "newLanguagePlaceholder": "ለምሳሌ፦ ጉራጊኛ"
   },
   "admin": {
     "nav": {

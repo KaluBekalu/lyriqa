@@ -279,8 +279,12 @@
       "invalidEmail": "Please enter a valid email",
       "honeypot": "Submission rejected.",
       "rateLimited": "Too many submissions — please try again later.",
-      "songNotFound": "Song not found."
-    }
+      "songNotFound": "Song not found.",
+      "newLanguageRequired": "Enter the new language's name"
+    },
+    "newLanguageOption": "Other language…",
+    "newLanguageLabel": "New language",
+    "newLanguagePlaceholder": "e.g. Gurage"
   },
   "admin": {
     "nav": {
