@@ -59,7 +59,6 @@ async function resolveLanguageId(
       try {
         const lang = await prisma.language.create({
           data: {
-            id: `lang-${codeSlug}`,
             code: codeSlug,
             name,
             nameLatin,
