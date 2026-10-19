@@ -181,7 +181,8 @@
   "categoriesPage": {
     "heading": "Themes",
     "subtitle": "Browse songs by theme",
-    "songCount": "{count} songs"
+    "songCount": "{count} songs",
+    "subtitleGrouped": "Browse songs by mood, key, tempo and genre"
   },
   "categoryPage": {
     "label": "Theme",

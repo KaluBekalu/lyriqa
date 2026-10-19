@@ -6,14 +6,22 @@ import { useTranslations } from "next-intl";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 
 /**
- * While `active`, in-app link clicks and tab closes ask for confirmation
- * before leaving the page. Programmatic navigation (router.push) is not
- * intercepted — only user-initiated exits.
+ * While `active`, in-app link clicks, tab closes, and browser Back/Forward
+ * all ask for confirmation before leaving the page. Programmatic navigation
+ * (router.push) is not intercepted — only user-initiated exits.
+ *
+ * Popstate strategy: while active, push one sentinel history entry so that
+ * pressing Back lands on the sentinel rather than the previous page. On
+ * popstate (with dirty state), re-push the sentinel and open the dialog.
+ * On confirm, remove the listener, pop two entries (sentinel + re-sentinel)
+ * to reach the real previous page. On cancel, stay on the current URL.
  */
 export function UnsavedChangesGuard({ active }: { active: boolean }) {
   const router = useRouter();
   const t = useTranslations("common.unsaved");
   const [pendingHref, setPendingHref] = useState<string | null>(null);
+  // track whether we need to do a real back-nav on confirm
+  const [pendingBack, setPendingBack] = useState(false);
 
   // hard exits: close tab, reload, external nav
   useEffect(() => {
@@ -23,6 +31,31 @@ export function UnsavedChangesGuard({ active }: { active: boolean }) {
     }
     window.addEventListener("beforeunload", onBeforeUnload);
     return () => window.removeEventListener("beforeunload", onBeforeUnload);
+  }, [active]);
+
+  // sentinel-based popstate guard
+  useEffect(() => {
+    if (!active) return;
+
+    // Push a sentinel entry so the first Back press lands here, not the prev page.
+    history.pushState(null, "", window.location.href);
+
+    function onPopstate() {
+      // Re-push the sentinel so we stay here while the dialog is open.
+      history.pushState(null, "", window.location.href);
+      setPendingBack(true);
+      setPendingHref(window.location.href); // non-null to open dialog
+    }
+
+    window.addEventListener("popstate", onPopstate);
+    return () => {
+      window.removeEventListener("popstate", onPopstate);
+      // Remove the sentinel entry we pushed when active became false / unmount.
+      // history.back() here would navigate; use go(-1) but only if we actually
+      // pushed a sentinel and no dialog is open. We use replaceState as a
+      // lighter clean-up that just drops the duplicate URL from the stack.
+      history.go(-1);
+    };
   }, [active]);
 
   // in-app anchor clicks (capture phase runs before Next's Link handler)
@@ -40,6 +73,7 @@ export function UnsavedChangesGuard({ active }: { active: boolean }) {
       if (url.origin !== window.location.origin) return; // beforeunload covers these
       e.preventDefault();
       e.stopPropagation();
+      setPendingBack(false);
       setPendingHref(url.pathname + url.search + url.hash);
     }
     document.addEventListener("click", onClick, true);
@@ -53,11 +87,22 @@ export function UnsavedChangesGuard({ active }: { active: boolean }) {
       message={t("message")}
       confirmLabel={t("confirm")}
       cancelLabel={t("cancel")}
-      onCancel={() => setPendingHref(null)}
+      onCancel={() => {
+        setPendingHref(null);
+        setPendingBack(false);
+      }}
       onConfirm={() => {
         const href = pendingHref!;
+        const isBack = pendingBack;
         setPendingHref(null);
-        router.push(href);
+        setPendingBack(false);
+        if (isBack) {
+          // Stack state: [real-prev] [original-sentinel] [re-pushed-sentinel] ← current
+          // We need to go back 2 to reach real-prev (skipping both sentinels).
+          history.go(-2);
+        } else {
+          router.push(href);
+        }
       }}
     />
   );

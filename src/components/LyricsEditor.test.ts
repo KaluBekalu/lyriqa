@@ -66,4 +66,16 @@ describe("grammar round-trip", () => {
     expect(sections[0].repeat).toBe(2);
     expect(sections[0].text).toBe("ሀ ለም");
   });
+
+  it("(0x) is not treated as a repeat marker — text is kept, repeat stays 1", () => {
+    const sections = bodyToSections("ሀ (0x)", TYPES);
+    expect(sections[0].repeat).toBe(1);
+    expect(sections[0].text).toBe("ሀ (0x)");
+  });
+
+  it("(10x) is still treated as a repeat marker", () => {
+    const sections = bodyToSections("ሀ (10x)", TYPES);
+    expect(sections[0].repeat).toBe(10);
+    expect(sections[0].text).toBe("ሀ");
+  });
 });

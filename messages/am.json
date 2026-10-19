@@ -181,7 +181,8 @@
   "categoriesPage": {
     "heading": "ምድቦች",
     "subtitle": "መዝሙሮችን በጭብጥ ያስሱ",
-    "songCount": "{count} መዝሙሮች"
+    "songCount": "{count} መዝሙሮች",
+    "subtitleGrouped": "መዝሙሮችን በገጽታ፣ በቅኝት፣ በምት እና በዘውግ ያስሱ"
   },
   "categoryPage": {
     "label": "ምድብ",

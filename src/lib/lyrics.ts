@@ -100,9 +100,7 @@ export function parseLyrics(
   body: string,
   types: SectionTypeInfo[] = BUILTIN_ALIASES
 ): Section[] {
-  const all = types.some((t) => t.slug === "chorus")
-    ? types
-    : [...BUILTIN_ALIASES, ...types];
+  const all = [...types, ...BUILTIN_ALIASES.filter((b) => !types.some((t) => t.slug === b.slug))];
 
   const blocks = normalizeChorusMarkers(body)
     .replace(/\r\n/g, "\n")

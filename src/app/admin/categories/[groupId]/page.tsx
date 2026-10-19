@@ -5,8 +5,7 @@ import { prisma } from "@/lib/db";
 import { BackButton } from "@/components/BackButton";
 import { GroupDetail } from "@/components/admin/GroupDetail";
 import { getTranslations } from "next-intl/server";
-
-const fmt = new Intl.DateTimeFormat("en-CA");
+import { formatAdminDate } from "@/lib/format";
 
 export async function generateMetadata() {
   const t = await getTranslations("admin.groups");
@@ -49,7 +48,7 @@ export default async function AdminGroupPage({
           name: c.name,
           nameLatin: c.nameLatin,
           songCount: c._count.songs,
-          createdAt: fmt.format(c.createdAt),
+          createdAt: formatAdminDate(c.createdAt),
           creatorName: c.createdBy?.name ?? null,
         }))}
       />

@@ -201,6 +201,26 @@ describe("section grammar", () => {
   });
 });
 
+describe("BUILTIN_ALIASES merge — caller types take precedence", () => {
+  it("custom verse alias without chorus still resolves when types has no chorus", () => {
+    const customTypes: SectionTypeInfo[] = [
+      { slug: "verse", name: "ቁጥር ብጁ", nameLatin: "My Verse" },
+    ];
+    // [verse] should resolve to the caller's custom verse type, not the builtin
+    const out = parseLyrics("[verse]\nሀ", customTypes);
+    expect(out[0].type).toBe("verse");
+  });
+
+  it("[chorus] still resolves via the appended builtin when caller types has no chorus", () => {
+    const customTypes: SectionTypeInfo[] = [
+      { slug: "verse", name: "ቁጥር", nameLatin: "Verse" },
+      { slug: "bridge", name: "ድልድይ", nameLatin: "Bridge" },
+    ];
+    const out = parseLyrics("[chorus]\nሀ", customTypes);
+    expect(out[0].type).toBe("chorus");
+  });
+});
+
 describe("stripSectionHeaders", () => {
   it("removes header lines, keeps lyric lines", () => {
     expect(stripSectionHeaders("[chorus x2]\nሀለም\n[: ልዩ]\nሁለት")).toBe("ሀለም\nሁለት");

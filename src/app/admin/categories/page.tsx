@@ -3,8 +3,7 @@ export const dynamic = "force-dynamic";
 import { prisma } from "@/lib/db";
 import { GroupCards } from "@/components/admin/GroupCards";
 import { getTranslations } from "next-intl/server";
-
-const fmt = new Intl.DateTimeFormat("en-CA");
+import { formatAdminDate } from "@/lib/format";
 
 export async function generateMetadata() {
   const t = await getTranslations("admin.groups");
@@ -45,7 +44,7 @@ export default async function AdminCategoriesPage() {
             singleChoice: g.singleChoice,
             categoryCount: g._count.categories,
             songCount: songCounts[i],
-            createdAt: fmt.format(g.createdAt),
+            createdAt: formatAdminDate(g.createdAt),
             creatorName: g.createdBy?.name ?? null,
           }))}
         />

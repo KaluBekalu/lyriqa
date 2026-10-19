@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { buildSearchText } from "@/lib/translit";
-import { slugify } from "@/lib/review";
+import { slugify, uniqueSlug } from "@/lib/review";
 import { stripSectionHeaders } from "@/lib/lyrics";
 import { getTranslations } from "next-intl/server";
 import type { Language, ArtistType } from "@/generated/prisma/enums";
@@ -42,9 +42,19 @@ export async function upsertSong(formData: FormData): Promise<CrudResult> {
   if (id) {
     await prisma.song.update({ where: { id }, data });
   } else {
-    let slug = slugify(titleLatin ?? title);
-    while (await prisma.song.findUnique({ where: { slug } })) slug = `${slug}-2`;
-    await prisma.song.create({ data: { ...data, slug } });
+    const base = slugify(titleLatin ?? title);
+    const slug = await uniqueSlug(base, (s) =>
+      prisma.song.findUnique({ where: { slug: s } }).then(Boolean)
+    );
+    try {
+      await prisma.song.create({ data: { ...data, slug } });
+    } catch (err: unknown) {
+      if ((err as { code?: string })?.code === "P2002") {
+        const t = await getTranslations("admin.forms");
+        return { error: t("songRequired") };
+      }
+      throw err;
+    }
   }
 
   revalidatePath("/", "layout");
@@ -74,9 +84,19 @@ export async function upsertArtist(formData: FormData): Promise<CrudResult> {
   if (id) {
     await prisma.artist.update({ where: { id }, data: { name, nameLatin, type, bio } });
   } else {
-    let slug = slugify(nameLatin);
-    while (await prisma.artist.findUnique({ where: { slug } })) slug = `${slug}-2`;
-    await prisma.artist.create({ data: { slug, name, nameLatin, type, bio } });
+    const base = slugify(nameLatin);
+    const slug = await uniqueSlug(base, (s) =>
+      prisma.artist.findUnique({ where: { slug: s } }).then(Boolean)
+    );
+    try {
+      await prisma.artist.create({ data: { slug, name, nameLatin, type, bio } });
+    } catch (err: unknown) {
+      if ((err as { code?: string })?.code === "P2002") {
+        const t = await getTranslations("admin.forms");
+        return { error: t("nameRequired") };
+      }
+      throw err;
+    }
   }
   revalidatePath("/", "layout");
   return { ok: true };
@@ -110,9 +130,19 @@ export async function upsertCategory(formData: FormData): Promise<CrudResult> {
   } else {
     const groupId = String(formData.get("groupId") ?? "");
     if (!groupId) return { error: "ቡድን ያስፈልጋል።" };
-    let slug = slugify(nameLatin);
-    while (await prisma.category.findUnique({ where: { slug } })) slug = `${slug}-2`;
-    await prisma.category.create({ data: { slug, name, nameLatin, groupId, createdById: admin.id } });
+    const base = slugify(nameLatin);
+    const slug = await uniqueSlug(base, (s) =>
+      prisma.category.findUnique({ where: { slug: s } }).then(Boolean)
+    );
+    try {
+      await prisma.category.create({ data: { slug, name, nameLatin, groupId, createdById: admin.id } });
+    } catch (err: unknown) {
+      if ((err as { code?: string })?.code === "P2002") {
+        const t = await getTranslations("admin.forms");
+        return { error: t("categoryNameRequired") };
+      }
+      throw err;
+    }
   }
   revalidatePath("/", "layout");
   return { ok: true };
@@ -140,11 +170,20 @@ export async function upsertCategoryGroup(formData: FormData): Promise<CrudResul
       data: { name, nameLatin, singleChoice },
     });
   } else {
-    let slug = slugify(nameLatin);
-    while (await prisma.categoryGroup.findUnique({ where: { slug } })) slug = `${slug}-2`;
-    await prisma.categoryGroup.create({
-      data: { slug, name, nameLatin, singleChoice, createdById: admin.id },
-    });
+    const base = slugify(nameLatin);
+    const slug = await uniqueSlug(base, (s) =>
+      prisma.categoryGroup.findUnique({ where: { slug: s } }).then(Boolean)
+    );
+    try {
+      await prisma.categoryGroup.create({
+        data: { slug, name, nameLatin, singleChoice, createdById: admin.id },
+      });
+    } catch (err: unknown) {
+      if ((err as { code?: string })?.code === "P2002") {
+        return { error: "ስም (ግዕዝ) እና Latin ስም ያስፈልጋሉ።" };
+      }
+      throw err;
+    }
   }
   revalidatePath("/", "layout");
   return { ok: true };

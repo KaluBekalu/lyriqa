@@ -44,10 +44,10 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
   const tLang = await getTranslations("languages");
 
   // lyriqa-original songs credit their submitter by name when one exists
-  const submitterName = song.sourceUrl
-    ? null
-    : (
-        await prisma.submission.findFirst({
+  const [submitterRow, otherAlbums, sectionTypes] = await Promise.all([
+    song.sourceUrl
+      ? null
+      : prisma.submission.findFirst({
           where: {
             songId: song.id,
             kind: "NEW_SONG",
@@ -56,14 +56,15 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
           },
           orderBy: { createdAt: "asc" },
           select: { contributorName: true },
-        })
-      )?.contributorName?.trim() || null;
-
-  const otherAlbums = await prisma.album.findMany({
-    where: { artistId: song.artistId, NOT: { id: song.albumId ?? "" } },
-    orderBy: { year: "desc" },
-    take: 6,
-  });
+        }),
+    prisma.album.findMany({
+      where: { artistId: song.artistId, NOT: { id: song.albumId ?? "" } },
+      orderBy: { year: "desc" },
+      take: 6,
+    }),
+    getSectionTypes(),
+  ]);
+  const submitterName = submitterRow?.contributorName?.trim() || null;
 
   return (
     <div className="grid gap-12 py-10 lg:grid-cols-3">
@@ -127,7 +128,7 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
         {song.lyricsVisible ? (
           <>
             <div className="mt-8">
-              <LyricsBody body={song.body} types={await getSectionTypes()} />
+              <LyricsBody body={song.body} types={sectionTypes} />
             </div>
             {song.sourceUrl ? (
               <p className="mt-8 border-t border-rule pt-3 text-xs text-muted">

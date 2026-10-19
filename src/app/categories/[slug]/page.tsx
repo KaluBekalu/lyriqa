@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/db";
 import { SongRow } from "@/components/SongRow";
 import { BackButton } from "@/components/BackButton";
@@ -7,6 +8,7 @@ export default async function CategoryPage({
   params,
 }: PageProps<"/categories/[slug]">) {
   const { slug } = await params;
+  const t = await getTranslations("categoryPage");
   const category = await prisma.category.findUnique({
     where: { slug },
     include: {
@@ -36,7 +38,7 @@ export default async function CategoryPage({
           <SongRow key={s.slug} song={s} showLanguage />
         ))}
         {songs.length === 0 && (
-          <p className="py-10 text-muted">በዚህ ምድብ ገና መዝሙር የለም።</p>
+          <p className="py-10 text-muted">{t("empty")}</p>
         )}
       </div>
     </div>

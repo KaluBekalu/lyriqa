@@ -17,6 +17,7 @@ export default async function PresentPage({
 
   const types = await getSectionTypes();
   const sections = chunkSections(numberVerses(parseLyrics(song.body, types)));
+  if (sections.length === 0) redirect(`/songs/${slug}`);
 
   return (
     <Presenter

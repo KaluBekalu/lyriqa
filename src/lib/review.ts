@@ -32,6 +32,21 @@ export function slugify(s: string): string {
   );
 }
 
+/**
+ * Return a slug that doesn't yet exist. `exists(candidate)` returns true
+ * when that slug is already taken. Appends -2, -3, … until a free slot is
+ * found — avoids the -2-2-2 growth of a naive while-loop re-append.
+ */
+export async function uniqueSlug(
+  base: string,
+  exists: (candidate: string) => Promise<boolean>
+): Promise<string> {
+  if (!(await exists(base))) return base;
+  let n = 2;
+  while (await exists(`${base}-${n}`)) n++;
+  return `${base}-${n}`;
+}
+
 /** Data to publish a NEW_SONG submission. The caller resolves/creates
  * artist and album records from the returned name fields. */
 export function buildNewSongData(p: NewSongPayload) {

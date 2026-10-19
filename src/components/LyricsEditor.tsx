@@ -2,7 +2,7 @@
 
 import { useRef, useState, useMemo } from "react";
 import { useTranslations } from "next-intl";
-import { parseLyrics, type SectionTypeInfo } from "@/lib/lyrics";
+import { parseLyrics, numberVerses, type SectionTypeInfo } from "@/lib/lyrics";
 
 export type EditorSection = {
   id: number;
@@ -34,8 +34,12 @@ export function bodyToSections(
       const last = lines[lines.length - 1] ?? "";
       const m = last.match(REPEAT_RE);
       if (m) {
-        repeat = ETH_DIGITS[m[1]] ?? parseInt(m[1], 10) ?? 1;
-        lines[lines.length - 1] = last.replace(REPEAT_RE, "").trim();
+        const candidate = ETH_DIGITS[m[1]] ?? parseInt(m[1], 10);
+        if (candidate >= 1) {
+          repeat = candidate;
+          lines[lines.length - 1] = last.replace(REPEAT_RE, "").trim();
+        }
+        // candidate === 0 (or NaN): leave the text untouched, repeat stays 1
       }
     }
     return makeSection({
@@ -122,18 +126,19 @@ export function LyricsEditor({
     (t) => t.slug !== "verse" && t.slug !== "chorus"
   );
 
-  // display numbers for verses (mirrors numberVerses: explicit ordinals win,
-  // single-verse bodies stay unnumbered)
+  // display numbers for verses — delegate to numberVerses for single source of truth
   const verseNumbers = useMemo(() => {
+    const minimal = sections.map((s) => ({
+      type: s.type,
+      ordinal: s.ordinal,
+      lines: [] as string[],
+    }));
+    const numbered = numberVerses(minimal);
     const nums = new Map<number, number>();
-    if (sections.filter((s) => s.type === "verse").length < 2) return nums;
-    let next = 1;
-    for (const s of sections) {
-      if (s.type !== "verse") continue;
-      const n = s.ordinal ?? next;
-      nums.set(s.id, n);
-      next = n + 1;
-    }
+    sections.forEach((s, idx) => {
+      const ordinal = numbered[idx].ordinal;
+      if (ordinal !== undefined) nums.set(s.id, ordinal);
+    });
     return nums;
   }, [sections]);
 

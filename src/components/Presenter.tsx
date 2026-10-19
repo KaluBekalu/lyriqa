@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import type { Section } from "@/lib/lyrics";
 import type { SectionTypeRow } from "@/lib/sections";
 import { sectionDisplay } from "@/lib/sections";
@@ -19,6 +20,7 @@ export function Presenter({
   byType: [string, SectionTypeRow][];
   backHref: string;
 }) {
+  const t = useTranslations("song");
   const router = useRouter();
   const [i, setI] = useState(0);
   const [scale, setScale] = useState(1);
@@ -49,6 +51,8 @@ export function Presenter({
     return () => window.removeEventListener("keydown", onKey);
   }, [next, prev, router, backHref]);
 
+  if (stanzas.length === 0) return null;
+
   const byTypeMap = new Map(byType);
   const stanza = stanzas[i];
   const d = sectionDisplay(stanza, byTypeMap);
@@ -70,7 +74,7 @@ export function Presenter({
               e.stopPropagation();
               setScale((s) => Math.max(s - 0.1, 0.6));
             }}
-            aria-label="Smaller text"
+            aria-label={t("textSmaller")}
           >
             A−
           </button>
@@ -81,7 +85,7 @@ export function Presenter({
               e.stopPropagation();
               setScale((s) => Math.min(s + 0.1, 1.8));
             }}
-            aria-label="Larger text"
+            aria-label={t("textLarger")}
           >
             A+
           </button>
@@ -93,7 +97,7 @@ export function Presenter({
               router.push(backHref);
             }}
           >
-            ✕ ውጣ (Esc)
+            {t("exit")}
           </button>
         </span>
       </header>
@@ -121,7 +125,7 @@ export function Presenter({
           <button
             key={j}
             type="button"
-            aria-label={`Section ${j + 1}`}
+            aria-label={t("stanza", { n: j + 1 })}
             onClick={(e) => {
               e.stopPropagation();
               setI(j);
