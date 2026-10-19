@@ -43,3 +43,5 @@ src/generated
 test-results/
 playwright-report/
 scraped/
+scripts/.yt-cache/
+scripts/yt-results.json
