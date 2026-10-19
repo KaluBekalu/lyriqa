@@ -41,7 +41,7 @@ export function ContributeForm({
   const [dirty, setDirty] = useState(false);
   // inline (pre-submit) hints for the optional detail fields
   const [hints, setHints] = useState<{ email?: string; youtube?: string }>({});
-  const defaultLanguage = prefill.language?.toLowerCase() ?? "am";
+  const defaultLanguage = prefill.language?.toLowerCase() ?? languages[0]?.code ?? "am";
   const [selectedLanguage, setSelectedLanguage] = useState(defaultLanguage);
   const [state, formAction, pending] = useActionState<SubmitState, FormData>(
     submitContribution,
