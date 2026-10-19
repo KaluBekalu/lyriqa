@@ -55,7 +55,7 @@ model Album {
 }
 
 model Language {
-  id       String  @id
+  id       String  @id @default(cuid())
   code     String  @unique
   name     String
   nameLatin String
