@@ -453,7 +453,10 @@
       "nativeNameLabel": "Language name (native script)",
       "latinNameLabel": "Language name (Latin)",
       "latinRequired": "Latin name is required",
-      "unknownCode": "Language not found — unknown code"
+      "unknownCode": "Language not found — unknown code",
+      "selectRequired": "Select a language",
+      "duplicateName": "A language with this name already exists",
+      "choiceRequired": "Choose to approve as new or map to an existing language"
     }
   },
   "meta": {

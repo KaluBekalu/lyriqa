@@ -453,7 +453,10 @@
       "nativeNameLabel": "የቋንቋ ስም (ግዕዝ)",
       "latinNameLabel": "የቋንቋ ስም (Latin)",
       "latinRequired": "Latin ስም ያስፈልጋል",
-      "unknownCode": "ቋንቋ አልተገኘም — ያልታወቀ ኮድ"
+      "unknownCode": "ቋንቋ አልተገኘም — ያልታወቀ ኮድ",
+      "selectRequired": "ቋንቋ ይምረጡ",
+      "duplicateName": "በዚህ ስም ቋንቋ አስቀድሞ አለ",
+      "choiceRequired": "እንደ አዲስ ቋንቋ ማጽደቅ ወይም ወደ ያለ ቋንቋ ማዛመድ ይምረጡ"
     }
   },
   "meta": {

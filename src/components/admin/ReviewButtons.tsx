@@ -4,13 +4,25 @@ import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { approveSubmission, rejectSubmission } from "@/lib/actions/review";
+import { LanguageDecisionPanel } from "./LanguageDecisionPanel";
+
+type Language = {
+  id: string;
+  code: string;
+  name: string;
+  nameLatin: string;
+};
 
 export function ReviewButtons({
   submissionId,
   hasNewLanguage = false,
+  proposedLanguageName,
+  languages,
 }: {
   submissionId: string;
   hasNewLanguage?: boolean;
+  proposedLanguageName?: string;
+  languages?: Language[];
 }) {
   const router = useRouter();
   const t = useTranslations("admin.review");
@@ -42,6 +54,13 @@ export function ReviewButtons({
 
   return (
     <form ref={formRef} className="border-t border-rule pt-6" onSubmit={(e) => e.preventDefault()}>
+      {/* LanguageDecisionPanel rendered INSIDE the form so its inputs are captured by FormData */}
+      {hasNewLanguage && proposedLanguageName !== undefined && languages !== undefined && (
+        <LanguageDecisionPanel
+          proposedName={proposedLanguageName}
+          languages={languages}
+        />
+      )}
       {error && (
         <p className="mb-4 border border-accent/50 bg-accent/5 px-4 py-3 text-sm text-accent">
           {error}

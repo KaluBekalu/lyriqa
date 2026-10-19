@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import {
@@ -29,6 +30,7 @@ async function resolveLanguageId(
   payloadLanguage: string,
   formData: FormData
 ): Promise<{ id: string } | { error: string }> {
+  const t = await getTranslations("admin.languages");
   const code = payloadLanguage.toLowerCase();
 
   if (code === "__new__") {
@@ -37,7 +39,12 @@ async function resolveLanguageId(
     if (languageAction === "map") {
       const languageId = formData.get("languageId") as string | null;
       if (!languageId?.trim()) {
-        return { error: "admin.languages.unknownCode" };
+        return { error: t("selectRequired") };
+      }
+      // Validate the languageId exists
+      const existing = await prisma.language.findUnique({ where: { id: languageId.trim() } });
+      if (!existing) {
+        return { error: t("unknownCode") };
       }
       return { id: languageId.trim() };
     }
@@ -45,7 +52,7 @@ async function resolveLanguageId(
     if (languageAction === "create") {
       const nameLatin = (formData.get("languageNameLatin") as string | null)?.trim();
       if (!nameLatin) {
-        return { error: "admin.languages.latinRequired" };
+        return { error: t("latinRequired") };
       }
       const nameOverride = (formData.get("languageName") as string | null)?.trim();
       const nameFromPayload = (formData.get("_payloadLanguageName") as string | null)?.trim();
@@ -70,19 +77,19 @@ async function resolveLanguageId(
       } catch (e: unknown) {
         const err = e as { code?: string };
         if (err.code === "P2002") {
-          return { error: "A language with this name already exists." };
+          return { error: t("duplicateName") };
         }
         throw e;
       }
     }
 
-    return { error: "Please choose to approve as new or map to an existing language." };
+    return { error: t("choiceRequired") };
   }
 
   // Plain code — lowercase lookup
   const lang = await prisma.language.findUnique({ where: { code } });
   if (!lang) {
-    return { error: `Unknown language code: "${code}". Please update the language registry.` };
+    return { error: t("unknownCode") };
   }
   return { id: lang.id };
 }

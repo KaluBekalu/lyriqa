@@ -4,7 +4,6 @@ import { prisma } from "@/lib/db";
 import { LyricsBody } from "@/components/LyricsBody";
 import { DiffView } from "@/components/admin/DiffView";
 import { ReviewButtons } from "@/components/admin/ReviewButtons";
-import { LanguageDecisionPanel } from "@/components/admin/LanguageDecisionPanel";
 import { getTranslations } from "next-intl/server";
 import { BackButton } from "@/components/BackButton";
 import type { CorrectionPayload, NewSongPayload } from "@/lib/review";
@@ -110,7 +109,7 @@ export default async function SubmissionDetailPage({
                       {submission.song.language?.name ?? submission.song.languageId}
                     </s>{" "}
                     →{" "}
-                    <b>{p.language}</b>
+                    <b>{p.newLanguage ?? p.language}</b>
                   </dd>
                 </div>
               )}
@@ -190,15 +189,11 @@ export default async function SubmissionDetailPage({
 
       {submission.status === "PENDING" && (
         <div className="mt-8">
-          {isNewLanguage && (
-            <LanguageDecisionPanel
-              proposedName={p.newLanguage ?? ""}
-              languages={allLanguages}
-            />
-          )}
           <ReviewButtons
             submissionId={submission.id}
             hasNewLanguage={isNewLanguage}
+            proposedLanguageName={isNewLanguage ? (p.newLanguage ?? "") : undefined}
+            languages={isNewLanguage ? allLanguages : undefined}
           />
         </div>
       )}
