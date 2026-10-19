@@ -24,7 +24,7 @@ export const metadata: Metadata = {
     template: "%s · Lyriqa",
   },
   description:
-    "የመዝሙር ግጥሞች ቤተ መዛግብት — a community library of mezmur lyrics in Amharic, Tigrinya, and Afaan Oromoo.",
+    "የመዝሙር ግጥሞች ቤተ መዝገብ — a community library of mezmur lyrics in Amharic, Tigrinya, and Afaan Oromoo.",
 };
 
 export default async function RootLayout({ children }: LayoutProps<"/">) {

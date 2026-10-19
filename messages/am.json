@@ -26,7 +26,7 @@
   },
   "footer": {
     "brand": "Lyriqa · ሊሪቃ",
-    "subtitle": "የመዝሙር ግጥሞች ቤተ መዛግብት · a community mezmur lyrics library",
+    "subtitle": "የመዝሙር ግጥሞች ቤተ መዝገብ · a community mezmur lyrics library",
     "contribute": "አበርክት / Contribute",
     "about": "ስለ እኛ / About",
     "rights": "የመብት ጥያቄ / Rights"
@@ -115,7 +115,7 @@
   "home": {
     "heroTitle1": "መዝሙር",
     "heroTitleAccent": "ፍለጋ",
-    "heroSubtitle": "የመዝሙር ግጥሞች ቤተ መዛግብት — በአማርኛ፣ በትግርኛ እና በአፋን ኦሮሞ",
+    "heroSubtitle": "የመዝሙር ግጥሞች ቤተ መዝገብ — በአማርኛ፣ በትግርኛ እና በአፋን ኦሮሞ",
     "statsSongs": "መዝሙሮች",
     "statsArtists": "ዘማርያን",
     "statsAlbums": "አልበሞች",
@@ -219,7 +219,7 @@
   },
   "aboutPage": {
     "heading": "ስለ ሊሪቃ · About Lyriqa",
-    "p1": "ሊሪቃ (Lyriqa) የመዝሙር ግጥሞች ቤተ መዛግብት ነው — በአማርኛ፣ በትግርኛ እና በአፋን ኦሮሞ የተዘመሩ መዝሙሮችን ግጥም በቀላሉ ለማግኘት፣ ለማንበብ እና ለማጋራት የተሠራ።",
+    "p1": "ሊሪቃ (Lyriqa) የመዝሙር ግጥሞች ቤተ መዝገብ ነው — በአማርኛ፣ በትግርኛ እና በአፋን ኦሮሞ የተዘመሩ መዝሙሮችን ግጥም በቀላሉ ለማግኘት፣ ለማንበብ እና ለማጋራት የተሠራ።",
     "contributeLink": "ያበርክቱ",
     "p2part1": "ይዘቱ በማኅበረሰብ አስተዋጽዎ ያድጋል፦ የሚያውቁትን መዝሙር",
     "p2part2": "፣ ስህተት ካዩም እርማት ይጠቁሙ። የቀረበው ሁሉ በአስተዳዳሪ ተገምግሞ ይታተማል።",
@@ -455,7 +455,7 @@
     "favoritesTitle": "ተወዳጆች",
     "favoritesDesc": "የተቀመጡ መዝሙሮች እና ዝርዝሮች",
     "aboutTitle": "ስለ እኛ",
-    "aboutDesc": "ስለ ሊሪቃ — የመዝሙር ግጥሞች ቤተ መዛግብት",
+    "aboutDesc": "ስለ ሊሪቃ — የመዝሙር ግጥሞች ቤተ መዝገብ",
     "rightsTitle": "የመብት ጥያቄ",
     "rightsDesc": "የመብት ጥያቄ እና ፈቃድ",
     "contributeTitle": "አበርክት",
