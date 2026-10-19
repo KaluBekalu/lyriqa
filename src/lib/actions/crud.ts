@@ -7,7 +7,7 @@ import { buildSearchText } from "@/lib/translit";
 import { slugify, uniqueSlug } from "@/lib/review";
 import { stripSectionHeaders } from "@/lib/lyrics";
 import { getTranslations } from "next-intl/server";
-import type { Language, ArtistType } from "@/generated/prisma/enums";
+import type { ArtistType } from "@/generated/prisma/enums";
 
 export type CrudResult = { ok?: boolean; error?: string };
 
@@ -17,7 +17,7 @@ export async function upsertSong(formData: FormData): Promise<CrudResult> {
   const title = String(formData.get("title") ?? "").trim();
   const titleLatin = String(formData.get("titleLatin") ?? "").trim() || null;
   const body = String(formData.get("body") ?? "").trim();
-  const language = String(formData.get("language") ?? "AM") as Language;
+  const languageId = String(formData.get("languageId") ?? "").trim();
   const youtubeUrl = String(formData.get("youtubeUrl") ?? "").trim() || null;
   const artistId = String(formData.get("artistId") ?? "");
   const albumId = String(formData.get("albumId") ?? "") || null;
@@ -25,7 +25,7 @@ export async function upsertSong(formData: FormData): Promise<CrudResult> {
   const trackNo = trackNoRaw ? Number(trackNoRaw) : null;
   const lyricsVisible = formData.get("lyricsVisible") === "on";
 
-  if (!title || !body || !artistId) {
+  if (!title || !body || !artistId || !languageId) {
     const t = await getTranslations("admin.forms");
     return { error: t("songRequired") };
   }
@@ -37,7 +37,7 @@ export async function upsertSong(formData: FormData): Promise<CrudResult> {
   }
 
   const searchText = buildSearchText(title, titleLatin, artist.name, artist.nameLatin, stripSectionHeaders(body));
-  const data = { title, titleLatin, body, language, youtubeUrl, artistId, albumId, trackNo, lyricsVisible, searchText };
+  const data = { title, titleLatin, body, languageId, youtubeUrl, artistId, albumId, trackNo, lyricsVisible, searchText };
 
   if (id) {
     await prisma.song.update({ where: { id }, data });
@@ -237,6 +237,83 @@ export async function removeSongFromCategory(
 ): Promise<CrudResult> {
   await requireAdmin();
   await prisma.songCategory.deleteMany({ where: { songId, categoryId } });
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function upsertLanguage(formData: FormData): Promise<CrudResult> {
+  await requireAdmin();
+  const id = String(formData.get("id") ?? "").trim();
+  const name = String(formData.get("name") ?? "").trim();
+  const nameLatin = String(formData.get("nameLatin") ?? "").trim();
+  const approved = formData.get("approved") === "on";
+
+  if (!name || !nameLatin) {
+    const t = await getTranslations("admin.languages");
+    return { error: t("nameRequired") };
+  }
+
+  if (id) {
+    // Update: code is immutable; builtin approved cannot be turned off
+    const existing = await prisma.language.findUnique({ where: { id } });
+    if (!existing) {
+      const t = await getTranslations("admin.languages");
+      return { error: t("notFound") };
+    }
+    const approvedFinal = existing.builtin ? true : approved;
+    try {
+      await prisma.language.update({
+        where: { id },
+        data: { name, nameLatin, approved: approvedFinal },
+      });
+    } catch (err: unknown) {
+      if ((err as { code?: string })?.code === "P2002") {
+        const t = await getTranslations("admin.languages");
+        return { error: t("duplicateName") };
+      }
+      throw err;
+    }
+  } else {
+    // Create: generate code from nameLatin
+    const base = slugify(nameLatin);
+    const code = await uniqueSlug(base, (s) =>
+      prisma.language.findUnique({ where: { code: s } }).then(Boolean)
+    );
+    try {
+      await prisma.language.create({
+        data: { code, name, nameLatin, approved, builtin: false },
+      });
+    } catch (err: unknown) {
+      if ((err as { code?: string })?.code === "P2002") {
+        const t = await getTranslations("admin.languages");
+        return { error: t("duplicateName") };
+      }
+      throw err;
+    }
+  }
+  revalidatePath("/", "layout");
+  return { ok: true };
+}
+
+export async function deleteLanguage(id: string): Promise<CrudResult> {
+  await requireAdmin();
+  const lang = await prisma.language.findUnique({
+    where: { id },
+    include: { _count: { select: { songs: true } } },
+  });
+  if (!lang) {
+    const t = await getTranslations("admin.languages");
+    return { error: t("notFound") };
+  }
+  if (lang.builtin) {
+    const t = await getTranslations("admin.languages");
+    return { error: t("builtinDelete") };
+  }
+  if (lang._count.songs > 0) {
+    const t = await getTranslations("admin.languages");
+    return { error: t("hasSongs", { count: lang._count.songs }) };
+  }
+  await prisma.language.delete({ where: { id } });
   revalidatePath("/", "layout");
   return { ok: true };
 }

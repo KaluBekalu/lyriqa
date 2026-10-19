@@ -1,10 +1,5 @@
 import { cache } from "react";
-import { PrismaClient } from "../generated/prisma/client";
-import { PrismaPg } from "@prisma/adapter-pg";
-
-const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
-});
+import { prisma } from "@/lib/db";
 
 export const getLanguages = cache(async () => {
   return prisma.language.findMany({

@@ -104,14 +104,6 @@
     "sectionNamePlaceholder": "የክፍሉ ስም",
     "sectionNameAria": "የክፍሉ ስም"
   },
-  "languages": {
-    "AM": "አማርኛ",
-    "TI": "ትግርኛ",
-    "OM": "Afaan Oromoo",
-    "tagAM": "አማርኛ",
-    "tagTI": "ትግርኛ",
-    "tagOM": "Oromoo"
-  },
   "home": {
     "heroTitle1": "መዝሙር",
     "heroTitleAccent": "ፍለጋ",
@@ -294,7 +286,8 @@
       "submissions": "ገቢ አስተዋጽዎች",
       "songs": "መዝሙሮች",
       "artists": "ዘማርያን",
-      "categories": "ምድቦች"
+      "categories": "ምድቦች",
+      "languages": "ቋንቋዎች"
     },
     "dashboard": {
       "heading": "ዳሽቦርድ",
@@ -456,7 +449,28 @@
       "unknownCode": "ቋንቋ አልተገኘም — ያልታወቀ ኮድ",
       "selectRequired": "ቋንቋ ይምረጡ",
       "duplicateName": "በዚህ ስም ቋንቋ አስቀድሞ አለ",
-      "choiceRequired": "እንደ አዲስ ቋንቋ ማጽደቅ ወይም ወደ ያለ ቋንቋ ማዛመድ ይምረጡ"
+      "choiceRequired": "እንደ አዲስ ቋንቋ ማጽደቅ ወይም ወደ ያለ ቋንቋ ማዛመድ ይምረጡ",
+      "pageTitle": "ቋንቋዎች — አስተዳዳሪ",
+      "heading": "ቋንቋዎች",
+      "subtitle": "ለመዝሙሮች የሚገኙ ቋንቋዎችን ያስተዳድሩ። ቀዳሚ ቋንቋዎች ሊሰረዙ አይችሉም።",
+      "nameRequired": "ስም (ግዕዝ) እና Latin ስም ያስፈልጋሉ።",
+      "notFound": "ቋንቋ አልተገኘም።",
+      "builtinDelete": "ቀዳሚ ቋንቋዎች ሊሰረዙ አይችሉም።",
+      "hasSongs": "ቋንቋው {count} መዝሙር አለው — አስቀድሞ ያዛውሩ ወይም ይሰርዙ።",
+      "approvedLabel": "የጸደቀ",
+      "approvedBadge": "የጸደቀ",
+      "pendingBadge": "በጠበቅ",
+      "builtinBadge": "ቀዳሚ",
+      "songCount": "{n} መዝሙር",
+      "editBtn": "አርትዕ",
+      "deleteBtn": "ሰርዝ",
+      "saveBtn": "አስቀምጥ",
+      "cancelBtn": "ተመለስ",
+      "addLanguageBtn": "+ ቋንቋ ጨምር",
+      "emptyLanguages": "ገና ቋንቋ የለም።",
+      "deleteTitle": "ቋንቋው ይሰረዝ?",
+      "deleteMessage": "«{name}» ይወገዳል። {count} መዝሙሮች አሉት — አስቀድሞ ያዛውሩ ወይም ይሰርዙ።",
+      "deleteConfirm": "አዎ፣ ሰርዝ"
     }
   },
   "meta": {

@@ -7,7 +7,7 @@ import { normalizeForSearch } from "@/lib/translit";
 import { SongRow } from "@/components/SongRow";
 import { Pager, parsePage } from "@/components/Pager";
 import { ListControls, parsePageSize } from "@/components/ListControls";
-import type { Language } from "@/generated/prisma/enums";
+import { getApprovedLanguages } from "@/lib/languages";
 import type { Prisma } from "@/generated/prisma/client";
 
 export async function generateMetadata() {
@@ -17,7 +17,6 @@ export async function generateMetadata() {
 
 export default async function SongsPage({ searchParams }: PageProps<"/songs">) {
   const t = await getTranslations("songs");
-  const tLang = await getTranslations("languages");
   const sp = await searchParams;
   const lang = typeof sp.lang === "string" ? sp.lang : "";
   const cat = typeof sp.cat === "string" ? sp.cat : "";
@@ -26,15 +25,14 @@ export default async function SongsPage({ searchParams }: PageProps<"/songs">) {
   const page = parsePage(sp.page);
   const pageSize = parsePageSize(sp.size);
 
+  const approvedLangs = await getApprovedLanguages();
   const LANGS: { code: string; label: string }[] = [
     { code: "", label: t("filterAll") },
-    { code: "AM", label: tLang("AM") },
-    { code: "TI", label: tLang("TI") },
-    { code: "OM", label: tLang("OM") },
+    ...approvedLangs.map((l) => ({ code: l.code, label: l.name })),
   ];
 
   const where: Prisma.SongWhereInput = {
-    ...(lang ? { language: lang as Language } : {}),
+    ...(lang ? { language: { code: lang } } : {}),
     ...(cat ? { categories: { some: { category: { slug: cat } } } } : {}),
     ...(q
       ? {
@@ -58,7 +56,10 @@ export default async function SongsPage({ searchParams }: PageProps<"/songs">) {
       orderBy,
       skip: (page - 1) * pageSize,
       take: pageSize,
-      include: { artist: { select: { slug: true, name: true } } },
+      include: {
+        artist: { select: { slug: true, name: true } },
+        language: { select: { code: true, name: true } },
+      },
     }),
     prisma.song.count({ where }),
     prisma.category.findMany({ orderBy: { nameLatin: "asc" } }),

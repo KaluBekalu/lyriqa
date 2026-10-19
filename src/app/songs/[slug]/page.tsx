@@ -19,6 +19,7 @@ async function getSong(slug: string) {
       artist: true,
       album: { include: { songs: { orderBy: { trackNo: "asc" } } } },
       categories: { include: { category: true } },
+      language: { select: { code: true, name: true } },
     },
   });
 }
@@ -41,7 +42,6 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
   const song = await getSong(slug);
   if (!song) notFound();
   const t = await getTranslations("songPage");
-  const tLang = await getTranslations("languages");
 
   // lyriqa-original songs credit their submitter by name when one exists
   const [submitterRow, otherAlbums, sectionTypes] = await Promise.all([
@@ -99,7 +99,7 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
             song.album?.year,
             song.trackNo ? t("trackNo", { n: song.trackNo }) : null,
             formatDuration(song.durationSec),
-            ["AM", "TI", "OM"].includes(song.language) ? tLang(song.language as "AM" | "TI" | "OM") : song.language,
+            song.language?.name ?? null,
           ]
             .filter(Boolean)
             .join(" · ")}

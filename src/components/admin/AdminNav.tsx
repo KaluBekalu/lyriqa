@@ -10,6 +10,7 @@ const HREFS = [
   { href: "/admin/songs", exact: false, key: "songs" },
   { href: "/admin/artists", exact: false, key: "artists" },
   { href: "/admin/categories", exact: false, key: "categories" },
+  { href: "/admin/languages", exact: false, key: "languages" },
 ] as const;
 
 export function AdminNav() {

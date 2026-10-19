@@ -55,6 +55,10 @@ async function main() {
   const data: Scraped = JSON.parse(readFileSync(FILE, "utf8"));
   let nArtists = 0, nAlbums = 0, nSongs = 0, skipped = 0;
 
+  // Build a code→id map for languages (codes are lowercase in DB: am, ti, om)
+  const langRows = await prisma.language.findMany({ select: { id: true, code: true } });
+  const langMap = new Map(langRows.map((l) => [l.code, l.id]));
+
   for (const a of data.artists) {
     const artistSlug = slugify(a.nameLatin ?? a.name);
     if (DRY) {
@@ -91,6 +95,12 @@ async function main() {
         const base = slugify(s.titleLatin ?? s.title);
         // keep slugs stable per artist to avoid cross-artist collisions
         const slug = `${base}-${artistSlug}`.slice(0, 80);
+        const languageId = langMap.get(s.language.toLowerCase());
+        if (!languageId) {
+          console.warn(`Unknown language code "${s.language}" for song "${s.title}" — skipping`);
+          skipped++;
+          continue;
+        }
         await prisma.song.upsert({
           where: { slug },
           update: {
@@ -104,7 +114,7 @@ async function main() {
             slug,
             title: s.title,
             titleLatin: s.titleLatin,
-            language: s.language,
+            languageId,
             body: s.body,
             trackNo: s.trackNo,
             durationSec: s.durationSec,

@@ -6,6 +6,8 @@ import { useTranslations } from "next-intl";
 import { upsertSong, deleteSong, type CrudResult } from "@/lib/actions/crud";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
 
+type LanguageOption = { id: string; code: string; name: string; nameLatin: string };
+
 const inputCls =
   "w-full border border-rule bg-white/60 px-3 py-2 text-sm focus:border-accent focus:outline-none";
 const labelCls = "mb-1 block text-sm font-medium";
@@ -15,7 +17,7 @@ export type SongFormData = {
   title?: string;
   titleLatin?: string | null;
   body?: string;
-  language?: string;
+  languageId?: string | null;
   youtubeUrl?: string | null;
   artistId?: string;
   albumId?: string | null;
@@ -27,14 +29,15 @@ export function SongForm({
   song,
   artists,
   albums,
+  languages,
 }: {
   song: SongFormData;
   artists: { id: string; name: string }[];
   albums: { id: string; title: string; artistId: string }[];
+  languages: LanguageOption[];
 }) {
   const router = useRouter();
   const t = useTranslations("admin.forms");
-  const tLang = useTranslations("languages");
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
   const [artistId, setArtistId] = useState(song.artistId ?? artists[0]?.id ?? "");
@@ -115,10 +118,13 @@ export function SongForm({
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label className={labelCls}>{t("language")}</label>
-          <select name="language" defaultValue={song.language ?? "AM"} className={inputCls}>
-            <option value="AM">{tLang("AM")}</option>
-            <option value="TI">{tLang("TI")}</option>
-            <option value="OM">{tLang("OM")}</option>
+          <select name="languageId" defaultValue={song.languageId ?? ""} className={inputCls}>
+            <option value="">—</option>
+            {languages.map((l) => (
+              <option key={l.id} value={l.id}>
+                {l.name} · {l.nameLatin}
+              </option>
+            ))}
           </select>
         </div>
         <div>

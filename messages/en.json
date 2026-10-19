@@ -104,14 +104,6 @@
     "sectionNamePlaceholder": "Section name",
     "sectionNameAria": "Section name"
   },
-  "languages": {
-    "AM": "Amharic",
-    "TI": "Tigrinya",
-    "OM": "Afaan Oromoo",
-    "tagAM": "Amharic",
-    "tagTI": "Tigrinya",
-    "tagOM": "Oromoo"
-  },
   "home": {
     "heroTitle1": "Mezmur",
     "heroTitleAccent": "Search",
@@ -294,7 +286,8 @@
       "submissions": "Submissions",
       "songs": "Songs",
       "artists": "Artists",
-      "categories": "Themes"
+      "categories": "Themes",
+      "languages": "Languages"
     },
     "dashboard": {
       "heading": "Dashboard",
@@ -456,7 +449,28 @@
       "unknownCode": "Language not found — unknown code",
       "selectRequired": "Select a language",
       "duplicateName": "A language with this name already exists",
-      "choiceRequired": "Choose to approve as new or map to an existing language"
+      "choiceRequired": "Choose to approve as new or map to an existing language",
+      "pageTitle": "Languages — Admin",
+      "heading": "Languages",
+      "subtitle": "Manage languages available for songs. Builtin languages cannot be deleted.",
+      "nameRequired": "Native and Latin names are required.",
+      "notFound": "Language not found.",
+      "builtinDelete": "Builtin languages cannot be deleted.",
+      "hasSongs": "Language has {count} songs — reassign or delete them first.",
+      "approvedLabel": "Approved",
+      "approvedBadge": "Approved",
+      "pendingBadge": "Pending",
+      "builtinBadge": "Builtin",
+      "songCount": "{n} songs",
+      "editBtn": "Edit",
+      "deleteBtn": "Delete",
+      "saveBtn": "Save",
+      "cancelBtn": "Cancel",
+      "addLanguageBtn": "+ Add language",
+      "emptyLanguages": "No languages yet.",
+      "deleteTitle": "Delete language?",
+      "deleteMessage": "«{name}» will be removed. It has {count} songs — delete or reassign them first.",
+      "deleteConfirm": "Yes, delete"
     }
   },
   "meta": {
