@@ -14,6 +14,9 @@ async function cleanup() {
     });
     await prisma.song.deleteMany({ where: { title: { contains: "e2e-" } } });
     await prisma.artist.deleteMany({ where: { name: { contains: "e2e-" } } });
+    // category-groups e2e fixtures (leak when a run dies before its finally)
+    await prisma.category.deleteMany({ where: { nameLatin: { contains: "e2e-" } } });
+    await prisma.categoryGroup.deleteMany({ where: { nameLatin: { contains: "e2e-" } } });
   } finally {
     await prisma.$disconnect();
   }
