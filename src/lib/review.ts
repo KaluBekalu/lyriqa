@@ -5,7 +5,10 @@ export type NewSongPayload = {
   title: string;
   artistName: string;
   albumTitle?: string | null;
-  language: "AM" | "TI" | "OM";
+  /** Code like "am" / "ti" / "om", or "__new__" for a proposed new language. */
+  language: string;
+  /** Set when language === "__new__": the contributor's native name for the language. */
+  newLanguage?: string;
   body: string;
   youtubeUrl?: string | null;
 };
@@ -19,9 +22,6 @@ export type CorrectionPayload = {
   artistName?: string | null;
   albumTitle?: string | null;
 };
-
-export const SONG_LANGUAGES = ["AM", "TI", "OM"] as const;
-export type SongLanguage = (typeof SONG_LANGUAGES)[number];
 
 /** URL-safe slug from a (possibly Ge'ez) string. */
 export function slugify(s: string): string {
@@ -48,7 +48,8 @@ export async function uniqueSlug(
 }
 
 /** Data to publish a NEW_SONG submission. The caller resolves/creates
- * artist and album records from the returned name fields. */
+ * artist and album records from the returned name fields.
+ * Note: `languageId` must be resolved by the caller and set on song.create. */
 export function buildNewSongData(p: NewSongPayload) {
   return {
     songSlug: slugify(p.title),
@@ -57,7 +58,6 @@ export function buildNewSongData(p: NewSongPayload) {
     searchText: buildSearchText(p.title, p.artistName, stripSectionHeaders(p.body)),
     song: {
       title: p.title.trim(),
-      language: p.language,
       body: p.body.trim(),
       youtubeUrl: p.youtubeUrl?.trim() || null,
     },
@@ -65,14 +65,16 @@ export function buildNewSongData(p: NewSongPayload) {
 }
 
 /** Merge a CORRECTION payload over an existing song's fields. Only fields
- * present (non-empty) in the payload replace existing values. */
+ * present (non-empty) in the payload replace existing values.
+ * Language changes via correction are recorded as the new code (lowercase).
+ * The caller is responsible for resolving the code to a languageId. */
 export function mergeCorrection(
   existing: {
     title: string;
     body: string;
     youtubeUrl: string | null;
     artistName: string;
-    language?: string;
+    languageCode?: string;
   },
   p: CorrectionPayload
 ) {
@@ -82,14 +84,14 @@ export function mergeCorrection(
     p.youtubeUrl?.trim() !== undefined && p.youtubeUrl?.trim() !== ""
       ? p.youtubeUrl!.trim()
       : existing.youtubeUrl;
-  const language = (SONG_LANGUAGES as readonly string[]).includes(p.language ?? "")
-    ? (p.language as SongLanguage)
-    : existing.language;
+  // Normalize proposed language to lowercase; keep existing if absent/empty
+  const proposedCode = p.language?.trim().toLowerCase();
+  const languageCode = proposedCode || existing.languageCode;
   return {
     title,
     body,
     youtubeUrl,
-    ...(language ? { language: language as SongLanguage } : {}),
+    ...(languageCode ? { languageCode } : {}),
     searchText: buildSearchText(title, existing.artistName, stripSectionHeaders(body)),
   };
 }

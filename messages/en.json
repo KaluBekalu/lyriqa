@@ -445,6 +445,15 @@
       "confirmReject": "Confirm",
       "diffBefore": "Current",
       "diffAfter": "Proposed"
+    },
+    "languages": {
+      "proposedTitle": "አዲስ ቋንቋ ቀርቧል · New language proposed",
+      "approveAsNew": "Approve as new language",
+      "mapToExisting": "Map to existing language",
+      "nativeNameLabel": "Language name (native script)",
+      "latinNameLabel": "Language name (Latin)",
+      "latinRequired": "Latin name is required",
+      "unknownCode": "Language not found — unknown code"
     }
   },
   "meta": {

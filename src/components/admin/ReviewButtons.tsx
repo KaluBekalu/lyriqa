@@ -1,28 +1,47 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { approveSubmission, rejectSubmission } from "@/lib/actions/review";
 
-export function ReviewButtons({ submissionId }: { submissionId: string }) {
+export function ReviewButtons({
+  submissionId,
+  hasNewLanguage = false,
+}: {
+  submissionId: string;
+  hasNewLanguage?: boolean;
+}) {
   const router = useRouter();
   const t = useTranslations("admin.review");
   const [pending, start] = useTransition();
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const [showReject, setShowReject] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
 
-  function run(fn: () => Promise<{ error?: string; ok?: boolean }>) {
+  function runApprove() {
     start(async () => {
-      const res = await fn();
+      let formData: FormData | undefined;
+      if (hasNewLanguage && formRef.current) {
+        formData = new FormData(formRef.current);
+      }
+      const res = await approveSubmission(submissionId, formData);
+      if (res.error) setError(res.error);
+      else router.push("/admin/submissions");
+    });
+  }
+
+  function runReject() {
+    start(async () => {
+      const res = await rejectSubmission(submissionId, note);
       if (res.error) setError(res.error);
       else router.push("/admin/submissions");
     });
   }
 
   return (
-    <div className="border-t border-rule pt-6">
+    <form ref={formRef} className="border-t border-rule pt-6" onSubmit={(e) => e.preventDefault()}>
       {error && (
         <p className="mb-4 border border-accent/50 bg-accent/5 px-4 py-3 text-sm text-accent">
           {error}
@@ -32,7 +51,7 @@ export function ReviewButtons({ submissionId }: { submissionId: string }) {
         <button
           type="button"
           disabled={pending}
-          onClick={() => run(() => approveSubmission(submissionId))}
+          onClick={runApprove}
           className="btn btn-primary px-6 py-2.5 disabled:opacity-50"
         >
           {t("approve")}
@@ -57,13 +76,13 @@ export function ReviewButtons({ submissionId }: { submissionId: string }) {
           <button
             type="button"
             disabled={pending}
-            onClick={() => run(() => rejectSubmission(submissionId, note))}
+            onClick={runReject}
             className="btn disabled:opacity-50"
           >
             {t("confirmReject")}
           </button>
         </div>
       )}
-    </div>
+    </form>
   );
 }

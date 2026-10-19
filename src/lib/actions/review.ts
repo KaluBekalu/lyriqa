@@ -6,23 +6,92 @@ import { requireAdmin } from "@/lib/auth";
 import {
   buildNewSongData,
   mergeCorrection,
+  uniqueSlug,
+  slugify,
   type NewSongPayload,
   type CorrectionPayload,
 } from "@/lib/review";
 
-async function uniqueSlug(
-  base: string,
-  exists: (slug: string) => Promise<boolean>
-): Promise<string> {
-  let slug = base;
-  let n = 2;
-  while (await exists(slug)) {
-    slug = `${base}-${n++}`;
+export type CrudResult = { ok?: true; error?: string };
+
+/**
+ * Resolve a language from submission form data. Returns the languageId to use.
+ *
+ * When payload.language === "__new__":
+ *   - languageAction === "create": create a new Language row (approved=true) using
+ *     languageNameLatin (required) + optional languageName override.
+ *   - languageAction === "map": use the supplied languageId directly.
+ *
+ * When payload.language is a plain code: lowercase it and look up the DB.
+ * Unknown code → error.
+ */
+async function resolveLanguageId(
+  payloadLanguage: string,
+  formData: FormData
+): Promise<{ id: string } | { error: string }> {
+  const code = payloadLanguage.toLowerCase();
+
+  if (code === "__new__") {
+    const languageAction = formData.get("languageAction") as string | null;
+
+    if (languageAction === "map") {
+      const languageId = formData.get("languageId") as string | null;
+      if (!languageId?.trim()) {
+        return { error: "admin.languages.unknownCode" };
+      }
+      return { id: languageId.trim() };
+    }
+
+    if (languageAction === "create") {
+      const nameLatin = (formData.get("languageNameLatin") as string | null)?.trim();
+      if (!nameLatin) {
+        return { error: "admin.languages.latinRequired" };
+      }
+      const nameOverride = (formData.get("languageName") as string | null)?.trim();
+      const nameFromPayload = (formData.get("_payloadLanguageName") as string | null)?.trim();
+      const name = nameOverride || nameFromPayload || nameLatin;
+
+      const codeSlug = await uniqueSlug(
+        slugify(nameLatin),
+        async (c) => Boolean(await prisma.language.findUnique({ where: { code: c } }))
+      );
+
+      try {
+        const lang = await prisma.language.create({
+          data: {
+            id: `lang-${codeSlug}`,
+            code: codeSlug,
+            name,
+            nameLatin,
+            approved: true,
+            builtin: false,
+          },
+        });
+        return { id: lang.id };
+      } catch (e: unknown) {
+        const err = e as { code?: string };
+        if (err.code === "P2002") {
+          return { error: "A language with this name already exists." };
+        }
+        throw e;
+      }
+    }
+
+    return { error: "Please choose to approve as new or map to an existing language." };
   }
-  return slug;
+
+  // Plain code — lowercase lookup
+  const lang = await prisma.language.findUnique({ where: { code } });
+  if (!lang) {
+    return { error: `Unknown language code: "${code}". Please update the language registry.` };
+  }
+  return { id: lang.id };
 }
 
-export async function approveSubmission(submissionId: string) {
+export async function approveSubmission(
+  submissionId: string,
+  formData?: FormData
+): Promise<CrudResult> {
   await requireAdmin();
   const submission = await prisma.submission.findUnique({
     where: { id: submissionId },
@@ -35,6 +104,12 @@ export async function approveSubmission(submissionId: string) {
   if (submission.kind === "NEW_SONG") {
     const p = submission.payload as unknown as NewSongPayload;
     const d = buildNewSongData(p);
+
+    // Resolve language
+    const fd = formData ?? new FormData();
+    const langResult = await resolveLanguageId(p.language ?? "am", fd);
+    if ("error" in langResult) return { error: langResult.error };
+    const languageId = langResult.id;
 
     await prisma.$transaction(async (tx) => {
       let artist = await tx.artist.findUnique({ where: { slug: d.artistSlug } });
@@ -72,6 +147,7 @@ export async function approveSubmission(submissionId: string) {
           slug,
           ...d.song,
           searchText: d.searchText,
+          languageId,
           artistId: artist.id,
           albumId,
         },
@@ -92,15 +168,30 @@ export async function approveSubmission(submissionId: string) {
         body: submission.song.body,
         youtubeUrl: submission.song.youtubeUrl,
         artistName: submission.song.artist.name,
-        language: submission.song.language,
+        languageCode: submission.song.languageId, // used as fallback reference
       },
       p
     );
 
+    // If the correction proposes a language change, resolve it
+    let languageId: string | undefined;
+    if (merged.languageCode && merged.languageCode !== submission.song.languageId) {
+      const fd = formData ?? new FormData();
+      const langResult = await resolveLanguageId(merged.languageCode, fd);
+      if ("error" in langResult) return { error: langResult.error };
+      languageId = langResult.id;
+    }
+
+    const { languageCode: _lc, ...mergedFields } = merged;
+    const updateData = {
+      ...mergedFields,
+      ...(languageId ? { languageId } : {}),
+    };
+
     await prisma.$transaction([
       prisma.song.update({
         where: { id: submission.song.id },
-        data: merged,
+        data: updateData,
       }),
       prisma.submission.update({
         where: { id: submission.id },
@@ -113,7 +204,7 @@ export async function approveSubmission(submissionId: string) {
   return { ok: true };
 }
 
-export async function rejectSubmission(submissionId: string, note: string) {
+export async function rejectSubmission(submissionId: string, note: string): Promise<CrudResult> {
   await requireAdmin();
   const submission = await prisma.submission.findUnique({
     where: { id: submissionId },

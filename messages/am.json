@@ -445,6 +445,15 @@
       "confirmReject": "አረጋግጥ",
       "diffBefore": "አሁን ያለው",
       "diffAfter": "የቀረበው"
+    },
+    "languages": {
+      "proposedTitle": "አዲስ ቋንቋ ቀርቧል · New language proposed",
+      "approveAsNew": "እንደ አዲስ ቋንቋ አጽድቅ",
+      "mapToExisting": "ወደ ያለ ቋንቋ አዛምድ",
+      "nativeNameLabel": "የቋንቋ ስም (ግዕዝ)",
+      "latinNameLabel": "የቋንቋ ስም (Latin)",
+      "latinRequired": "Latin ስም ያስፈልጋል",
+      "unknownCode": "ቋንቋ አልተገኘም — ያልታወቀ ኮድ"
     }
   },
   "meta": {

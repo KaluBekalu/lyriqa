@@ -4,28 +4,43 @@ import { prisma } from "@/lib/db";
 import { LyricsBody } from "@/components/LyricsBody";
 import { DiffView } from "@/components/admin/DiffView";
 import { ReviewButtons } from "@/components/admin/ReviewButtons";
+import { LanguageDecisionPanel } from "@/components/admin/LanguageDecisionPanel";
 import { getTranslations } from "next-intl/server";
 import { BackButton } from "@/components/BackButton";
 import type { CorrectionPayload, NewSongPayload } from "@/lib/review";
 import { getSectionTypes } from "@/lib/sections";
+import { getLanguages } from "@/lib/languages";
 
 export default async function SubmissionDetailPage({
   params,
 }: PageProps<"/admin/submissions/[id]">) {
   const { id } = await params;
-  const submission = await prisma.submission.findUnique({
-    where: { id },
-    include: { song: { include: { artist: true, album: true } } },
-  });
+  const [submission, allLanguages] = await Promise.all([
+    prisma.submission.findUnique({
+      where: { id },
+      include: {
+        song: {
+          include: {
+            artist: true,
+            album: true,
+            language: true,
+          },
+        },
+      },
+    }),
+    getLanguages(),
+  ]);
   if (!submission) notFound();
 
-  const tLang = await getTranslations("languages");
   const t = await getTranslations("admin.submissions");
   const tForms = await getTranslations("admin.forms");
   const tReview = await getTranslations("admin.review");
+  const tLangs = await getTranslations("admin.languages");
 
   const isNew = submission.kind === "NEW_SONG";
   const p = submission.payload as unknown as NewSongPayload & CorrectionPayload;
+
+  const isNewLanguage = p.language === "__new__";
 
   return (
     <div className="max-w-4xl">
@@ -52,7 +67,15 @@ export default async function SubmissionDetailPage({
             </div>
             <div>
               <dt className="text-muted">{tForms("language")}</dt>
-              <dd>{["AM", "TI", "OM"].includes(p.language) ? tLang(p.language as "AM" | "TI" | "OM") : p.language}</dd>
+              <dd>
+                {isNewLanguage ? (
+                  <span className="font-medium text-accent">
+                    {tLangs("proposedTitle")} — {p.newLanguage ?? "—"}
+                  </span>
+                ) : (
+                  p.language
+                )}
+              </dd>
             </div>
           </>
         )}
@@ -78,24 +101,19 @@ export default async function SubmissionDetailPage({
                 </dd>
               </div>
             )}
-            {p.language && p.language !== submission.song.language && (
-              <div className="col-span-2">
-                <dt className="text-muted">{t("proposedLanguage")}</dt>
-                <dd>
-                  <s className="text-muted">
-                    {["AM", "TI", "OM"].includes(submission.song.language)
-                      ? tLang(submission.song.language as "AM" | "TI" | "OM")
-                      : submission.song.language}
-                  </s>{" "}
-                  →{" "}
-                  <b>
-                    {["AM", "TI", "OM"].includes(p.language)
-                      ? tLang(p.language as "AM" | "TI" | "OM")
-                      : p.language}
-                  </b>
-                </dd>
-              </div>
-            )}
+            {p.language &&
+              p.language.toLowerCase() !== submission.song.language?.code && (
+                <div className="col-span-2">
+                  <dt className="text-muted">{t("proposedLanguage")}</dt>
+                  <dd>
+                    <s className="text-muted">
+                      {submission.song.language?.name ?? submission.song.languageId}
+                    </s>{" "}
+                    →{" "}
+                    <b>{p.language}</b>
+                  </dd>
+                </div>
+              )}
             {p.albumTitle?.trim() &&
               p.albumTitle.trim() !== (submission.song.album?.title ?? "") && (
                 <div className="col-span-2">
@@ -172,7 +190,16 @@ export default async function SubmissionDetailPage({
 
       {submission.status === "PENDING" && (
         <div className="mt-8">
-          <ReviewButtons submissionId={submission.id} />
+          {isNewLanguage && (
+            <LanguageDecisionPanel
+              proposedName={p.newLanguage ?? ""}
+              languages={allLanguages}
+            />
+          )}
+          <ReviewButtons
+            submissionId={submission.id}
+            hasNewLanguage={isNewLanguage}
+          />
         </div>
       )}
     </div>

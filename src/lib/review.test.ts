@@ -13,13 +13,26 @@ describe("buildNewSongData", () => {
       title: "እዩልኝ",
       artistName: "ሩት ተስፋዬ",
       albumTitle: null,
-      language: "AM",
+      language: "am",
       body: "መስመር አንድ\nመስመር ሁለት",
     });
     expect(d.songSlug).toBe("eyulny");
     expect(d.albumSlug).toBeNull();
     expect(d.searchText).toContain("eyulny");
-    expect(d.song.language).toBe("AM");
+    // language is no longer in d.song — it is resolved as languageId by the action
+    expect("languageId" in d.song).toBe(false);
+    expect("language" in d.song).toBe(false);
+  });
+
+  it("accepts __new__ as language value", () => {
+    const d = buildNewSongData({
+      title: "Test",
+      artistName: "Artist",
+      language: "__new__",
+      newLanguage: "ጉራጊኛ",
+      body: "line one\nline two",
+    });
+    expect(d.songSlug).toBe("test");
   });
 });
 
@@ -47,18 +60,19 @@ describe("mergeCorrection", () => {
     expect(m.searchText).toContain("eyulny");
   });
 
-  it("applies a proposed language change", () => {
-    const m = mergeCorrection({ ...existing, language: "AM" }, { language: "TI" });
-    expect(m.language).toBe("TI");
+  it("applies a proposed language change (normalizes to lowercase)", () => {
+    const m = mergeCorrection({ ...existing, languageCode: "am" }, { language: "TI" });
+    expect(m.languageCode).toBe("ti");
   });
 
   it("keeps existing language when payload omits it", () => {
-    const m = mergeCorrection({ ...existing, language: "AM" }, { body: "አዲስ" });
-    expect(m.language).toBe("AM");
+    const m = mergeCorrection({ ...existing, languageCode: "am" }, { body: "አዲስ" });
+    expect(m.languageCode).toBe("am");
   });
 
-  it("ignores an invalid proposed language", () => {
-    const m = mergeCorrection({ ...existing, language: "AM" }, { language: "XX" });
-    expect(m.language).toBe("AM");
+  it("sets languageCode from payload even if it is unknown (caller resolves)", () => {
+    // The mergeCorrection function itself does not validate codes; the action does.
+    const m = mergeCorrection({ ...existing, languageCode: "am" }, { language: "xx" });
+    expect(m.languageCode).toBe("xx");
   });
 });
