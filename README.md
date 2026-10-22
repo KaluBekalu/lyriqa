@@ -1,8 +1,8 @@
 # Lyriqa · ሊሪቃ
 
-A community mezmur (Ethiopian/Eritrean hymn) lyrics library — a redesign of
-wikimezmur.org with a hymnal-editorial look, transliterated search, and a
-contribution → admin-approval pipeline.
+A community mezmur (Ethiopian/Eritrean hymn) lyrics library with a
+hymnal-editorial look, transliterated search, and a contribution →
+admin-approval pipeline. Live at **https://lyriqa.tibeblabs.com**.
 
 **Languages:** Amharic, Tigrinya, Afaan Oromoo (content) · bilingual UI chrome
 
@@ -32,11 +32,11 @@ jose + bcryptjs admin auth · Vitest + Playwright
 
 ```bash
 # Postgres (homebrew): brew services start postgresql@16
-# .env: DATABASE_URL, AUTH_SECRET, ADMIN_EMAIL, ADMIN_PASSWORD
+cp env.example .env      # then set DATABASE_URL and AUTH_SECRET
 
 npm install
 npx prisma migrate dev
-npx prisma db seed       # sample catalog + admin user
+npm run db:seed          # sample catalog + admin user
 npm run dev
 ```
 
@@ -46,9 +46,10 @@ Admin login uses `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env`
 ## Tests
 
 ```bash
-npx vitest run           # unit: transliteration, lyrics parsing, validation, review logic
-npm run build && PORT=3077 npm run start &
-npx playwright test      # e2e: search, song page, presenter, favorites, contribute→approve
+npm run typecheck
+npm test                 # unit: transliteration, lyrics parsing, validation, review logic
+PORT=3077 npm run dev &  # e2e reuses a server on :3077 (CI builds and starts its own)
+npm run test:e2e         # e2e: search, song page, presenter, favorites, contribute→approve
 ```
 
 ## Content & licensing note
@@ -56,3 +57,14 @@ npx playwright test      # e2e: search, song page, presenter, favorites, contrib
 Seeded lyrics are original hymn-style placeholder texts written for this
 project — not copies of real recorded mezmur lyrics. Real content is expected
 to arrive through the contribution flow with permission of rights holders.
+
+## Contributing
+
+Issues and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md)
+for local setup, the PR workflow and what CI checks. Lyrics corrections go
+through the app, not GitHub. Security reports: see [SECURITY.md](SECURITY.md).
+
+## License
+
+Code is licensed under the [GNU Affero General Public License v3.0](LICENSE).
+If you run a modified Lyriqa as a service, you must publish your changes.

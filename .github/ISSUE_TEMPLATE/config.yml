@@ -1,0 +1,11 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Wrong or missing lyrics
+    url: https://lyriqa.tibeblabs.com/contribute
+    about: Submit a correction or a new song through the app. Admins review every submission.
+  - name: Rights and takedown requests
+    url: https://lyriqa.tibeblabs.com/rights
+    about: How content is handled and how to request removal.
+  - name: Security vulnerability
+    url: https://github.com/KaluBekalu/lyriqa/security/advisories/new
+    about: Report privately. Please do not open a public issue.
