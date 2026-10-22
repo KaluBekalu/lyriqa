@@ -1,6 +1,7 @@
 export const dynamic = "force-dynamic";
 
 import Link from "next/link";
+import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/db";
 import { normalizeForSearch } from "@/lib/translit";
@@ -10,9 +11,25 @@ import { ListControls, parsePageSize } from "@/components/ListControls";
 import { getApprovedLanguages } from "@/lib/languages";
 import type { Prisma } from "@/generated/prisma/client";
 
-export async function generateMetadata() {
+export async function generateMetadata({ searchParams }: PageProps<"/songs">): Promise<Metadata> {
   const t = await getTranslations("meta");
-  return { title: t("songsTitle"), description: t("songsDesc") };
+  const sp = await searchParams;
+  const q = (typeof sp.q === "string" ? sp.q : "").trim();
+  // Canonical keeps the facets that define a distinct list (language, theme,
+  // page) and drops presentation-only params (sort, page size). Free-text
+  // filtered views are near-duplicates and are kept out of the index.
+  const canon = new URLSearchParams();
+  if (typeof sp.lang === "string" && sp.lang) canon.set("lang", sp.lang.toLowerCase());
+  if (typeof sp.cat === "string" && sp.cat) canon.set("cat", sp.cat);
+  const page = parsePage(sp.page);
+  if (page > 1) canon.set("page", String(page));
+  const qs = canon.toString();
+  return {
+    title: t("songsTitle"),
+    description: t("songsDesc"),
+    alternates: { canonical: qs ? `/songs?${qs}` : "/songs" },
+    ...(q ? { robots: { index: false, follow: true } } : {}),
+  };
 }
 
 export default async function SongsPage({ searchParams }: PageProps<"/songs">) {

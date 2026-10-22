@@ -20,14 +20,14 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "mtime": 1792183652.5465903,
-    "ast_hash": "98b4ff29e71317fe805c6a3a69938dca",
+    "mtime": 1792710637.7107813,
+    "ast_hash": "738b0370571abe428debb0aee16be8e0",
     "semantic_hash": ""
   },
   "playwright.config.ts": {
-    "mtime": 1792171676.8799114,
-    "ast_hash": "be2627420b9ca42d1bb1a3ae8bf0a214",
-    "semantic_hash": "be2627420b9ca42d1bb1a3ae8bf0a214"
+    "mtime": 1792710422.6029096,
+    "ast_hash": "c08d8db263fb8c3cc824d09f7f665912",
+    "semantic_hash": ""
   },
   "prisma.config.ts": {
     "mtime": 1792102696.0439377,
@@ -75,8 +75,8 @@
     "semantic_hash": "e24892e4afda0da0354d79776182895b"
   },
   "src/app/about/page.tsx": {
-    "mtime": 1792183652.5474648,
-    "ast_hash": "ab6827174e35957acf5ede801f70faae",
+    "mtime": 1792710602.494312,
+    "ast_hash": "5c101e5156a3de206be83d5db8b50641",
     "semantic_hash": ""
   },
   "src/app/admin/artists/[id]/page.tsx": {
@@ -90,8 +90,8 @@
     "semantic_hash": ""
   },
   "src/app/admin/layout.tsx": {
-    "mtime": 1792183652.5505636,
-    "ast_hash": "013d1642c65a8c2cfce923418ba9224d",
+    "mtime": 1792710602.4961455,
+    "ast_hash": "7c54ba24d5d7066af65baec927c9d21c",
     "semantic_hash": ""
   },
   "src/app/admin/login/LoginForm.tsx": {
@@ -130,8 +130,8 @@
     "semantic_hash": ""
   },
   "src/app/albums/[slug]/page.tsx": {
-    "mtime": 1792183652.5549898,
-    "ast_hash": "14173b16ebdb8311e20d352bd698c01b",
+    "mtime": 1792710612.2034292,
+    "ast_hash": "2ae2a7a20d3171524f47d4b42267f98b",
     "semantic_hash": ""
   },
   "src/app/api/peek/route.ts": {
@@ -150,28 +150,28 @@
     "semantic_hash": "9a076af6b063174fb8a93436c7ae9d88"
   },
   "src/app/artists/[slug]/page.tsx": {
-    "mtime": 1792183652.5553691,
-    "ast_hash": "ab0286c56cdfc63dbd0e3078eeee8eb8",
+    "mtime": 1792710612.2031286,
+    "ast_hash": "cf1c23f6bb1b8a3663b4c2bcece21ab4",
     "semantic_hash": ""
   },
   "src/app/artists/page.tsx": {
-    "mtime": 1792183652.556182,
-    "ast_hash": "653f5d8fb66cc6f64fe212fe88a970a2",
+    "mtime": 1792710602.49349,
+    "ast_hash": "199117a70409f8e1666f1bd465948ccf",
     "semantic_hash": ""
   },
   "src/app/categories/[slug]/page.tsx": {
-    "mtime": 1792707717.436332,
-    "ast_hash": "1d70e78463b396faecd7fc0efea08bd6",
+    "mtime": 1792710602.491988,
+    "ast_hash": "4d78df95bb9032ac577299c0e0bf715f",
     "semantic_hash": ""
   },
   "src/app/categories/page.tsx": {
-    "mtime": 1792427369.7961085,
-    "ast_hash": "0f5436397e1e26c90ba8e30dd380f983",
+    "mtime": 1792710602.4939544,
+    "ast_hash": "b365cb6b80cc6a80002ae187f2f28044",
     "semantic_hash": ""
   },
   "src/app/contribute/page.tsx": {
-    "mtime": 1792707717.4367523,
-    "ast_hash": "a09020d4406e76016d2df023f022e901",
+    "mtime": 1792710602.4950283,
+    "ast_hash": "cbe2c0ef67b100a114187dab7c2bc366",
     "semantic_hash": ""
   },
   "src/app/favorites/page.tsx": {
@@ -180,8 +180,8 @@
     "semantic_hash": ""
   },
   "src/app/layout.tsx": {
-    "mtime": 1792427369.7977405,
-    "ast_hash": "0d9bfba4b5860050c0a66de4ad114a3b",
+    "mtime": 1792710602.4883451,
+    "ast_hash": "72d3d9b71cf87b45c8eff6fe3622247d",
     "semantic_hash": ""
   },
   "src/app/not-found.tsx": {
@@ -195,28 +195,28 @@
     "semantic_hash": ""
   },
   "src/app/rights/page.tsx": {
-    "mtime": 1792183652.560257,
-    "ast_hash": "cb96e00001487b185c959ec8d1596077",
+    "mtime": 1792710602.4946513,
+    "ast_hash": "89eb74b0370acd15f15f131fd1a3799c",
     "semantic_hash": ""
   },
   "src/app/search/page.tsx": {
-    "mtime": 1792707717.4378295,
-    "ast_hash": "4411aa1c7be6fd58f4d9b0073c113110",
+    "mtime": 1792710602.4930847,
+    "ast_hash": "e1364d51f3fc24b951b307256ca88329",
     "semantic_hash": ""
   },
   "src/app/songs/[slug]/page.tsx": {
-    "mtime": 1792707717.4382436,
-    "ast_hash": "61f86204d1feabfdab5bd14825965085",
+    "mtime": 1792710602.489382,
+    "ast_hash": "92925c8c12e1280b06bb4bb65ac4b61d",
     "semantic_hash": ""
   },
   "src/app/songs/[slug]/present/page.tsx": {
-    "mtime": 1792427369.7988293,
-    "ast_hash": "189b80b2f715cf84cff09c2dbce719ab",
+    "mtime": 1792710602.492541,
+    "ast_hash": "cfa19cdc76f8839842af8b9decc183ef",
     "semantic_hash": ""
   },
   "src/app/songs/page.tsx": {
-    "mtime": 1792707717.4386125,
-    "ast_hash": "85c545be651e26075a9f328d60a63930",
+    "mtime": 1792710602.4956636,
+    "ast_hash": "318a89380a2c2b71d958adaf9d965fd8",
     "semantic_hash": ""
   },
   "src/components/AlbumCover.tsx": {
@@ -470,9 +470,9 @@
     "semantic_hash": "c98dbebb744eadc1acc4b9f58bfe0f42"
   },
   "README.md": {
-    "mtime": 1792159203.3424416,
-    "ast_hash": "f2d59f925ef424b6a41e9ba63dfb7ba0",
-    "semantic_hash": "f2d59f925ef424b6a41e9ba63dfb7ba0"
+    "mtime": 1792710477.4058974,
+    "ast_hash": "2bea31fbf5c2aba83a2ad0c1288a7ba1",
+    "semantic_hash": ""
   },
   "docs/superpowers/plans/2026-10-15-mezmur.md": {
     "mtime": 1792102532.1404722,
@@ -530,13 +530,13 @@
     "semantic_hash": ""
   },
   "messages/am.json": {
-    "mtime": 1792707717.432131,
-    "ast_hash": "210f0537e6d79cc4114cf2e88d18c908",
+    "mtime": 1792710602.4979613,
+    "ast_hash": "bf15feb90ad266970cf799e4b5aa051c",
     "semantic_hash": ""
   },
   "messages/en.json": {
-    "mtime": 1792707717.4326124,
-    "ast_hash": "dce78ae0cb10d529fd0251ada52ece52",
+    "mtime": 1792710602.4970403,
+    "ast_hash": "cdf45ff9ba0b7431f81f6e99fb980ab5",
     "semantic_hash": ""
   },
   "src/app/admin/categories/page.tsx": {
@@ -707,6 +707,121 @@
   "scripts/.yt-report.md": {
     "mtime": 1792430116.6762905,
     "ast_hash": "96051d829ad7ec79009ee644e90322cc",
+    "semantic_hash": ""
+  },
+  "src/app/albums/[slug]/opengraph-image.tsx": {
+    "mtime": 1792710079.8124604,
+    "ast_hash": "cee2693b492fa653a3306581f54e402a",
+    "semantic_hash": ""
+  },
+  "src/app/artists/[slug]/opengraph-image.tsx": {
+    "mtime": 1792710079.8096354,
+    "ast_hash": "38ef00c299eae8c0e3f09625af307677",
+    "semantic_hash": ""
+  },
+  "src/app/favorites/layout.tsx": {
+    "mtime": 1792710602.4957836,
+    "ast_hash": "af81accc25a0d2536924e2ea35256abb",
+    "semantic_hash": ""
+  },
+  "src/app/opengraph-image.tsx": {
+    "mtime": 1792710079.80117,
+    "ast_hash": "390168721e308d81bb60574d553d3f05",
+    "semantic_hash": ""
+  },
+  "src/app/robots.ts": {
+    "mtime": 1792710079.7912567,
+    "ast_hash": "a49dec06d5434557abb4ef27e3918181",
+    "semantic_hash": ""
+  },
+  "src/app/sitemap.ts": {
+    "mtime": 1792710079.794624,
+    "ast_hash": "6125aaa97faa0828cbff3dadd3af6a53",
+    "semantic_hash": ""
+  },
+  "src/app/songs/[slug]/opengraph-image.tsx": {
+    "mtime": 1792710079.806784,
+    "ast_hash": "21792661399bc5d8584376f44fd5a51a",
+    "semantic_hash": ""
+  },
+  "src/components/JsonLd.tsx": {
+    "mtime": 1792710079.7878506,
+    "ast_hash": "603336260b9f521cd6b30869145e0b0b",
+    "semantic_hash": ""
+  },
+  "src/lib/og.tsx": {
+    "mtime": 1792710687.9247358,
+    "ast_hash": "f5ece8465a7f4233da18dda357e87b83",
+    "semantic_hash": ""
+  },
+  "src/lib/site.ts": {
+    "mtime": 1792710079.7820036,
+    "ast_hash": "fa1709221ef3e14cb0c8225b14adb671",
+    "semantic_hash": ""
+  },
+  ".github/ISSUE_TEMPLATE/bug_report.yml": {
+    "mtime": 1792710384.539358,
+    "ast_hash": "a67085bbdbb5c750c9163012581d72ab",
+    "semantic_hash": ""
+  },
+  ".github/ISSUE_TEMPLATE/config.yml": {
+    "mtime": 1792710384.8055162,
+    "ast_hash": "80f7d7442851af6cbe2a44776343f947",
+    "semantic_hash": ""
+  },
+  ".github/ISSUE_TEMPLATE/feature_request.yml": {
+    "mtime": 1792710384.6739483,
+    "ast_hash": "95c8e6cda02d6f092bbcad33c9a82ef2",
+    "semantic_hash": ""
+  },
+  ".github/PULL_REQUEST_TEMPLATE.md": {
+    "mtime": 1792710384.3436131,
+    "ast_hash": "0efe55a9438aeb97a39a57d157488576",
+    "semantic_hash": ""
+  },
+  ".github/dependabot.yml": {
+    "mtime": 1792710384.939314,
+    "ast_hash": "7826d62c3c72cd8a870bc85eb4d16f68",
+    "semantic_hash": ""
+  },
+  ".github/workflows/ci.yml": {
+    "mtime": 1792710422.3377101,
+    "ast_hash": "86080bb7f7c04150bac257aa76b0f1f7",
+    "semantic_hash": ""
+  },
+  ".github/workflows/pr-title.yml": {
+    "mtime": 1792710515.551553,
+    "ast_hash": "6f3cd4e9f7d248c2a4f89f3587fb2d56",
+    "semantic_hash": ""
+  },
+  "CODE_OF_CONDUCT.md": {
+    "mtime": 1792710383.7092562,
+    "ast_hash": "305a0a6723583c085335eadb93497f48",
+    "semantic_hash": ""
+  },
+  "CONTRIBUTING.md": {
+    "mtime": 1792710477.137343,
+    "ast_hash": "3e7eb7f7c55a0e0d8dc43d6ca613cdc3",
+    "semantic_hash": ""
+  },
+  "SECURITY.md": {
+    "mtime": 1792710384.0031395,
+    "ast_hash": "9b83ffd08bc43a0a08ecefb2839796a6",
+    "semantic_hash": ""
+  },
+  "docs/superpowers/specs/2026-10-22-open-source-governance-design.md": {
+    "mtime": 1792710477.6012325,
+    "ast_hash": "0aadb99061d11a217c768a29a26c270a",
+    "semantic_hash": ""
+  },
+  "src/app/apple-icon.png": {
+    "mtime": 1792707855.8278491,
+    "ast_hash": "11be4fd1024150dc5739ef5aa593ad8d",
+    "semantic_hash": ""
+  },
+  "src/app/icon.svg": {
+    "mtime": 1792707854.970261,
+    "ast_hash": "6928eaa1298b018fde8d4cc9a5339220",
     "semantic_hash": ""
   }
 }

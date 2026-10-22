@@ -6,7 +6,11 @@ import { prisma } from "@/lib/db";
 
 export async function generateMetadata() {
   const t = await getTranslations("meta");
-  return { title: t("categoriesTitle"), description: t("categoriesDesc") };
+  return {
+    title: t("categoriesTitle"),
+    description: t("categoriesDesc"),
+    alternates: { canonical: "/categories" },
+  };
 }
 
 export default async function CategoriesPage() {

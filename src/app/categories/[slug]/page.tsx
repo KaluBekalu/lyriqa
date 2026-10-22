@@ -3,6 +3,34 @@ import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/db";
 import { SongRow } from "@/components/SongRow";
 import { BackButton } from "@/components/BackButton";
+import type { Metadata } from "next";
+
+export async function generateMetadata({
+  params,
+}: PageProps<"/categories/[slug]">): Promise<Metadata> {
+  const { slug } = await params;
+  const category = await prisma.category.findUnique({
+    where: { slug },
+    include: { group: { select: { name: true } }, _count: { select: { songs: true } } },
+  });
+  if (!category) return {};
+  const tMeta = await getTranslations("meta");
+  const title = category.nameLatin && category.nameLatin !== category.name
+    ? `${category.name} (${category.nameLatin})`
+    : category.name;
+  const description = tMeta("categoryDesc", {
+    name: category.name,
+    group: category.group.name,
+    count: category._count.songs,
+  });
+  const url = `/categories/${category.slug}`;
+  return {
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { type: "website", url, title, description },
+  };
+}
 
 export default async function CategoryPage({
   params,
