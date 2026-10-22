@@ -1,0 +1,19 @@
+# build output and deps (Vercel builds from source)
+.next
+node_modules
+.git
+# local tooling, planning and knowledge-graph artefacts
+.claude
+.planning
+.superpowers
+graphify-out
+docs
+e2e
+test-results
+playwright-report
+# scraped-data caches and reports
+scripts/.yt-cache
+scripts/.yt-report.md
+scripts/yt-results.json
+# secrets and local env
+.env*
