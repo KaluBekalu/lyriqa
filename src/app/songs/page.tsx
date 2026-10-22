@@ -18,7 +18,7 @@ export async function generateMetadata() {
 export default async function SongsPage({ searchParams }: PageProps<"/songs">) {
   const t = await getTranslations("songs");
   const sp = await searchParams;
-  const lang = typeof sp.lang === "string" ? sp.lang : "";
+  const lang = typeof sp.lang === "string" ? sp.lang.toLowerCase() : "";
   const cat = typeof sp.cat === "string" ? sp.cat : "";
   const q = (typeof sp.q === "string" ? sp.q : "").trim();
   const sort = sp.sort === "latin" ? "latin" : "geez";

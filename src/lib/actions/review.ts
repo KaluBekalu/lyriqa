@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/db";
+import type { Prisma } from "@/generated/prisma/client";
 import { requireAdmin } from "@/lib/auth";
 import {
   buildNewSongData,
@@ -26,9 +27,12 @@ export type CrudResult = { ok?: true; error?: string };
  * When payload.language is a plain code: lowercase it and look up the DB.
  * Unknown code → error.
  */
+type Db = Prisma.TransactionClient | typeof prisma;
+
 async function resolveLanguageId(
   payloadLanguage: string,
-  formData: FormData
+  formData: FormData,
+  db: Db = prisma,
 ): Promise<{ id: string } | { error: string }> {
   const t = await getTranslations("admin.languages");
   const code = payloadLanguage.toLowerCase();
@@ -42,29 +46,43 @@ async function resolveLanguageId(
         return { error: t("selectRequired") };
       }
       // Validate the languageId exists
-      const existing = await prisma.language.findUnique({ where: { id: languageId.trim() } });
+      const existing = await db.language.findUnique({
+        where: { id: languageId.trim() },
+      });
       if (!existing) {
         return { error: t("unknownCode") };
       }
-      return { id: languageId.trim() };
+      // Mapping a submission onto a pending language is an explicit admin approval of it
+      if (!existing.approved) {
+        await db.language.update({
+          where: { id: existing.id },
+          data: { approved: true },
+        });
+      }
+      return { id: existing.id };
     }
 
     if (languageAction === "create") {
-      const nameLatin = (formData.get("languageNameLatin") as string | null)?.trim();
+      const nameLatin = (
+        formData.get("languageNameLatin") as string | null
+      )?.trim();
       if (!nameLatin) {
         return { error: t("latinRequired") };
       }
-      const nameOverride = (formData.get("languageName") as string | null)?.trim();
-      const nameFromPayload = (formData.get("_payloadLanguageName") as string | null)?.trim();
+      const nameOverride = (
+        formData.get("languageName") as string | null
+      )?.trim();
+      const nameFromPayload = (
+        formData.get("_payloadLanguageName") as string | null
+      )?.trim();
       const name = nameOverride || nameFromPayload || nameLatin;
 
-      const codeSlug = await uniqueSlug(
-        slugify(nameLatin),
-        async (c) => Boolean(await prisma.language.findUnique({ where: { code: c } }))
+      const codeSlug = await uniqueSlug(slugify(nameLatin), async (c) =>
+        Boolean(await db.language.findUnique({ where: { code: c } })),
       );
 
       try {
-        const lang = await prisma.language.create({
+        const lang = await db.language.create({
           data: {
             code: codeSlug,
             name,
@@ -87,21 +105,24 @@ async function resolveLanguageId(
   }
 
   // Plain code — lowercase lookup
-  const lang = await prisma.language.findUnique({ where: { code } });
+  const lang = await db.language.findUnique({ where: { code } });
   if (!lang) {
     return { error: t("unknownCode") };
   }
   return { id: lang.id };
 }
 
+/** Thrown inside a transaction to roll it back and surface a user-facing error. */
+class LanguageResolveError extends Error {}
+
 export async function approveSubmission(
   submissionId: string,
-  formData?: FormData
+  formData?: FormData,
 ): Promise<CrudResult> {
   await requireAdmin();
   const submission = await prisma.submission.findUnique({
     where: { id: submissionId },
-    include: { song: { include: { artist: true } } },
+    include: { song: { include: { artist: true, language: true } } },
   });
   if (!submission || submission.status !== "PENDING") {
     return { error: "Submission not found or already reviewed." };
@@ -111,59 +132,70 @@ export async function approveSubmission(
     const p = submission.payload as unknown as NewSongPayload;
     const d = buildNewSongData(p);
 
-    // Resolve language
     const fd = formData ?? new FormData();
-    const langResult = await resolveLanguageId(p.language ?? "am", fd);
-    if ("error" in langResult) return { error: langResult.error };
-    const languageId = langResult.id;
+    try {
+      await prisma.$transaction(async (tx) => {
+        // Resolve (and possibly create) the language inside the transaction so a
+        // failed approval does not leave an orphan Language row behind.
+        const langResult = await resolveLanguageId(p.language ?? "am", fd, tx);
+        if ("error" in langResult)
+          throw new LanguageResolveError(langResult.error);
+        const languageId = langResult.id;
 
-    await prisma.$transaction(async (tx) => {
-      let artist = await tx.artist.findUnique({ where: { slug: d.artistSlug } });
-      if (!artist) {
-        artist = await tx.artist.create({
-          data: {
-            slug: d.artistSlug,
-            name: p.artistName.trim(),
-            nameLatin: d.artistSlug.replace(/-/g, " "),
-          },
+        let artist = await tx.artist.findUnique({
+          where: { slug: d.artistSlug },
         });
-      }
-
-      let albumId: string | null = null;
-      if (d.albumSlug && p.albumTitle) {
-        let album = await tx.album.findUnique({ where: { slug: d.albumSlug } });
-        if (!album) {
-          album = await tx.album.create({
+        if (!artist) {
+          artist = await tx.artist.create({
             data: {
-              slug: d.albumSlug,
-              title: p.albumTitle.trim(),
-              artistId: artist.id,
+              slug: d.artistSlug,
+              name: p.artistName.trim(),
+              nameLatin: d.artistSlug.replace(/-/g, " "),
             },
           });
         }
-        albumId = album.id;
-      }
 
-      const slug = await uniqueSlug(d.songSlug, async (s) =>
-        Boolean(await tx.song.findUnique({ where: { slug: s } }))
-      );
+        let albumId: string | null = null;
+        if (d.albumSlug && p.albumTitle) {
+          let album = await tx.album.findUnique({
+            where: { slug: d.albumSlug },
+          });
+          if (!album) {
+            album = await tx.album.create({
+              data: {
+                slug: d.albumSlug,
+                title: p.albumTitle.trim(),
+                artistId: artist.id,
+              },
+            });
+          }
+          albumId = album.id;
+        }
 
-      await tx.song.create({
-        data: {
-          slug,
-          ...d.song,
-          searchText: d.searchText,
-          languageId,
-          artistId: artist.id,
-          albumId,
-        },
+        const slug = await uniqueSlug(d.songSlug, async (s) =>
+          Boolean(await tx.song.findUnique({ where: { slug: s } })),
+        );
+
+        await tx.song.create({
+          data: {
+            slug,
+            ...d.song,
+            searchText: d.searchText,
+            languageId,
+            artistId: artist.id,
+            albumId,
+          },
+        });
+
+        await tx.submission.update({
+          where: { id: submission.id },
+          data: { status: "APPROVED", reviewedAt: new Date() },
+        });
       });
-
-      await tx.submission.update({
-        where: { id: submission.id },
-        data: { status: "APPROVED", reviewedAt: new Date() },
-      });
-    });
+    } catch (e) {
+      if (e instanceof LanguageResolveError) return { error: e.message };
+      throw e;
+    }
   } else {
     // CORRECTION
     if (!submission.song) return { error: "Original song no longer exists." };
@@ -174,14 +206,17 @@ export async function approveSubmission(
         body: submission.song.body,
         youtubeUrl: submission.song.youtubeUrl,
         artistName: submission.song.artist.name,
-        languageCode: submission.song.languageId, // used as fallback reference
+        languageCode: submission.song.language.code,
       },
-      p
+      p,
     );
 
     // If the correction proposes a language change, resolve it
     let languageId: string | undefined;
-    if (merged.languageCode && merged.languageCode !== submission.song.languageId) {
+    if (
+      merged.languageCode &&
+      merged.languageCode !== submission.song.language.code
+    ) {
       const fd = formData ?? new FormData();
       const langResult = await resolveLanguageId(merged.languageCode, fd);
       if ("error" in langResult) return { error: langResult.error };
@@ -210,7 +245,10 @@ export async function approveSubmission(
   return { ok: true };
 }
 
-export async function rejectSubmission(submissionId: string, note: string): Promise<CrudResult> {
+export async function rejectSubmission(
+  submissionId: string,
+  note: string,
+): Promise<CrudResult> {
   await requireAdmin();
   const submission = await prisma.submission.findUnique({
     where: { id: submissionId },

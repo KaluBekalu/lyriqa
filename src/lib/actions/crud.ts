@@ -25,9 +25,13 @@ export async function upsertSong(formData: FormData): Promise<CrudResult> {
   const trackNo = trackNoRaw ? Number(trackNoRaw) : null;
   const lyricsVisible = formData.get("lyricsVisible") === "on";
 
-  if (!title || !body || !artistId || !languageId) {
+  if (!title || !body || !artistId) {
     const t = await getTranslations("admin.forms");
     return { error: t("songRequired") };
+  }
+  if (!languageId || !(await prisma.language.findUnique({ where: { id: languageId } }))) {
+    const t = await getTranslations("admin.forms");
+    return { error: t("songLanguageRequired") };
   }
 
   const artist = await prisma.artist.findUnique({ where: { id: artistId } });
@@ -241,6 +245,21 @@ export async function removeSongFromCategory(
   return { ok: true };
 }
 
+/** Case-insensitive check that no other language already uses this name or Latin name. */
+async function languageNameTaken(name: string, nameLatin: string, excludeId?: string) {
+  const clash = await prisma.language.findFirst({
+    where: {
+      ...(excludeId ? { id: { not: excludeId } } : {}),
+      OR: [
+        { name: { equals: name, mode: "insensitive" } },
+        { nameLatin: { equals: nameLatin, mode: "insensitive" } },
+      ],
+    },
+    select: { id: true },
+  });
+  return Boolean(clash);
+}
+
 export async function upsertLanguage(formData: FormData): Promise<CrudResult> {
   await requireAdmin();
   const id = String(formData.get("id") ?? "").trim();
@@ -261,35 +280,27 @@ export async function upsertLanguage(formData: FormData): Promise<CrudResult> {
       return { error: t("notFound") };
     }
     const approvedFinal = existing.builtin ? true : approved;
-    try {
-      await prisma.language.update({
-        where: { id },
-        data: { name, nameLatin, approved: approvedFinal },
-      });
-    } catch (err: unknown) {
-      if ((err as { code?: string })?.code === "P2002") {
-        const t = await getTranslations("admin.languages");
-        return { error: t("duplicateName") };
-      }
-      throw err;
+    if (await languageNameTaken(name, nameLatin, id)) {
+      const t = await getTranslations("admin.languages");
+      return { error: t("duplicateName") };
     }
+    await prisma.language.update({
+      where: { id },
+      data: { name, nameLatin, approved: approvedFinal },
+    });
   } else {
     // Create: generate code from nameLatin
+    if (await languageNameTaken(name, nameLatin)) {
+      const t = await getTranslations("admin.languages");
+      return { error: t("duplicateName") };
+    }
     const base = slugify(nameLatin);
     const code = await uniqueSlug(base, (s) =>
       prisma.language.findUnique({ where: { code: s } }).then(Boolean)
     );
-    try {
-      await prisma.language.create({
-        data: { code, name, nameLatin, approved, builtin: false },
-      });
-    } catch (err: unknown) {
-      if ((err as { code?: string })?.code === "P2002") {
-        const t = await getTranslations("admin.languages");
-        return { error: t("duplicateName") };
-      }
-      throw err;
-    }
+    await prisma.language.create({
+      data: { code, name, nameLatin, approved, builtin: false },
+    });
   }
   revalidatePath("/", "layout");
   return { ok: true };

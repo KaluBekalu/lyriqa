@@ -426,6 +426,7 @@
       "typeChoir": "Choir",
       "bio": "Bio",
       "songRequired": "Title, lyrics, and artist are required.",
+      "songLanguageRequired": "Please select a valid language.",
       "artistNotFound": "Artist not found.",
       "nameRequired": "Name and Latin name are required.",
       "artistHasSongs": "Artist has {count} songs — move or delete them first.",
@@ -440,7 +441,7 @@
       "diffAfter": "Proposed"
     },
     "languages": {
-      "proposedTitle": "አዲስ ቋንቋ ቀርቧል · New language proposed",
+      "proposedTitle": "New language proposed",
       "approveAsNew": "Approve as new language",
       "mapToExisting": "Map to existing language",
       "nativeNameLabel": "Language name (native script)",

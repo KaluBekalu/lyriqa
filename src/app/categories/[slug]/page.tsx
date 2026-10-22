@@ -14,7 +14,7 @@ export default async function CategoryPage({
     include: {
       songs: {
         include: {
-          song: { include: { artist: { select: { slug: true, name: true } } } },
+          song: { include: { artist: { select: { slug: true, name: true } }, language: { select: { code: true, name: true } } } },
         },
       },
       group: { select: { name: true } },

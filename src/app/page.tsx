@@ -14,7 +14,7 @@ export default async function HomePage() {
     prisma.song.findMany({
       orderBy: { createdAt: "desc" },
       take: 10,
-      include: { artist: { select: { slug: true, name: true } } },
+      include: { artist: { select: { slug: true, name: true } }, language: { select: { code: true, name: true } } },
     }),
     prisma.artist.findMany({
       orderBy: { songs: { _count: "desc" } },

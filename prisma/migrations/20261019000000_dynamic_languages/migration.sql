@@ -1,3 +1,6 @@
+-- The enum type "Language" collides with the new table name; move it aside first.
+ALTER TYPE "Language" RENAME TO "Language_old";
+
 -- CreateTable
 CREATE TABLE "Language" (
     "id" TEXT NOT NULL,
@@ -27,4 +30,4 @@ ALTER TABLE "Song" ADD CONSTRAINT "Song_languageId_fkey"
   FOREIGN KEY ("languageId") REFERENCES "Language"("id")
   ON DELETE RESTRICT ON UPDATE CASCADE;
 ALTER TABLE "Song" DROP COLUMN "language";
-DROP TYPE "Language";
+DROP TYPE "Language_old";

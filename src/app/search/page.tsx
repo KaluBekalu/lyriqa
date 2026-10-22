@@ -23,7 +23,7 @@ export default async function SearchPage({ searchParams }: PageProps<"/search">)
 
   // Same ranked tiers as /api/search: own-title > full text > skeleton.
   async function searchSongs() {
-    const include = { artist: { select: { slug: true, name: true } } } as const;
+    const include = { artist: { select: { slug: true, name: true } }, language: { select: { code: true, name: true } } } as const;
     const LIMIT = 60;
     const out: Awaited<ReturnType<typeof prisma.song.findMany<{ include: typeof include }>>> = [];
     const seen = new Set<string>();

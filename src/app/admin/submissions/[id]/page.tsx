@@ -40,6 +40,8 @@ export default async function SubmissionDetailPage({
   const p = submission.payload as unknown as NewSongPayload & CorrectionPayload;
 
   const isNewLanguage = p.language === "__new__";
+  const languageLabel = (code: string | undefined) =>
+    code ? allLanguages.find((l) => l.code === code.toLowerCase())?.name ?? code : "—";
 
   return (
     <div className="max-w-4xl">
@@ -72,7 +74,7 @@ export default async function SubmissionDetailPage({
                     {tLangs("proposedTitle")} — {p.newLanguage ?? "—"}
                   </span>
                 ) : (
-                  p.language
+                  languageLabel(p.language)
                 )}
               </dd>
             </div>
@@ -109,7 +111,7 @@ export default async function SubmissionDetailPage({
                       {submission.song.language?.name ?? submission.song.languageId}
                     </s>{" "}
                     →{" "}
-                    <b>{p.newLanguage ?? p.language}</b>
+                    <b>{p.newLanguage ?? languageLabel(p.language)}</b>
                   </dd>
                 </div>
               )}

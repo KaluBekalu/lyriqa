@@ -426,6 +426,7 @@
       "typeChoir": "መዘምራን · Choir",
       "bio": "አጭር መግለጫ",
       "songRequired": "ርዕስ፣ ግጥም እና ዘማሪ ያስፈልጋሉ።",
+      "songLanguageRequired": "ትክክለኛ ቋንቋ ይምረጡ።",
       "artistNotFound": "ዘማሪ አልተገኘም።",
       "nameRequired": "ስም እና Latin ስም ያስፈልጋሉ።",
       "artistHasSongs": "ዘማሪው {count} መዝሙር አለው — አስቀድሞ ያዛውሩ ወይም ይሰርዙ።",
@@ -440,7 +441,7 @@
       "diffAfter": "የቀረበው"
     },
     "languages": {
-      "proposedTitle": "አዲስ ቋንቋ ቀርቧል · New language proposed",
+      "proposedTitle": "አዲስ ቋንቋ ቀርቧል",
       "approveAsNew": "እንደ አዲስ ቋንቋ አጽድቅ",
       "mapToExisting": "ወደ ያለ ቋንቋ አዛምድ",
       "nativeNameLabel": "የቋንቋ ስም (ግዕዝ)",
