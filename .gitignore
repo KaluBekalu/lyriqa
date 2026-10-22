@@ -45,3 +45,8 @@ playwright-report/
 scraped/
 scripts/.yt-cache/
 scripts/yt-results.json
+
+# agent tooling / worktrees
+.claude/worktrees/
+.agents/
+skills-lock.json
