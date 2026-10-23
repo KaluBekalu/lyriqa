@@ -50,3 +50,6 @@ scripts/yt-results.json
 .claude/worktrees/
 .agents/
 skills-lock.json
+
+# knowledge-graph output (local tooling only)
+graphify-out/
