@@ -481,7 +481,11 @@
       "notePlaceholder": "ምክንያት (አማራጭ)…",
       "confirmReject": "አረጋግጥ",
       "diffBefore": "አሁን ያለው",
-      "diffAfter": "የቀረበው"
+      "diffAfter": "የቀረበው",
+      "applyAlbum": "የአልበም ለውጡን ተግብር",
+      "albumMatch": "ወደ ነባር አልበም ውሰድ",
+      "albumSelect": "አልበም ይምረጡ…",
+      "albumCreate": "አዲስ አልበም \"{title}\" ፍጠር"
     },
     "albums": {
       "titleRequired": "የአልበም ርዕስ እና አርቲስት ያስፈልጋሉ",

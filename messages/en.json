@@ -481,7 +481,11 @@
       "notePlaceholder": "Reason (optional)…",
       "confirmReject": "Confirm",
       "diffBefore": "Current",
-      "diffAfter": "Proposed"
+      "diffAfter": "Proposed",
+      "applyAlbum": "Apply album change",
+      "albumMatch": "Move to an existing album",
+      "albumSelect": "Select album…",
+      "albumCreate": "Create new album \"{title}\""
     },
     "albums": {
       "titleRequired": "Album title and artist are required",

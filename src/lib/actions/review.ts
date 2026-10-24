@@ -309,16 +309,61 @@ export async function approveSubmission(
       ...(languageId ? { languageId } : {}),
     };
 
-    await prisma.$transaction([
-      prisma.song.update({
-        where: { id: submission.song.id },
-        data: updateData,
-      }),
-      prisma.submission.update({
-        where: { id: submission.id },
-        data: { status: "APPROVED", reviewedAt: new Date() },
-      }),
-    ]);
+    const applyAlbum = formData?.get("applyAlbum") === "on";
+    if (!applyAlbum) {
+      await prisma.$transaction([
+        prisma.song.update({
+          where: { id: submission.song.id },
+          data: updateData,
+        }),
+        prisma.submission.update({
+          where: { id: submission.id },
+          data: { status: "APPROVED", reviewedAt: new Date() },
+        }),
+      ]);
+    } else {
+      const song = submission.song;
+      const albumAction = formData?.get("albumAction");
+      const chosenId = String(formData?.get("albumId") ?? "").trim();
+      const proposedTitle = (p.albumTitle ?? "").trim();
+      try {
+        await prisma.$transaction(
+          async (tx) => {
+            let albumId: string;
+            if (albumAction === "match") {
+              const existing = chosenId
+                ? await tx.album.findUnique({ where: { id: chosenId } })
+                : null;
+              if (!existing || existing.artistId !== song.artistId)
+                throw new LanguageResolveError("Selected album not found.");
+              albumId = existing.id;
+            } else if (albumAction === "create") {
+              if (!proposedTitle)
+                throw new LanguageResolveError("Album title is required.");
+              const created = await findOrCreateAlbum(tx, {
+                title: proposedTitle,
+                artistId: song.artistId,
+              });
+              albumId = created.id;
+            } else {
+              throw new LanguageResolveError("Choose an album action.");
+            }
+            await tx.song.update({
+              where: { id: song.id },
+              data: { ...updateData, albumId },
+            });
+            await tx.submission.update({
+              where: { id: submission.id },
+              data: { status: "APPROVED", reviewedAt: new Date() },
+            });
+          },
+          { timeout: 30_000, maxWait: 10_000 },
+        );
+      } catch (e) {
+        if (e instanceof LanguageResolveError) return { error: e.message };
+        throw e;
+      }
+    }
   }
 
   revalidatePath("/", "layout");

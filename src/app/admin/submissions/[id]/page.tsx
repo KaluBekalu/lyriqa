@@ -76,6 +76,21 @@ export default async function SubmissionDetailPage({
       skippedTitles = np.tracks.filter((tr) => !kept.has(tr)).map((tr) => tr.title);
     }
   }
+  const proposedAlbumTitle =
+    !isNew && !isNewAlbum && !isAlbum && submission.song
+      ? (p.albumTitle ?? "").trim()
+      : "";
+  const albumChanged =
+    proposedAlbumTitle !== "" &&
+    proposedAlbumTitle !== (submission.song?.album?.title ?? "");
+  const artistAlbums =
+    albumChanged && submission.song
+      ? await prisma.album.findMany({
+          where: { artistId: submission.song.artistId },
+          select: { id: true, title: true },
+          orderBy: { title: "asc" },
+        })
+      : undefined;
   const languageLabel = (code: string | undefined) =>
     code ? allLanguages.find((l) => l.code === code.toLowerCase())?.name ?? code : "—";
 
@@ -222,7 +237,6 @@ export default async function SubmissionDetailPage({
                   <dd>
                     <s className="text-muted">{submission.song.album?.title || "—"}</s>{" "}
                     → <b>{p.albumTitle.trim()}</b>{" "}
-                    <span className="text-xs text-muted">{t("notAutoApplied")}</span>
                   </dd>
                 </div>
               )}
@@ -334,6 +348,8 @@ export default async function SubmissionDetailPage({
             hasNewLanguage={isNewLanguage}
             proposedLanguageName={isNewLanguage ? (p.newLanguage ?? "") : undefined}
             languages={isNewLanguage ? allLanguages : undefined}
+            proposedAlbumTitle={albumChanged ? proposedAlbumTitle : undefined}
+            artistAlbums={artistAlbums}
           />
         </div>
       )}
