@@ -3,6 +3,23 @@ import { prisma } from "@/lib/db";
 import { parseLyrics, chunkSections, numberVerses } from "@/lib/lyrics";
 import { getSectionTypes } from "@/lib/sections";
 import { Presenter } from "@/components/Presenter";
+import type { Metadata } from "next";
+
+// Full-screen duplicate of the song page for projection; keep it out of the index.
+export async function generateMetadata({
+  params,
+}: PageProps<"/songs/[slug]/present">): Promise<Metadata> {
+  const { slug } = await params;
+  const song = await prisma.song.findUnique({
+    where: { slug },
+    select: { title: true, artist: { select: { name: true } } },
+  });
+  return {
+    title: song ? `${song.title} — ${song.artist.name}` : undefined,
+    robots: { index: false, follow: true },
+    alternates: { canonical: `/songs/${slug}` },
+  };
+}
 
 export default async function PresentPage({
   params,

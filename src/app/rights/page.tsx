@@ -5,7 +5,11 @@ const CONTACT = "kalubekalu1@gmail.com";
 
 export async function generateMetadata() {
   const t = await getTranslations("meta");
-  return { title: t("rightsTitle"), description: t("rightsDesc") };
+  return {
+    title: t("rightsTitle"),
+    description: t("rightsDesc"),
+    alternates: { canonical: "/rights" },
+  };
 }
 
 export default async function RightsPage() {

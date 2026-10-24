@@ -9,6 +9,8 @@ import { SongRow } from "@/components/SongRow";
 import { AlbumCover } from "@/components/AlbumCover";
 import { BackButton } from "@/components/BackButton";
 import { SongPeek } from "@/components/SongPeek";
+import { JsonLd } from "@/components/JsonLd";
+import { SITE_URL, absUrl } from "@/lib/site";
 
 export async function generateMetadata({
   params,
@@ -17,9 +19,19 @@ export async function generateMetadata({
   const artist = await prisma.artist.findUnique({ where: { slug } });
   if (!artist) return {};
   const tMeta = await getTranslations("meta");
+  const title = artist.nameLatin && artist.nameLatin !== artist.name
+    ? `${artist.name} (${artist.nameLatin})`
+    : artist.name;
+  const description = artist.bio?.trim()
+    ? artist.bio.trim().slice(0, 160)
+    : tMeta("artistDesc", { name: artist.name });
+  const url = `/artists/${artist.slug}`;
   return {
-    title: artist.name,
-    description: tMeta("artistDesc", { name: artist.name }),
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: { type: "profile", url, title, description },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
@@ -39,9 +51,37 @@ export default async function ArtistPage({
     },
   });
   if (!artist) notFound();
+  const artistUrl = absUrl(`/artists/${artist.slug}`);
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "MusicGroup",
+      "@id": `${artistUrl}#artist`,
+      url: artistUrl,
+      name: artist.name,
+      alternateName: artist.nameLatin,
+      ...(artist.bio ? { description: artist.bio } : {}),
+      ...(artist.imageUrl ? { image: artist.imageUrl } : {}),
+      album: artist.albums.map((al) => ({
+        "@type": "MusicAlbum",
+        name: al.title,
+        url: absUrl(`/albums/${al.slug}`),
+        ...(al.year ? { datePublished: String(al.year) } : {}),
+      })),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Lyriqa", item: SITE_URL },
+        { "@type": "ListItem", position: 2, name: artist.name, item: artistUrl },
+      ],
+    },
+  ];
 
   return (
     <div className="py-10">
+      <JsonLd data={jsonLd} />
       <div className="mb-5">
         <BackButton fallback="/artists" />
       </div>

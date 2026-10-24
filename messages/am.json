@@ -494,6 +494,7 @@
     "notFoundTitle": "ገጹ አልተገኘም",
     "songDesc": "የ\"{title}\" መዝሙር ግጥም በ{artist}",
     "albumDesc": "የ{artist} \"{title}\" አልበም",
-    "artistDesc": "{name} — ሁሉም መዝሙሮች እና አልበሞች"
+    "artistDesc": "{name} — ሁሉም መዝሙሮች እና አልበሞች",
+    "categoryDesc": "በ{name} ምድብ ({group}) {count, plural, =0 {እስካሁን መዝሙር የለም} one {# መዝሙር} other {# መዝሙሮች}} — የመዝሙር ግጥሞች በሊሪቃ"
   }
 }

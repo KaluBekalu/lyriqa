@@ -7,6 +7,8 @@ import { formatDuration } from "@/lib/format";
 import { AlbumCover } from "@/components/AlbumCover";
 import { BackButton } from "@/components/BackButton";
 import { SongPeek } from "@/components/SongPeek";
+import { JsonLd } from "@/components/JsonLd";
+import { SITE_URL, absUrl } from "@/lib/site";
 
 export async function generateMetadata({
   params,
@@ -15,9 +17,23 @@ export async function generateMetadata({
   const album = await prisma.album.findUnique({ where: { slug }, include: { artist: true } });
   if (!album) return {};
   const tMeta = await getTranslations("meta");
+  const title = `${album.title} — ${album.artist.name}`;
+  const base = tMeta("albumDesc", { title: album.title, artist: album.artist.name });
+  const description = album.year ? `${base} (${album.year})` : base;
+  const url = `/albums/${album.slug}`;
   return {
-    title: `${album.title} — ${album.artist.name}`,
-    description: tMeta("albumDesc", { title: album.title, artist: album.artist.name }),
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "music.album",
+      url,
+      title,
+      description,
+      musicians: [absUrl(`/artists/${album.artist.slug}`)],
+      ...(album.year ? { releaseDate: String(album.year) } : {}),
+    },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
@@ -31,9 +47,42 @@ export default async function AlbumPage({
     include: { artist: true, songs: { orderBy: { trackNo: "asc" } } },
   });
   if (!album) notFound();
+  const albumUrl = absUrl(`/albums/${album.slug}`);
+  const artistUrl = absUrl(`/artists/${album.artist.slug}`);
+  const jsonLd = [
+    {
+      "@context": "https://schema.org",
+      "@type": "MusicAlbum",
+      "@id": `${albumUrl}#album`,
+      url: albumUrl,
+      name: album.title,
+      ...(album.titleLatin ? { alternateName: album.titleLatin } : {}),
+      ...(album.year ? { datePublished: String(album.year) } : {}),
+      ...(album.coverUrl ? { image: album.coverUrl } : {}),
+      byArtist: { "@type": "MusicGroup", "@id": `${artistUrl}#artist`, name: album.artist.name, url: artistUrl },
+      numTracks: album.songs.length,
+      track: album.songs.map((s, i) => ({
+        "@type": "MusicRecording",
+        position: s.trackNo ?? i + 1,
+        name: s.title,
+        url: absUrl(`/songs/${s.slug}`),
+        ...(s.durationSec ? { duration: `PT${s.durationSec}S` } : {}),
+      })),
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Lyriqa", item: SITE_URL },
+        { "@type": "ListItem", position: 2, name: album.artist.name, item: artistUrl },
+        { "@type": "ListItem", position: 3, name: album.title, item: albumUrl },
+      ],
+    },
+  ];
 
   return (
     <div className="py-10">
+      <JsonLd data={jsonLd} />
       <div className="mb-5">
         <BackButton fallback="/artists" />
       </div>

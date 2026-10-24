@@ -7,7 +7,11 @@ import { BackButton } from "@/components/BackButton";
 
 export async function generateMetadata() {
   const tMeta = await getTranslations("meta");
-  return { title: tMeta("contributeTitle"), description: tMeta("contributeDesc") };
+  return {
+    title: tMeta("contributeTitle"),
+    description: tMeta("contributeDesc"),
+    alternates: { canonical: "/contribute" },
+  };
 }
 
 export default async function ContributePage({
