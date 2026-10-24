@@ -440,6 +440,16 @@
       "diffBefore": "Current",
       "diffAfter": "Proposed"
     },
+    "albums": {
+      "titleRequired": "Album title and artist are required",
+      "notFound": "Album not found",
+      "songNotFound": "Song not found",
+      "mergeSame": "Cannot merge an album into itself",
+      "mergeArtistMismatch": "Albums must belong to the same artist to be merged",
+      "addSongArtistMismatch": "The song and the album must belong to the same artist",
+      "invalidTrackNo": "Track number must be a positive whole number",
+      "slugConflict": "An album with this slug already exists"
+    },
     "languages": {
       "proposedTitle": "New language proposed",
       "approveAsNew": "Approve as new language",

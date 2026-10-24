@@ -440,6 +440,16 @@
       "diffBefore": "አሁን ያለው",
       "diffAfter": "የቀረበው"
     },
+    "albums": {
+      "titleRequired": "የአልበም ርዕስ እና አርቲስት ያስፈልጋሉ",
+      "notFound": "አልበሙ አልተገኘም",
+      "songNotFound": "ዘፈኑ አልተገኘም",
+      "mergeSame": "አልበምን ከራሱ ጋር ማዋሃድ አይቻልም",
+      "mergeArtistMismatch": "ለመዋሃድ አልበሞቹ የአንድ አርቲስት መሆን አለባቸው",
+      "addSongArtistMismatch": "ዘፈኑ እና አልበሙ የአንድ አርቲስት መሆን አለባቸው",
+      "invalidTrackNo": "የትራክ ቁጥር ትክክለኛ ቁጥር መሆን አለበት",
+      "slugConflict": "ይህ ስሉግ ያለው አልበም አስቀድሞ አለ"
+    },
     "languages": {
       "proposedTitle": "አዲስ ቋንቋ ቀርቧል",
       "approveAsNew": "እንደ አዲስ ቋንቋ አጽድቅ",
