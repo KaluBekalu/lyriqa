@@ -168,7 +168,8 @@
     "singlesTitle": "ነጠላ መዝሙሮች"
   },
   "albumPage": {
-    "label": "አልበም · Album"
+    "label": "አልበም · Album",
+    "suggestCorrection": "እርማት ጠቁም"
   },
   "categoriesPage": {
     "heading": "ምድቦች",
@@ -237,6 +238,14 @@
   },
   "contribute": {
     "headingEdit": "እርማት ጠቁም",
+    "headingAlbumEdit": "የአልበም እርማት ጠቁም",
+    "subtitleAlbumEditPart1": "ለአልበሙ እርማት እየጠቆሙ ነው፦ ",
+    "subtitleAlbumEditPart2": "። ለውጦቹ ከአስተዳዳሪ ግምገማ በኋላ ይታተማሉ።",
+    "albumCorrectionHint": "መለወጥ ያለበትን ብቻ ይሙሉ — ቀሪውን ባዶ ይተዉት።",
+    "albumTitleLabel": "የአልበም ርዕስ",
+    "albumTitleLatinLabel": "የአልበም ርዕስ (በላቲን)",
+    "albumYearLabel": "ዓመት",
+    "albumNoteLabel": "ለአስተዳዳሪ ማስታወሻ",
     "headingNew": "መዝሙር አበርክት",
     "subtitleEditPart1": "ለ",
     "subtitleEditPart2": "እርማት እየጠቆሙ ነው። ለውጦችዎ በአስተዳዳሪ ከተገመገሙ በኋላ ይታተማሉ።",
@@ -272,6 +281,9 @@
       "honeypot": "Submission rejected.",
       "rateLimited": "በጣም ብዙ ጥያቄዎች — ትንሽ ቆይተው ይሞክሩ።",
       "songNotFound": "መዝሙሩ አልተገኘም።",
+      "albumNotFound": "አልበሙ አልተገኘም።",
+      "nothingProposed": "እባክዎ ቢያንስ አንድ ለውጥ ይጠቁሙ ወይም ማስታወሻ ይጨምሩ።",
+      "invalidYear": "ትክክለኛ ዓመት ያስገቡ",
       "newLanguageRequired": "አዲሱን ቋንቋ ስም ያስገቡ"
     },
     "newLanguageOption": "ሌላ ቋንቋ… · Other",
@@ -387,6 +399,12 @@
       "kindNewSong": "አዲስ መዝሙር",
       "kindCorrection": "እርማት",
       "deleted": "(ተሰርዟል)",
+      "kindAlbumCorrection": "የአልበም እርማት",
+      "albumDeleted": "(አልበሙ ተሰርዟል)",
+      "fieldTitle": "ርዕስ",
+      "fieldTitleLatin": "ርዕስ (በላቲን)",
+      "fieldYear": "ዓመት",
+      "note": "ማስታወሻ",
       "anonymous": "ስም-አልባ",
       "songDeleted": "(መዝሙሩ ተሰርዟል)",
       "contributor": "አስተዋጽዎ ያደረጉ",

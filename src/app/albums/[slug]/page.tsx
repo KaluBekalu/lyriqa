@@ -58,6 +58,15 @@ export default async function AlbumPage({
             </Link>
           </p>
 
+          <p className="mt-3">
+            <Link
+              href={`/contribute?album=${encodeURIComponent(album.slug)}`}
+              className="text-sm text-muted hover:text-accent hover:underline"
+            >
+              {t("suggestCorrection")}
+            </Link>
+          </p>
+
           <div className="mt-8 max-w-2xl">
             {album.songs.map((track) => (
               <div

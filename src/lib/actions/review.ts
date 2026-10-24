@@ -9,10 +9,12 @@ import { findOrCreateAlbum } from "@/lib/albums";
 import {
   buildNewSongData,
   mergeCorrection,
+  mergeAlbumCorrection,
   uniqueSlug,
   slugify,
   type NewSongPayload,
   type CorrectionPayload,
+  type AlbumCorrectionPayload,
 } from "@/lib/review";
 
 export type CrudResult = { ok?: true; error?: string };
@@ -189,6 +191,20 @@ export async function approveSubmission(
       if (e instanceof LanguageResolveError) return { error: e.message };
       throw e;
     }
+  } else if (submission.kind === "ALBUM_CORRECTION") {
+    const album = submission.albumId
+      ? await prisma.album.findUnique({ where: { id: submission.albumId } })
+      : null;
+    if (!album) return { error: "Original album no longer exists." };
+    const p = submission.payload as unknown as AlbumCorrectionPayload;
+    const merged = mergeAlbumCorrection(album, p);
+    await prisma.$transaction([
+      prisma.album.update({ where: { id: album.id }, data: merged }),
+      prisma.submission.update({
+        where: { id: submission.id },
+        data: { status: "APPROVED", reviewedAt: new Date() },
+      }),
+    ]);
   } else {
     // CORRECTION
     if (!submission.song) return { error: "Original song no longer exists." };

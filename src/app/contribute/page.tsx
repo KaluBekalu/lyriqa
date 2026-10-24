@@ -3,6 +3,7 @@ import { prisma } from "@/lib/db";
 import { getSectionTypes } from "@/lib/sections";
 import { getApprovedLanguages } from "@/lib/languages";
 import { ContributeForm } from "@/components/ContributeForm";
+import { AlbumCorrectionForm } from "@/components/AlbumCorrectionForm";
 import { BackButton } from "@/components/BackButton";
 
 export async function generateMetadata() {
@@ -16,7 +17,38 @@ export default async function ContributePage({
   const t = await getTranslations("contribute");
   const sp = await searchParams;
   const songSlug = typeof sp.song === "string" ? sp.song : "";
+  const albumSlug = typeof sp.album === "string" ? sp.album : "";
   const prefillTitle = typeof sp.title === "string" ? sp.title : "";
+
+  const album = albumSlug
+    ? await prisma.album.findUnique({ where: { slug: albumSlug } })
+    : null;
+  if (album) {
+    return (
+      <div className="py-10">
+        <div className="mb-5">
+          <BackButton fallback={`/albums/${album.slug}`} />
+        </div>
+        <h1 className="font-serif text-3xl font-bold">{t("headingAlbumEdit")}</h1>
+        <p className="mt-2 max-w-xl text-sm text-muted">
+          {t("subtitleAlbumEditPart1")}
+          <span className="font-serif text-ink">"{album.title}"</span>
+          {t("subtitleAlbumEditPart2")}
+        </p>
+        <div className="mt-8">
+          <AlbumCorrectionForm
+            key={album.slug}
+            album={{
+              slug: album.slug,
+              title: album.title,
+              titleLatin: album.titleLatin ?? "",
+              year: album.year ?? null,
+            }}
+          />
+        </div>
+      </div>
+    );
+  }
 
   const [song, sectionTypes, approvedLanguages] = await Promise.all([
     songSlug

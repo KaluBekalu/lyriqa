@@ -3,7 +3,11 @@
 import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/db";
-import { validateSubmission, type SubmissionFields } from "@/lib/validate";
+import {
+  validateSubmission,
+  validateAlbumCorrection,
+  type SubmissionFields,
+} from "@/lib/validate";
 import { getApprovedLanguages } from "@/lib/languages";
 
 // Best-effort in-memory rate limit: max 5 submissions per IP per hour.
@@ -95,6 +99,68 @@ export async function submitContribution(
         newLanguage: f.language === "__new__" ? f.newLanguage?.trim() || null : null,
         body: f.body.trim(),
         youtubeUrl: f.youtubeUrl?.trim() || null,
+      },
+    },
+  });
+
+  return { status: "ok" };
+}
+
+export async function submitAlbumCorrection(
+  _prev: SubmitState,
+  formData: FormData
+): Promise<SubmitState> {
+  const t = await getTranslations("contribute");
+  const str = (k: string) => String(formData.get(k) ?? "");
+
+  const albumSlug = str("albumSlug");
+  const album = albumSlug
+    ? await prisma.album.findUnique({ where: { slug: albumSlug } })
+    : null;
+  if (!album) {
+    return { status: "error", errors: { form: t("errors.albumNotFound") } };
+  }
+
+  const f = {
+    title: str("title"),
+    titleLatin: str("titleLatin"),
+    year: str("year"),
+    note: str("note"),
+    contributorName: str("contributorName"),
+    contributorEmail: str("contributorEmail"),
+    website: str("website"),
+  };
+
+  const h = await headers();
+  const ip =
+    h.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    h.get("x-real-ip") ??
+    "local";
+  if (process.env.NODE_ENV !== "development" && rateLimited(ip)) {
+    return { status: "error", errors: { form: t("errors.rateLimited") } };
+  }
+
+  const result = validateAlbumCorrection(f);
+  if (!result.ok) {
+    const translatedErrors: Record<string, string> = {};
+    for (const [k, v] of Object.entries(result.errors)) {
+      translatedErrors[k] = v.startsWith("errors.") ? t(v as Parameters<typeof t>[0]) : v;
+    }
+    return { status: "error", errors: translatedErrors };
+  }
+
+  const yearStr = f.year.trim();
+  await prisma.submission.create({
+    data: {
+      kind: "ALBUM_CORRECTION",
+      albumId: album.id,
+      contributorName: f.contributorName.trim() || null,
+      contributorEmail: f.contributorEmail.trim() || null,
+      payload: {
+        title: f.title.trim() || null,
+        titleLatin: f.titleLatin.trim() || null,
+        year: yearStr ? Number(yearStr) : null,
+        note: f.note.trim() || null,
       },
     },
   });

@@ -168,7 +168,8 @@
     "singlesTitle": "Singles"
   },
   "albumPage": {
-    "label": "Album"
+    "label": "Album",
+    "suggestCorrection": "Suggest a correction"
   },
   "categoriesPage": {
     "heading": "Themes",
@@ -237,6 +238,14 @@
   },
   "contribute": {
     "headingEdit": "Suggest edit",
+    "headingAlbumEdit": "Suggest album correction",
+    "subtitleAlbumEditPart1": "You are suggesting a correction for the album ",
+    "subtitleAlbumEditPart2": ". Changes will be published after admin review.",
+    "albumCorrectionHint": "Fill in only what should change — leave the rest blank.",
+    "albumTitleLabel": "Album title",
+    "albumTitleLatinLabel": "Album title (Latin)",
+    "albumYearLabel": "Year",
+    "albumNoteLabel": "Note for the admin",
     "headingNew": "Contribute a song",
     "subtitleEditPart1": "You are suggesting an edit for",
     "subtitleEditPart2": ". Your changes will be published after admin review.",
@@ -272,6 +281,9 @@
       "honeypot": "Submission rejected.",
       "rateLimited": "Too many submissions — please try again later.",
       "songNotFound": "Song not found.",
+      "albumNotFound": "Album not found.",
+      "nothingProposed": "Please propose at least one change or add a note.",
+      "invalidYear": "Enter a valid year",
       "newLanguageRequired": "Enter the new language's name"
     },
     "newLanguageOption": "Other language…",
@@ -387,6 +399,12 @@
       "kindNewSong": "New song",
       "kindCorrection": "Edit",
       "deleted": "(deleted)",
+      "kindAlbumCorrection": "Album edit",
+      "albumDeleted": "(album deleted)",
+      "fieldTitle": "Title",
+      "fieldTitleLatin": "Title (Latin)",
+      "fieldYear": "Year",
+      "note": "Note",
       "anonymous": "Anonymous",
       "songDeleted": "(song deleted)",
       "contributor": "Contributor",

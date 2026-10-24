@@ -6,7 +6,11 @@ import { DiffView } from "@/components/admin/DiffView";
 import { ReviewButtons } from "@/components/admin/ReviewButtons";
 import { getTranslations } from "next-intl/server";
 import { BackButton } from "@/components/BackButton";
-import type { CorrectionPayload, NewSongPayload } from "@/lib/review";
+import type {
+  AlbumCorrectionPayload,
+  CorrectionPayload,
+  NewSongPayload,
+} from "@/lib/review";
 import { getSectionTypes } from "@/lib/sections";
 import { getLanguages } from "@/lib/languages";
 
@@ -25,6 +29,7 @@ export default async function SubmissionDetailPage({
             language: true,
           },
         },
+        album: true,
       },
     }),
     getLanguages(),
@@ -37,6 +42,9 @@ export default async function SubmissionDetailPage({
   const tLangs = await getTranslations("admin.languages");
 
   const isNew = submission.kind === "NEW_SONG";
+  const isAlbum = submission.kind === "ALBUM_CORRECTION";
+  const ap = submission.payload as unknown as AlbumCorrectionPayload;
+  const album = submission.album;
   const p = submission.payload as unknown as NewSongPayload & CorrectionPayload;
 
   const isNewLanguage = p.language === "__new__";
@@ -49,10 +57,19 @@ export default async function SubmissionDetailPage({
         <BackButton fallback="/admin/submissions" />
       </div>
       <p className="text-xs uppercase tracking-[0.2em] text-muted">
-        {isNew ? t("kindNewSong") : t("kindCorrection")} · {submission.status}
+        {isNew
+          ? t("kindNewSong")
+          : isAlbum
+            ? t("kindAlbumCorrection")
+            : t("kindCorrection")}{" "}
+        · {submission.status}
       </p>
       <h1 className="mt-1 font-serif text-3xl font-bold">
-        {isNew ? p.title : submission.song?.title ?? t("songDeleted")}
+        {isNew
+          ? p.title
+          : isAlbum
+            ? album?.title ?? t("albumDeleted")
+            : submission.song?.title ?? t("songDeleted")}
       </h1>
 
       <dl className="mt-4 grid max-w-xl grid-cols-2 gap-x-8 gap-y-2 border-b border-rule pb-4 text-sm">
@@ -80,7 +97,34 @@ export default async function SubmissionDetailPage({
             </div>
           </>
         )}
-        {!isNew && submission.song && (
+        {isAlbum && album && (
+          <>
+            {(
+              [
+                ["title", t("fieldTitle"), album.title, ap.title],
+                ["titleLatin", t("fieldTitleLatin"), album.titleLatin, ap.titleLatin],
+                ["year", t("fieldYear"), album.year, ap.year],
+              ] as const
+            ).map(([key, label, current, proposed]) =>
+              proposed != null && String(proposed).trim() !== "" ? (
+                <div key={key} className="col-span-2">
+                  <dt className="text-muted">{label}</dt>
+                  <dd>
+                    <s className="text-muted">{current ?? "—"}</s> →{" "}
+                    <b>{String(proposed).trim()}</b>
+                  </dd>
+                </div>
+              ) : null,
+            )}
+          </>
+        )}
+        {isAlbum && ap.note?.trim() && (
+          <div className="col-span-2">
+            <dt className="text-muted">{t("note")}</dt>
+            <dd className="whitespace-pre-wrap">{ap.note}</dd>
+          </div>
+        )}
+        {!isNew && !isAlbum && submission.song && (
           <>
             <div>
               <dt className="text-muted">{tForms("artistField")}</dt>
@@ -177,7 +221,7 @@ export default async function SubmissionDetailPage({
             </p>
             <LyricsBody body={p.body ?? ""} types={await getSectionTypes()} />
           </div>
-        ) : submission.song ? (
+        ) : isAlbum ? null : submission.song ? (
           <DiffView
             before={submission.song.body}
             after={p.body?.trim() || submission.song.body}
