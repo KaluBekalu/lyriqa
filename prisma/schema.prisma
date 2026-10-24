@@ -15,6 +15,8 @@ enum ArtistType {
 enum SubmissionKind {
   NEW_SONG
   CORRECTION
+  NEW_ALBUM
+  ALBUM_CORRECTION
 }
 
 enum SubmissionStatus {
@@ -49,6 +51,7 @@ model Album {
   artist     Artist  @relation(fields: [artistId], references: [id])
   artistId   String
   songs      Song[]
+  submissions Submission[]
 
   @@index([title(ops: raw("gin_trgm_ops"))], map: "Album_title_trgm_idx", type: Gin)
   @@index([titleLatin(ops: raw("gin_trgm_ops"))], map: "Album_titleLatin_trgm_idx", type: Gin)
@@ -140,6 +143,8 @@ model Submission {
   payload          Json
   song             Song?            @relation(fields: [songId], references: [id], onDelete: SetNull)
   songId           String?
+  album            Album?           @relation(fields: [albumId], references: [id], onDelete: SetNull)
+  albumId          String?
   adminNote        String?
   createdAt        DateTime         @default(now())
   reviewedAt       DateTime?

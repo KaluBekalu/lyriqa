@@ -26,7 +26,10 @@ export default async function SubmissionsPage({
     where: { status },
     orderBy: { createdAt: status === "PENDING" ? "asc" : "desc" },
     take: 100,
-    include: { song: { select: { title: true } } },
+    include: {
+      song: { select: { title: true } },
+      album: { select: { title: true } },
+    },
   });
 
   return (
@@ -50,7 +53,11 @@ export default async function SubmissionsPage({
           <p className="py-10 text-sm text-muted">{t("empty")}</p>
         )}
         {submissions.map((s) => {
-          const p = s.payload as { title?: string; artistName?: string };
+          const p = s.payload as {
+            title?: string;
+            albumTitle?: string;
+            artistName?: string;
+          };
           return (
             <Link
               key={s.id}
@@ -59,12 +66,24 @@ export default async function SubmissionsPage({
             >
               <span>
                 <span className="mr-2 border border-rule px-1.5 py-0.5 text-[0.65rem] uppercase text-muted">
-                  {s.kind === "NEW_SONG" ? t("kindNewSong") : t("kindCorrection")}
+                  {s.kind === "NEW_SONG"
+                    ? t("kindNewSong")
+                    : s.kind === "NEW_ALBUM"
+                      ? t("kindNewAlbum")
+                      : s.kind === "ALBUM_CORRECTION"
+                        ? t("kindAlbumCorrection")
+                        : t("kindCorrection")}
                 </span>
                 <span className="font-serif">
-                  {s.kind === "CORRECTION" ? s.song?.title ?? t("deleted") : p.title}
+                  {s.kind === "CORRECTION"
+                    ? s.song?.title ?? t("deleted")
+                    : s.kind === "ALBUM_CORRECTION"
+                      ? s.album?.title ?? p.title ?? t("deleted")
+                      : s.kind === "NEW_ALBUM"
+                        ? p.albumTitle
+                        : p.title}
                 </span>
-                {s.kind === "NEW_SONG" && p.artistName && (
+                {(s.kind === "NEW_SONG" || s.kind === "NEW_ALBUM") && p.artistName && (
                   <span className="ml-2 text-sm text-muted">{p.artistName}</span>
                 )}
               </span>

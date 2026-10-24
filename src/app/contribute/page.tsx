@@ -1,8 +1,11 @@
+import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/db";
 import { getSectionTypes } from "@/lib/sections";
 import { getApprovedLanguages } from "@/lib/languages";
 import { ContributeForm } from "@/components/ContributeForm";
+import { AlbumContributeForm } from "@/components/AlbumContributeForm";
+import { AlbumCorrectionForm } from "@/components/AlbumCorrectionForm";
 import { BackButton } from "@/components/BackButton";
 
 export async function generateMetadata() {
@@ -20,7 +23,39 @@ export default async function ContributePage({
   const t = await getTranslations("contribute");
   const sp = await searchParams;
   const songSlug = typeof sp.song === "string" ? sp.song : "";
+  const albumSlug = typeof sp.album === "string" ? sp.album : "";
+  const albumMode = sp.mode === "album" && !songSlug;
   const prefillTitle = typeof sp.title === "string" ? sp.title : "";
+
+  const album = albumSlug
+    ? await prisma.album.findUnique({ where: { slug: albumSlug } })
+    : null;
+  if (album) {
+    return (
+      <div className="py-10">
+        <div className="mb-5">
+          <BackButton fallback={`/albums/${album.slug}`} />
+        </div>
+        <h1 className="font-serif text-3xl font-bold">{t("headingAlbumEdit")}</h1>
+        <p className="mt-2 max-w-xl text-sm text-muted">
+          {t("subtitleAlbumEditPart1")}
+          <span className="font-serif text-ink">"{album.title}"</span>
+          {t("subtitleAlbumEditPart2")}
+        </p>
+        <div className="mt-8">
+          <AlbumCorrectionForm
+            key={album.slug}
+            album={{
+              slug: album.slug,
+              title: album.title,
+              titleLatin: album.titleLatin ?? "",
+              year: album.year ?? null,
+            }}
+          />
+        </div>
+      </div>
+    );
+  }
 
   const [song, sectionTypes, approvedLanguages] = await Promise.all([
     songSlug
@@ -38,11 +73,34 @@ export default async function ContributePage({
       <div className="mb-5">
         <BackButton fallback="/" />
       </div>
+      {!song && (
+        <nav aria-label={t("modeAria")} className="mb-5 flex gap-2 text-sm">
+          {[
+            { href: "/contribute", label: t("modeSong"), active: !albumMode },
+            { href: "/contribute?mode=album", label: t("modeAlbum"), active: albumMode },
+          ].map((m) => (
+            <Link
+              key={m.href}
+              href={m.href}
+              aria-current={m.active ? "page" : undefined}
+              className={`border px-4 py-1.5 ${
+                m.active
+                  ? "border-accent bg-accent/10 font-medium text-accent"
+                  : "border-rule text-muted hover:text-ink"
+              }`}
+            >
+              {m.label}
+            </Link>
+          ))}
+        </nav>
+      )}
       <h1 className="font-serif text-3xl font-bold">
-        {song ? t("headingEdit") : t("headingNew")}
+        {song ? t("headingEdit") : albumMode ? t("headingNewAlbum") : t("headingNew")}
       </h1>
       <p className="mt-2 max-w-xl text-sm text-muted">
-        {song ? (
+        {albumMode ? (
+          t("subtitleNewAlbum")
+        ) : song ? (
           <>
             {t("subtitleEditPart1")}<span className="font-serif text-ink">"{song.title}"</span>{t("subtitleEditPart2")}
           </>
@@ -52,6 +110,11 @@ export default async function ContributePage({
       </p>
 
       <div className="mt-8">
+        {albumMode ? (
+          <AlbumContributeForm
+            languages={approvedLanguages.map(({ code, name }) => ({ code, name }))}
+          />
+        ) : (
         <ContributeForm
           key={song?.slug ?? "new"}
           languages={approvedLanguages.map(({ code, name }) => ({ code, name }))}
@@ -76,6 +139,7 @@ export default async function ContributePage({
               : { title: prefillTitle }
           }
         />
+        )}
       </div>
     </div>
   );

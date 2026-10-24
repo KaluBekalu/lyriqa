@@ -25,9 +25,11 @@ const GAP = 18; // distance from the pointer
 export function SongPeek({
   slug,
   children,
+  className,
 }: {
   slug: string;
   children: React.ReactNode;
+  className?: string;
 }) {
   const t = useTranslations("song");
   const [peek, setPeek] = useState<Peek | null>(null);
@@ -95,7 +97,7 @@ export function SongPeek({
   }, [open, peek]);
 
   return (
-    <span onMouseEnter={enter} onMouseMove={track} onMouseLeave={leave}>
+    <span className={className} onMouseEnter={enter} onMouseMove={track} onMouseLeave={leave}>
       {children}
       {open && peek && (
         <span
