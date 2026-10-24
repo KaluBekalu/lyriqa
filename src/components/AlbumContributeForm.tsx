@@ -37,6 +37,17 @@ export function AlbumContributeForm({
     { id: 1, title: "", trackNo: "1", body: "", youtubeUrl: "" },
   ]);
   const defaultLanguage = languages[0]?.code ?? "am";
+  // controlled so values survive React 19's post-action form reset on error
+  const [head, setHead] = useState({
+    albumTitle: "",
+    artistName: "",
+    year: "",
+    newLanguage: "",
+    contributorName: "",
+    contributorEmail: "",
+    rightsAffirmed: false,
+  });
+  const setH = (patch: Partial<typeof head>) => setHead((h) => ({ ...h, ...patch }));
   const [selectedLanguage, setSelectedLanguage] = useState(defaultLanguage);
   const [emailHint, setEmailHint] = useState<string | undefined>();
   const [state, formAction, pending] = useActionState<SubmitState, FormData>(
@@ -103,14 +114,26 @@ export function AlbumContributeForm({
           <label className={labelCls} htmlFor="albumTitle">
             {t("albumTitleFieldLabel")} <span className="text-accent">*</span>
           </label>
-          <input id="albumTitle" name="albumTitle" className={inputCls} />
+          <input
+            id="albumTitle"
+            name="albumTitle"
+            value={head.albumTitle}
+            onChange={(e) => setH({ albumTitle: e.target.value })}
+            className={inputCls}
+          />
           <Err errors={errors} k="albumTitle" />
         </div>
         <div>
           <label className={labelCls} htmlFor="artistName">
             {t("artistFieldLabel")} <span className="text-accent">*</span>
           </label>
-          <input id="artistName" name="artistName" className={inputCls} />
+          <input
+            id="artistName"
+            name="artistName"
+            value={head.artistName}
+            onChange={(e) => setH({ artistName: e.target.value })}
+            className={inputCls}
+          />
           <Err errors={errors} k="artistName" />
         </div>
       </div>
@@ -120,7 +143,15 @@ export function AlbumContributeForm({
           <label className={labelCls} htmlFor="year">
             {t("albumYearLabel")}
           </label>
-          <input id="year" name="year" inputMode="numeric" maxLength={4} className={inputCls} />
+          <input
+            id="year"
+            name="year"
+            inputMode="numeric"
+            maxLength={4}
+            value={head.year}
+            onChange={(e) => setH({ year: e.target.value })}
+            className={inputCls}
+          />
           <Err errors={errors} k="year" />
         </div>
         <div>
@@ -130,7 +161,7 @@ export function AlbumContributeForm({
           <select
             id="language"
             name="language"
-            defaultValue={defaultLanguage}
+            value={selectedLanguage}
             className={inputCls}
             onChange={(e) => setSelectedLanguage(e.target.value)}
           >
@@ -155,6 +186,8 @@ export function AlbumContributeForm({
             name="newLanguage"
             required
             maxLength={40}
+            value={head.newLanguage}
+            onChange={(e) => setH({ newLanguage: e.target.value })}
             className={inputCls}
             placeholder={t("newLanguagePlaceholder")}
           />
@@ -262,6 +295,8 @@ export function AlbumContributeForm({
               id="contributorName"
               name="contributorName"
               maxLength={60}
+              value={head.contributorName}
+              onChange={(e) => setH({ contributorName: e.target.value })}
               autoComplete="name"
               className={inputCls}
             />
@@ -275,6 +310,8 @@ export function AlbumContributeForm({
               name="contributorEmail"
               inputMode="email"
               autoComplete="email"
+              value={head.contributorEmail}
+              onChange={(e) => setH({ contributorEmail: e.target.value })}
               className={inputCls}
               onBlur={(e) => {
                 const v = e.target.value.trim();
@@ -288,7 +325,12 @@ export function AlbumContributeForm({
       </div>
 
       <label className="flex items-start gap-2 text-sm leading-6">
-        <input type="checkbox" name="rightsAffirmed" className="mt-1.5 accent-[#96271a]" />
+        <input
+          type="checkbox"
+          name="rightsAffirmed"
+          checked={head.rightsAffirmed}
+          onChange={(e) => setH({ rightsAffirmed: e.target.checked })}
+          className="mt-1.5 accent-[#96271a]" />
         <span>{t("rightsCheckbox")}</span>
       </label>
       <Err errors={errors} k="rightsAffirmed" />
