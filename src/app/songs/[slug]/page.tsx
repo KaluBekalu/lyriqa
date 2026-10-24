@@ -196,7 +196,8 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
                 {track.slug === song.slug ? (
                   <span className="font-serif text-accent">{track.title}</span>
                 ) : (
-                  <SongPeek slug={track.slug}>
+                  // w-fit: WebKit sizes this flex item at min-content otherwise, wrapping titles at every space
+                  <SongPeek slug={track.slug} className="w-fit">
                   <Link
                     href={`/songs/${track.slug}`}
                     className="font-serif group-hover:text-accent after:absolute after:inset-0 after:content-['']"
