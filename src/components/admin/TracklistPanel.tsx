@@ -63,7 +63,7 @@ export function TracklistPanel({
                 onBlur={(e) => {
                   const v = e.target.value.trim();
                   if (v === String(s.trackNo ?? "")) return;
-                  run(() => setTrackNo(s.id, Number(v)));
+                  run(() => setTrackNo(s.id, v === "" ? null : Number(v)));
                 }}
                 className={`${inputCls} w-20`}
               />
