@@ -18,23 +18,10 @@ function baseHeaders(cache: CacheProfile): Record<string, string> {
     "Cache-Control": CACHE[cache],
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "no-referrer",
-    // Public data, GET/POST from any origin. Errors need it too, or
-    // cross-origin JS sees an opaque failure instead of the error envelope.
-    "Access-Control-Allow-Origin": "*",
+    // No CORS headers on purpose: the API serves Lyriqa's own native apps
+    // (which don't enforce CORS) and same-origin web code. Browser JS from
+    // other origins is not an intended consumer.
   };
-}
-
-/** Shared CORS preflight handler for routes with non-simple requests. */
-export function preflight(): NextResponse {
-  return new NextResponse(null, {
-    status: 204,
-    headers: {
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
-      "Access-Control-Max-Age": "86400",
-    },
-  });
 }
 
 export function ok<T>(

@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 import { ERROR_CODES, notFound } from "./errors";
-import { ok, preflight, withApi } from "./respond";
+import { ok, withApi } from "./respond";
 
 const req = () => new NextRequest("http://localhost/api/v1/test");
 const params = Promise.resolve({});
@@ -12,30 +12,18 @@ describe("ok()", () => {
     expect(await res.json()).toEqual({ data: { a: 1 }, meta: { nextCursor: null } });
   });
 
-  it("sets cache and security headers per profile", () => {
+  it("sets cache and security headers per profile, with no CORS invitation", () => {
     const catalog = ok({}, { cache: "catalog" });
     expect(catalog.headers.get("Cache-Control")).toContain("s-maxage=300");
-    expect(catalog.headers.get("Access-Control-Allow-Origin")).toBe("*");
     expect(catalog.headers.get("X-Content-Type-Options")).toBe("nosniff");
     expect(catalog.headers.get("Referrer-Policy")).toBe("no-referrer");
+    // The API serves Lyriqa's own apps; cross-origin browser JS is not a
+    // consumer, so no Access-Control-Allow-Origin.
+    expect(catalog.headers.get("Access-Control-Allow-Origin")).toBeNull();
 
     const none = ok({});
     expect(none.headers.get("Cache-Control")).toBe("no-store");
-    // CORS must be present on every response, or cross-origin JS can't
-    // read errors and write results.
-    expect(none.headers.get("Access-Control-Allow-Origin")).toBe("*");
-  });
-});
-
-describe("preflight()", () => {
-  it("answers OPTIONS with CORS allowances and no body", async () => {
-    const res = preflight();
-    expect(res.status).toBe(204);
-    expect(res.headers.get("Access-Control-Allow-Origin")).toBe("*");
-    expect(res.headers.get("Access-Control-Allow-Methods")).toContain("POST");
-    expect(res.headers.get("Access-Control-Allow-Headers")).toContain(
-      "Content-Type"
-    );
+    expect(none.headers.get("Access-Control-Allow-Origin")).toBeNull();
   });
 });
 
@@ -62,12 +50,11 @@ describe("withApi()", () => {
     expect(JSON.stringify(body)).not.toContain("hunter2");
   });
 
-  it("error responses are never cached but stay CORS-readable", async () => {
+  it("error responses are never cached", async () => {
     const handler = withApi(async () => {
       throw notFound();
     });
     const res = await handler(req(), { params });
     expect(res.headers.get("Cache-Control")).toBe("no-store");
-    expect(res.headers.get("Access-Control-Allow-Origin")).toBe("*");
   });
 });

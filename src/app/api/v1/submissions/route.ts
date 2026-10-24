@@ -2,10 +2,8 @@ import { readJsonWithLimit } from "@/lib/api/body";
 import { MAX_SUBMISSION_BYTES } from "@/lib/api/constants";
 import { apiError, ERROR_CODES, invalidRequest } from "@/lib/api/errors";
 import { parseSlug } from "@/lib/api/params";
-import { ok, preflight, withApi } from "@/lib/api/respond";
+import { ok, withApi } from "@/lib/api/respond";
 import { createSubmission, type SubmissionInput } from "@/lib/api/submissions";
-
-export const OPTIONS = preflight;
 
 export const POST = withApi(
   async (req) => {

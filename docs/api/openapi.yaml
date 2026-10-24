@@ -97,7 +97,7 @@ paths:
         kind must be exactly NEW_SONG or CORRECTION, and a CORRECTION
         requires songSlug. Validation errors return 422 with error.fields.
         Nothing publishes without admin review. Production adds a Turnstile
-        bot-check token. CORS preflight (OPTIONS) is supported.
+        bot-check token.
       requestBody:
         content:
           application/json:

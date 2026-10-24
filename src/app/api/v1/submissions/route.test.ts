@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { resetRateLimits } from "@/lib/api/ratelimit";
 import * as submissions from "@/lib/api/submissions";
 import { apiReq, routeCtx } from "@/lib/api/test-utils";
-import { OPTIONS, POST } from "./route";
+import { POST } from "./route";
 
 vi.mock("@/lib/api/submissions", () => ({ createSubmission: vi.fn() }));
 const createSubmission = vi.mocked(submissions.createSubmission);
@@ -79,12 +79,6 @@ describe("POST /api/v1/submissions", () => {
     expect(res.status).toBe(422);
     expect((await res.json()).error.fields.songSlug).toBeDefined();
     expect(createSubmission).not.toHaveBeenCalled();
-  });
-
-  it("answers CORS preflight", async () => {
-    const res = OPTIONS();
-    expect(res.status).toBe(204);
-    expect(res.headers.get("Access-Control-Allow-Methods")).toContain("POST");
   });
 
   it("rejects malformed JSON with 400", async () => {
