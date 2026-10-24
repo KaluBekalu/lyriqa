@@ -8,9 +8,19 @@ afterEach(() => {
 });
 
 describe("clientIp", () => {
-  it("takes the leftmost x-forwarded-for entry", () => {
+  it("prefers the proxy-set x-real-ip", () => {
     const req = new NextRequest("http://localhost/x", {
-      headers: { "x-forwarded-for": "1.2.3.4, 10.0.0.1" },
+      headers: {
+        "x-real-ip": "10.0.0.9",
+        "x-forwarded-for": "forged, 10.0.0.9",
+      },
+    });
+    expect(clientIp(req)).toBe("10.0.0.9");
+  });
+
+  it("ignores the client-forgeable leftmost x-forwarded-for entry", () => {
+    const req = new NextRequest("http://localhost/x", {
+      headers: { "x-forwarded-for": "forged-by-attacker, 1.2.3.4" },
     });
     expect(clientIp(req)).toBe("1.2.3.4");
   });

@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { describe, expect, it } from "vitest";
 import { ERROR_CODES, notFound } from "./errors";
-import { ok, withApi } from "./respond";
+import { ok, preflight, withApi } from "./respond";
 
 const req = () => new NextRequest("http://localhost/api/v1/test");
 const params = Promise.resolve({});
@@ -21,7 +21,21 @@ describe("ok()", () => {
 
     const none = ok({});
     expect(none.headers.get("Cache-Control")).toBe("no-store");
-    expect(none.headers.get("Access-Control-Allow-Origin")).toBeNull();
+    // CORS must be present on every response, or cross-origin JS can't
+    // read errors and write results.
+    expect(none.headers.get("Access-Control-Allow-Origin")).toBe("*");
+  });
+});
+
+describe("preflight()", () => {
+  it("answers OPTIONS with CORS allowances and no body", async () => {
+    const res = preflight();
+    expect(res.status).toBe(204);
+    expect(res.headers.get("Access-Control-Allow-Origin")).toBe("*");
+    expect(res.headers.get("Access-Control-Allow-Methods")).toContain("POST");
+    expect(res.headers.get("Access-Control-Allow-Headers")).toContain(
+      "Content-Type"
+    );
   });
 });
 
@@ -48,11 +62,12 @@ describe("withApi()", () => {
     expect(JSON.stringify(body)).not.toContain("hunter2");
   });
 
-  it("error responses are never cached", async () => {
+  it("error responses are never cached but stay CORS-readable", async () => {
     const handler = withApi(async () => {
       throw notFound();
     });
     const res = await handler(req(), { params });
     expect(res.headers.get("Cache-Control")).toBe("no-store");
+    expect(res.headers.get("Access-Control-Allow-Origin")).toBe("*");
   });
 });

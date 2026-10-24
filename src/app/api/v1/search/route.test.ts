@@ -9,6 +9,12 @@ const searchCatalog = vi.mocked(catalog.searchCatalog);
 beforeEach(() => vi.resetAllMocks());
 
 describe("GET /api/v1/search", () => {
+  it("rejects a missing q with 400 (required by the contract)", async () => {
+    const res = await GET(apiReq("/search"), routeCtx());
+    expect(res.status).toBe(400);
+    expect(searchCatalog).not.toHaveBeenCalled();
+  });
+
   it("returns empty sets for a too-short query without touching the service", async () => {
     const res = await GET(apiReq("/search?q=a"), routeCtx());
     expect(await res.json()).toEqual({

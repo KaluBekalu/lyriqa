@@ -1,7 +1,7 @@
 // PROTOTYPE — catalog service layer. All API data access lives here;
 // routes parse the request, call one function, and wrap the result.
 import { prisma } from "@/lib/db";
-import { normalizeForSearch } from "@/lib/translit";
+import { normalizeForSearch, skeleton } from "@/lib/translit";
 import { SEARCH_RESULT_LIMIT } from "./constants";
 import {
   ALBUM_SELECT,
@@ -9,6 +9,8 @@ import {
   ARTIST_SELECT,
   CATEGORY_GROUP_SELECT,
   LANGUAGE_SELECT,
+  PUBLIC_ALBUM_WHERE,
+  PUBLIC_ARTIST_WHERE,
   PUBLIC_SONG_WHERE,
   SONG_DETAIL_SELECT,
   SONG_SUMMARY_SELECT,
@@ -82,15 +84,10 @@ export async function listSongs(p: ListSongsParams): Promise<Paged<SongSummary>>
     select: { ...SONG_SUMMARY_SELECT, id: true },
   });
 
-  const page = rows.slice(0, p.limit);
-  const last = page[page.length - 1];
-  return {
-    items: page.map(songSummaryDto),
-    nextCursor:
-      rows.length > p.limit && last
-        ? encodeCursor({ key: last.createdAt.toISOString(), id: last.id })
-        : null,
-  };
+  const { page, nextCursor } = pageOf(rows, p.limit, (r) =>
+    r.createdAt.toISOString()
+  );
+  return { items: page.map(songSummaryDto), nextCursor };
 }
 
 export async function getSong(slug: string) {
@@ -103,7 +100,7 @@ export async function getSong(slug: string) {
 
 export async function listArtists(p: PageParams) {
   const rows = await prisma.artist.findMany({
-    where: afterAsc("name", p.cursor),
+    where: { ...PUBLIC_ARTIST_WHERE, ...afterAsc("name", p.cursor) },
     orderBy: [{ name: "asc" }, { id: "asc" }],
     take: p.limit + 1,
     select: { ...ARTIST_SELECT, id: true },
@@ -113,8 +110,8 @@ export async function listArtists(p: PageParams) {
 }
 
 export async function getArtist(slug: string) {
-  const artist = await prisma.artist.findUnique({
-    where: { slug },
+  const artist = await prisma.artist.findFirst({
+    where: { slug, ...PUBLIC_ARTIST_WHERE },
     select: ARTIST_DETAIL_SELECT,
   });
   if (!artist) return null;
@@ -128,7 +125,7 @@ export async function getArtist(slug: string) {
 
 export async function listAlbums(p: PageParams) {
   const rows = await prisma.album.findMany({
-    where: afterAsc("title", p.cursor),
+    where: { ...PUBLIC_ALBUM_WHERE, ...afterAsc("title", p.cursor) },
     orderBy: [{ title: "asc" }, { id: "asc" }],
     take: p.limit + 1,
     select: { ...ALBUM_SELECT, id: true },
@@ -138,8 +135,8 @@ export async function listAlbums(p: PageParams) {
 }
 
 export async function getAlbum(slug: string) {
-  const album = await prisma.album.findUnique({
-    where: { slug },
+  const album = await prisma.album.findFirst({
+    where: { slug, ...PUBLIC_ALBUM_WHERE },
     select: ALBUM_SELECT,
   });
   if (!album) return null;
@@ -168,24 +165,50 @@ export async function listLanguages() {
 
 export async function searchCatalog(q: string) {
   const normalized = normalizeForSearch(q);
+  const skel = skeleton(q);
+
+  // Ranked tiers mirror the website search (src/app/api/search/route.ts):
+  // own-title match > full text > skeleton (fuzzy transliteration) — with
+  // two API-specific guards: only public-language songs, and lyric-text
+  // matching only for songs whose lyrics are public, so hidden lyrics
+  // cannot be reconstructed by probing phrases.
+  async function searchSongs(): Promise<SongSummary[]> {
+    const out: SongSummary[] = [];
+    const seen = new Set<string>();
+
+    async function tier(where: object) {
+      if (out.length >= SEARCH_RESULT_LIMIT) return;
+      const rows = await prisma.song.findMany({
+        where: {
+          AND: [PUBLIC_SONG_WHERE, where, { slug: { notIn: [...seen] } }],
+        },
+        take: SEARCH_RESULT_LIMIT - out.length,
+        select: SONG_SUMMARY_SELECT,
+      });
+      for (const row of rows) {
+        seen.add(row.slug);
+        out.push(songSummaryDto(row));
+      }
+    }
+
+    await tier({
+      OR: [
+        { title: { contains: q } },
+        { titleLatin: { contains: normalized, mode: "insensitive" } },
+      ],
+    });
+    await tier({ lyricsVisible: true, searchText: { contains: normalized } });
+    if (skel.length >= 3) {
+      await tier({ lyricsVisible: true, searchText: { contains: skel } });
+    }
+    return out;
+  }
 
   const [songs, artists, albums] = await Promise.all([
-    prisma.song.findMany({
-      where: {
-        ...PUBLIC_SONG_WHERE,
-        OR: [
-          { title: { contains: q } },
-          { titleLatin: { contains: normalized, mode: "insensitive" } },
-          // Guard: lyric-text matching only for songs whose lyrics are public,
-          // so hidden lyrics cannot be reconstructed by probing phrases.
-          { lyricsVisible: true, searchText: { contains: normalized } },
-        ],
-      },
-      take: SEARCH_RESULT_LIMIT,
-      select: SONG_SUMMARY_SELECT,
-    }),
+    searchSongs(),
     prisma.artist.findMany({
       where: {
+        ...PUBLIC_ARTIST_WHERE,
         OR: [
           { name: { contains: q } },
           { nameLatin: { contains: normalized, mode: "insensitive" } },
@@ -196,6 +219,7 @@ export async function searchCatalog(q: string) {
     }),
     prisma.album.findMany({
       where: {
+        ...PUBLIC_ALBUM_WHERE,
         OR: [
           { title: { contains: q } },
           { titleLatin: { contains: normalized, mode: "insensitive" } },
@@ -206,5 +230,5 @@ export async function searchCatalog(q: string) {
     }),
   ]);
 
-  return { songs: songs.map(songSummaryDto), artists, albums };
+  return { songs, artists, albums };
 }

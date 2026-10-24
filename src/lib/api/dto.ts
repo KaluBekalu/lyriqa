@@ -1,6 +1,15 @@
 // PROTOTYPE — explicit selects and mappers; the only shapes that leave the API.
 export const PUBLIC_SONG_WHERE = { language: { approved: true } } as const;
 
+// Artists/albums are public only when they carry at least one public song,
+// so unapproved-language content can't leak through those surfaces.
+export const PUBLIC_ARTIST_WHERE = {
+  songs: { some: PUBLIC_SONG_WHERE },
+} as const;
+export const PUBLIC_ALBUM_WHERE = {
+  songs: { some: PUBLIC_SONG_WHERE },
+} as const;
+
 // ---------- selects ----------
 
 export const SONG_SUMMARY_SELECT = {

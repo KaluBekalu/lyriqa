@@ -78,17 +78,26 @@ paths:
       responses: { "200": { description: "{data: Language[]}" } }
   /search:
     get:
-      summary: Search songs, artists, and albums
-      description: q must be 2–100 characters; shorter returns empty sets.
-      parameters: [{ name: q, in: query, required: true, schema: { type: string } }]
-      responses: { "200": { description: "{data: {songs, artists, albums}}" } }
+      summary: Search songs, artists, and albums (ranked tiers)
+      description: >
+        q is required: omitting it is a 400, as is a q over 100 characters.
+        A present q shorter than 2 characters returns empty result sets.
+        Song results are ranked: title match > lyric text > fuzzy
+        transliteration.
+      parameters: [{ name: q, in: query, required: true, schema: { type: string, minLength: 2, maxLength: 100 } }]
+      responses:
+        "200": { description: "{data: {songs, artists, albums}}" }
+        "400": { description: invalid_request (q missing or over 100 chars) }
   /submissions:
     post:
       summary: Submit a new song or a correction (moderated)
       description: >
-        Body ≤ 32 KB. Rate limited to 5/hour per IP (429 + Retry-After).
-        Validation errors return 422 with error.fields. Nothing publishes
-        without admin review. Production adds a Turnstile bot-check token.
+        Body ≤ 32 KB (enforced on actual bytes). Rate limited to 5/hour per
+        IP, shared with the website contribute form (429 + Retry-After).
+        kind must be exactly NEW_SONG or CORRECTION, and a CORRECTION
+        requires songSlug. Validation errors return 422 with error.fields.
+        Nothing publishes without admin review. Production adds a Turnstile
+        bot-check token. CORS preflight (OPTIONS) is supported.
       requestBody:
         content:
           application/json:

@@ -2,23 +2,10 @@
 
 import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
+import { rateLimit } from "@/lib/api/ratelimit";
 import { prisma } from "@/lib/db";
-import { validateSubmission, type SubmissionFields } from "@/lib/validate";
 import { getApprovedLanguages } from "@/lib/languages";
-
-// Best-effort in-memory rate limit: max 5 submissions per IP per hour.
-const hits = new Map<string, number[]>();
-const WINDOW_MS = 60 * 60 * 1000;
-const MAX_PER_WINDOW = 5;
-
-function rateLimited(ip: string): boolean {
-  const now = Date.now();
-  const list = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
-  if (list.length >= MAX_PER_WINDOW) return true;
-  list.push(now);
-  hits.set(ip, list);
-  return false;
-}
+import { validateSubmission, type SubmissionFields } from "@/lib/validate";
 
 export type SubmitState =
   | { status: "idle" }
@@ -48,11 +35,19 @@ export async function submitContribution(
   const songSlug = String(formData.get("songSlug") ?? "");
 
   const h = await headers();
+  // Same trust rule as the API: x-real-ip (proxy-set), else the rightmost
+  // x-forwarded-for entry — the leftmost is client-forgeable.
+  const forwarded = h.get("x-forwarded-for")?.split(",") ?? [];
   const ip =
-    h.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    h.get("x-real-ip") ??
+    h.get("x-real-ip")?.trim() ||
+    forwarded[forwarded.length - 1]?.trim() ||
     "local";
-  if (process.env.NODE_ENV !== "development" && rateLimited(ip)) {
+  // Shared bucket with POST /api/v1/submissions: one 5/hour budget per IP
+  // across both entry points into the moderation queue.
+  if (
+    process.env.NODE_ENV !== "development" &&
+    !rateLimit(ip, "submit").ok
+  ) {
     return {
       status: "error",
       errors: { form: t("errors.rateLimited") },

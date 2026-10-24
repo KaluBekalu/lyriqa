@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { resetRateLimits } from "@/lib/api/ratelimit";
 import * as submissions from "@/lib/api/submissions";
 import { apiReq, routeCtx } from "@/lib/api/test-utils";
-import { POST } from "./route";
+import { OPTIONS, POST } from "./route";
 
 vi.mock("@/lib/api/submissions", () => ({ createSubmission: vi.fn() }));
 const createSubmission = vi.mocked(submissions.createSubmission);
@@ -60,6 +60,31 @@ describe("POST /api/v1/submissions", () => {
     );
     expect(res.status).toBe(413);
     expect(createSubmission).not.toHaveBeenCalled();
+  });
+
+  it("rejects an unknown kind with 422 and a field error", async () => {
+    const res = await POST(post({ ...FIELDS, kind: "new_song" }), routeCtx());
+    expect(res.status).toBe(422);
+    const body = await res.json();
+    expect(body.error.code).toBe("validation_failed");
+    expect(body.error.fields.kind).toBeDefined();
+    expect(createSubmission).not.toHaveBeenCalled();
+  });
+
+  it("rejects a CORRECTION without songSlug with 422", async () => {
+    const res = await POST(
+      post({ ...FIELDS, kind: "CORRECTION" }),
+      routeCtx()
+    );
+    expect(res.status).toBe(422);
+    expect((await res.json()).error.fields.songSlug).toBeDefined();
+    expect(createSubmission).not.toHaveBeenCalled();
+  });
+
+  it("answers CORS preflight", async () => {
+    const res = OPTIONS();
+    expect(res.status).toBe(204);
+    expect(res.headers.get("Access-Control-Allow-Methods")).toContain("POST");
   });
 
   it("rejects malformed JSON with 400", async () => {
