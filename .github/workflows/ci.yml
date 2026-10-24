@@ -33,6 +33,53 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      # The public API makes supply-chain hygiene a release gate: fail on
+      # high/critical advisories in dependencies.
+      - run: npm audit --audit-level=high
+
+  grants:
+    name: DB role least-privilege
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: lyriqa
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npm run db:migrate
+      - run: npm run db:grants
+        env:
+          LYRIQA_API_DB_PASSWORD: ci-grants-password
+      # Proves lyriqa_api_ro can read the catalog, insert submissions, and
+      # nothing else (no AdminUser, no Submission readback, no catalog writes).
+      - run: npx vitest run src/lib/api/db-grants.test.ts
+        env:
+          DATABASE_URL_API: postgresql://lyriqa_api_ro:ci-grants-password@localhost:5432/lyriqa
+
   e2e:
     name: End-to-end (Playwright)
     runs-on: ubuntu-latest

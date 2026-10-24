@@ -1,0 +1,28 @@
+# Static analysis via Semgrep. CodeQL would be preferable, but GitHub code
+# scanning requires Advanced Security on private repos; if this repo goes
+# public, swap this job for github/codeql-action.
+name: Static analysis
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: sast-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  semgrep:
+    name: Semgrep
+    runs-on: ubuntu-latest
+    container:
+      image: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v4
+      # Curated security rules; --error fails the job on any finding.
+      - run: semgrep scan --config p/security-audit --config p/typescript --metrics=off --error

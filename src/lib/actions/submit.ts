@@ -2,28 +2,30 @@
 
 import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
+import { rateLimit } from "@/lib/api/ratelimit";
 import { prisma } from "@/lib/db";
-import {
-  validateSubmission,
-  validateAlbumCorrection,
-  validateAlbumSubmission,
-  type SubmissionFields,
-} from "@/lib/validate";
 import { getApprovedLanguages } from "@/lib/languages";
 import type { NewAlbumPayload } from "@/lib/review";
+import {
+  validateAlbumCorrection,
+  validateAlbumSubmission,
+  validateSubmission,
+  type SubmissionFields,
+} from "@/lib/validate";
 
-// Best-effort in-memory rate limit: max 5 submissions per IP per hour.
-const hits = new Map<string, number[]>();
-const WINDOW_MS = 60 * 60 * 1000;
-const MAX_PER_WINDOW = 5;
-
-function rateLimited(ip: string): boolean {
-  const now = Date.now();
-  const list = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS);
-  if (list.length >= MAX_PER_WINDOW) return true;
-  list.push(now);
-  hits.set(ip, list);
-  return false;
+// Shared 5/hour-per-IP budget with POST /api/v1/submissions: one bucket
+// across every entry point into the moderation queue. IP trust rule matches
+// the API: x-real-ip (proxy-set), else the rightmost x-forwarded-for entry —
+// the leftmost is client-forgeable.
+async function submitRateLimited(): Promise<boolean> {
+  if (process.env.NODE_ENV === "development") return false;
+  const h = await headers();
+  const forwarded = h.get("x-forwarded-for")?.split(",") ?? [];
+  const ip =
+    h.get("x-real-ip")?.trim() ||
+    forwarded[forwarded.length - 1]?.trim() ||
+    "local";
+  return !rateLimit(ip, "submit").ok;
 }
 
 export type SubmitState =
@@ -53,12 +55,7 @@ export async function submitContribution(
   };
   const songSlug = String(formData.get("songSlug") ?? "");
 
-  const h = await headers();
-  const ip =
-    h.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    h.get("x-real-ip") ??
-    "local";
-  if (process.env.NODE_ENV !== "development" && rateLimited(ip)) {
+  if (await submitRateLimited()) {
     return {
       status: "error",
       errors: { form: t("errors.rateLimited") },
@@ -133,12 +130,7 @@ export async function submitAlbumCorrection(
     website: str("website"),
   };
 
-  const h = await headers();
-  const ip =
-    h.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    h.get("x-real-ip") ??
-    "local";
-  if (process.env.NODE_ENV !== "development" && rateLimited(ip)) {
+  if (await submitRateLimited()) {
     return { status: "error", errors: { form: t("errors.rateLimited") } };
   }
 
@@ -210,13 +202,8 @@ export async function submitAlbumContribution(
     website: str("website"),
   };
 
-  const h = await headers();
-  const ip =
-    h.get("x-forwarded-for")?.split(",")[0]?.trim() ??
-    h.get("x-real-ip") ??
-    "local";
-  // the whole album counts as one hit
-  if (process.env.NODE_ENV !== "development" && rateLimited(ip)) {
+  // The whole album counts as one hit.
+  if (await submitRateLimited()) {
     return { status: "error", errors: { form: t("errors.rateLimited") } };
   }
 

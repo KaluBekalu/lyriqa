@@ -1,0 +1,124 @@
+# Lyriqa Public API v1 — PROTOTYPE contract.
+openapi: 3.1.0
+info:
+  title: Lyriqa Public API
+  version: 1.0.0-prototype
+  description: >
+    Public catalog of Ethiopian mezmur lyrics. Read endpoints are anonymous
+    and cached; the one write endpoint (submissions) feeds a human moderation
+    queue. All responses use the envelope {data, meta?} on success and
+    {error: {code, message, fields?}, meta: {requestId}} on failure.
+    Error codes: not_found, invalid_request, invalid_cursor,
+    validation_failed, payload_too_large, rate_limited, internal.
+servers:
+  - url: https://lyriqa.tibeblabs.com/api/v1
+paths:
+  /health:
+    get:
+      summary: Liveness check
+      responses: { "200": { description: "{data: {ok: true}}" } }
+  /songs:
+    get:
+      summary: List songs (newest first, cursor-paginated)
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 20 } }
+        - { name: cursor, in: query, schema: { type: string }, description: Opaque; from meta.nextCursor }
+        - { name: artist, in: query, schema: { type: string }, description: Artist slug }
+        - { name: album, in: query, schema: { type: string } }
+        - { name: category, in: query, schema: { type: string } }
+        - { name: language, in: query, schema: { type: string }, description: Language code }
+      responses:
+        "200": { description: "{data: SongSummary[], meta: {nextCursor}}" }
+        "400": { description: invalid_request or invalid_cursor }
+  /songs/{slug}:
+    get:
+      summary: Song detail
+      description: >
+        `body` (lyrics) is present only when lyricsVisible is true.
+        Missing and hidden songs return an identical 404.
+      parameters: [{ name: slug, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: "{data: SongDetail}" }
+        "404": { description: not_found }
+  /artists:
+    get:
+      summary: List artists (alphabetical, cursor-paginated)
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, maximum: 50 } }
+        - { name: cursor, in: query, schema: { type: string } }
+      responses: { "200": { description: "{data: Artist[], meta: {nextCursor}}" } }
+  /artists/{slug}:
+    get:
+      summary: Artist detail with albums and songs
+      parameters: [{ name: slug, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: "{data: ArtistDetail}" }
+        "404": { description: not_found }
+  /albums:
+    get:
+      summary: List albums (alphabetical, cursor-paginated)
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, maximum: 50 } }
+        - { name: cursor, in: query, schema: { type: string } }
+      responses: { "200": { description: "{data: Album[], meta: {nextCursor}}" } }
+  /albums/{slug}:
+    get:
+      summary: Album detail with ordered track list
+      parameters: [{ name: slug, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: "{data: AlbumDetail}" }
+        "404": { description: not_found }
+  /categories:
+    get:
+      summary: Category groups with their categories
+      responses: { "200": { description: "{data: CategoryGroup[]}" } }
+  /languages:
+    get:
+      summary: Approved languages
+      responses: { "200": { description: "{data: Language[]}" } }
+  /search:
+    get:
+      summary: Search songs, artists, and albums (ranked tiers)
+      description: >
+        q is required: omitting it is a 400, as is a q over 100 characters.
+        A present q shorter than 2 characters returns empty result sets.
+        Song results are ranked: title match > lyric text > fuzzy
+        transliteration.
+      parameters: [{ name: q, in: query, required: true, schema: { type: string, minLength: 2, maxLength: 100 } }]
+      responses:
+        "200": { description: "{data: {songs, artists, albums}}" }
+        "400": { description: invalid_request (q missing or over 100 chars) }
+  /submissions:
+    post:
+      summary: Submit a new song or a correction (moderated)
+      description: >
+        Body ≤ 32 KB (enforced on actual bytes). Rate limited to 5/hour per
+        IP, shared with the website contribute form (429 + Retry-After).
+        kind must be exactly NEW_SONG or CORRECTION, and a CORRECTION
+        requires songSlug. Validation errors return 422 with error.fields.
+        Nothing publishes without admin review. Production adds a Turnstile
+        bot-check token.
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [kind, title, artistName, language, body]
+              properties:
+                kind: { type: string, enum: [NEW_SONG, CORRECTION] }
+                title: { type: string }
+                artistName: { type: string }
+                albumTitle: { type: string }
+                language: { type: string, description: Approved language code }
+                newLanguage: { type: string }
+                body: { type: string, description: Lyric text }
+                youtubeUrl: { type: string }
+                contributorName: { type: string }
+                contributorEmail: { type: string }
+                rightsAffirmed: { type: boolean }
+                songSlug: { type: string, description: Target song for corrections }
+      responses:
+        "201": { description: "{data: {id, accepted: true}}" }
+        "413": { description: payload_too_large }
+        "422": { description: validation_failed with error.fields }
+        "429": { description: rate_limited }
