@@ -23,6 +23,6 @@ jobs:
     container:
       image: semgrep/semgrep
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # Curated security rules; --error fails the job on any finding.
       - run: semgrep scan --config p/security-audit --config p/typescript --metrics=off --error
