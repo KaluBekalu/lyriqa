@@ -95,3 +95,63 @@ export function mergeCorrection(
     searchText: buildSearchText(title, existing.artistName, stripSectionHeaders(body)),
   };
 }
+
+export type NewAlbumPayload = {
+  albumTitle: string;
+  artistName: string;
+  year?: number | null;
+  /** Code like "am", or "__new__" for a proposed new language. */
+  language: string;
+  newLanguage?: string | null;
+  tracks: {
+    title: string;
+    trackNo: number | null;
+    body: string;
+    youtubeUrl: string | null;
+  }[];
+};
+
+export type AlbumCorrectionPayload = {
+  title?: string | null;
+  titleLatin?: string | null;
+  year?: number | null;
+  note?: string | null;
+};
+
+/** Data to publish a NEW_ALBUM submission. The caller resolves/creates the
+ * artist, album, and language records and de-duplicates slugs. */
+export function buildNewAlbumData(p: NewAlbumPayload) {
+  const artistName = p.artistName.trim();
+  return {
+    albumSlug: slugify(p.albumTitle),
+    artistSlug: slugify(artistName),
+    tracks: p.tracks.map((t) => {
+      const title = t.title.trim();
+      const body = t.body.trim();
+      return {
+        songSlug: slugify(title),
+        trackNo: t.trackNo,
+        searchText: buildSearchText(title, artistName, stripSectionHeaders(body)),
+        song: {
+          title,
+          body,
+          youtubeUrl: t.youtubeUrl?.trim() || null,
+          trackNo: t.trackNo,
+        },
+      };
+    }),
+  };
+}
+
+/** Merge an ALBUM_CORRECTION payload over an existing album's fields.
+ * Only non-empty proposed fields replace existing values. */
+export function mergeAlbumCorrection(
+  existing: { title: string; titleLatin: string | null; year: number | null },
+  p: AlbumCorrectionPayload
+) {
+  return {
+    title: p.title?.trim() || existing.title,
+    titleLatin: p.titleLatin?.trim() || existing.titleLatin,
+    year: p.year ?? existing.year,
+  };
+}

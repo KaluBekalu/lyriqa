@@ -1,5 +1,12 @@
 import { describe, it, expect } from "vitest";
-import { slugify, buildNewSongData, mergeCorrection } from "./review";
+import {
+  slugify,
+  buildNewSongData,
+  mergeCorrection,
+  buildNewAlbumData,
+  mergeAlbumCorrection,
+} from "./review";
+import { buildSearchText } from "./translit";
 
 describe("slugify", () => {
   it("slugifies latin", () => expect(slugify("Misgana New!")).toBe("misgana-new"));
@@ -74,5 +81,55 @@ describe("mergeCorrection", () => {
     // The mergeCorrection function itself does not validate codes; the action does.
     const m = mergeCorrection({ ...existing, languageCode: "am" }, { language: "xx" });
     expect(m.languageCode).toBe("xx");
+  });
+});
+
+describe("buildNewAlbumData", () => {
+  const d = buildNewAlbumData({
+    albumTitle: "Misgana Album",
+    artistName: "Misgana",
+    year: 2020,
+    language: "am",
+    tracks: [
+      { title: "መዝሙር", trackNo: 1, body: "[Verse]\nመስመር አንድ\nመስመር ሁለት", youtubeUrl: null },
+      { title: "Second", trackNo: null, body: "", youtubeUrl: " https://youtu.be/x " },
+    ],
+  });
+
+  it("builds slugs", () => {
+    expect(d.albumSlug).toBe("misgana-album");
+    expect(d.artistSlug).toBe("misgana");
+    expect(d.tracks.map((t) => t.songSlug)).toEqual(["mezmur", "second"]);
+  });
+
+  it("builds per-track search text", () => {
+    expect(d.tracks[0].searchText).toBe(
+      buildSearchText("መዝሙር", "Misgana", "መስመር አንድ\nመስመር ሁለት")
+    );
+    expect(d.tracks[1].searchText).toBe(buildSearchText("Second", "Misgana", ""));
+  });
+
+  it("normalizes song fields", () => {
+    expect(d.tracks[1].song).toEqual({
+      title: "Second",
+      body: "",
+      youtubeUrl: "https://youtu.be/x",
+      trackNo: null,
+    });
+    expect(d.tracks[0].trackNo).toBe(1);
+  });
+});
+
+describe("mergeAlbumCorrection", () => {
+  const existing = { title: "Old", titleLatin: "Old L", year: 2000 };
+  it("overrides non-empty fields", () => {
+    expect(mergeAlbumCorrection(existing, { title: " New ", titleLatin: "N", year: 2021 })).toEqual({
+      title: "New",
+      titleLatin: "N",
+      year: 2021,
+    });
+  });
+  it("keeps existing for empty", () => {
+    expect(mergeAlbumCorrection(existing, { title: "", titleLatin: null, year: null })).toEqual(existing);
   });
 });
