@@ -284,11 +284,30 @@
       "albumNotFound": "አልበሙ አልተገኘም።",
       "nothingProposed": "እባክዎ ቢያንስ አንድ ለውጥ ይጠቁሙ ወይም ማስታወሻ ይጨምሩ።",
       "invalidYear": "ትክክለኛ ዓመት ያስገቡ",
-      "newLanguageRequired": "አዲሱን ቋንቋ ስም ያስገቡ"
+      "newLanguageRequired": "አዲሱን ቋንቋ ስም ያስገቡ",
+      "tracksCount": "አልበም ከ1 እስከ 30 ትራኮች ሊኖሩት ይገባል",
+      "tracksDuplicate": "ሁለት ትራኮች ተመሳሳይ ርዕስ አላቸው"
     },
     "newLanguageOption": "ሌላ ቋንቋ… · Other",
     "newLanguageLabel": "አዲስ ቋንቋ",
-    "newLanguagePlaceholder": "ለምሳሌ፦ ጉራጊኛ"
+    "newLanguagePlaceholder": "ለምሳሌ፦ ጉራጊኛ",
+    "modeSong": "መዝሙር",
+    "modeAlbum": "አልበም",
+    "modeAria": "ምን እያበረከቱ ነው?",
+    "headingNewAlbum": "አልበም አበርክት",
+    "subtitleNewAlbum": "አንድ ሙሉ አልበም በአንድ ጊዜ ያካፍሉ። የላኩት ሁሉ በአስተዳዳሪ ተገምግሞ ከጸደቀ በኋላ ይታያል። መለያ መክፈት አያስፈልግም።",
+    "albumFormHint": "የአልበም ርዕስ፣ ዘማሪ እና ቢያንስ የአንድ ትራክ ርዕስ ብቻ ያስፈልጋሉ። ግጥም ለእያንዳንዱ ትራክ አማራጭ ነው።",
+    "albumTitleFieldLabel": "የአልበም ርዕስ",
+    "artistFieldLabel": "ዘማሪ / ኳየር",
+    "tracksHeading": "ትራኮች",
+    "trackLabel": "ትራክ {n}",
+    "trackNoLabel": "ቁ.",
+    "trackTitleLabel": "የትራክ ርዕስ",
+    "trackLyricsLabel": "ግጥም (አማራጭ)",
+    "trackYoutubeLabel": "የYouTube ሊንክ (አማራጭ)",
+    "addTrack": "+ ትራክ ጨምር",
+    "removeTrack": "ትራኩን አስወግድ",
+    "submitAlbum": "አልበም ላክ"
   },
   "admin": {
     "nav": {

@@ -284,11 +284,30 @@
       "albumNotFound": "Album not found.",
       "nothingProposed": "Please propose at least one change or add a note.",
       "invalidYear": "Enter a valid year",
-      "newLanguageRequired": "Enter the new language's name"
+      "newLanguageRequired": "Enter the new language's name",
+      "tracksCount": "An album needs between 1 and 30 tracks",
+      "tracksDuplicate": "Two tracks have the same title"
     },
     "newLanguageOption": "Other language…",
     "newLanguageLabel": "New language",
-    "newLanguagePlaceholder": "e.g. Gurage"
+    "newLanguagePlaceholder": "e.g. Gurage",
+    "modeSong": "A song",
+    "modeAlbum": "An album",
+    "modeAria": "What are you contributing?",
+    "headingNewAlbum": "Contribute an album",
+    "subtitleNewAlbum": "Share a whole album at once. Everything you submit will be reviewed by an admin before it goes live. No account needed.",
+    "albumFormHint": "Only album title, artist, and at least one track title are required. Lyrics are optional per track.",
+    "albumTitleFieldLabel": "Album title",
+    "artistFieldLabel": "Singer / Choir",
+    "tracksHeading": "Tracks",
+    "trackLabel": "Track {n}",
+    "trackNoLabel": "No.",
+    "trackTitleLabel": "Track title",
+    "trackLyricsLabel": "Lyrics (optional)",
+    "trackYoutubeLabel": "YouTube link (optional)",
+    "addTrack": "+ Add track",
+    "removeTrack": "Remove track",
+    "submitAlbum": "Submit album"
   },
   "admin": {
     "nav": {
