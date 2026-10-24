@@ -10,7 +10,12 @@ import { InstantSearch } from "@/components/InstantSearch";
 
 export async function generateMetadata() {
   const t = await getTranslations("meta");
-  return { title: t("searchTitle"), description: t("searchDesc") };
+  return {
+    title: t("searchTitle"),
+    description: t("searchDesc"),
+    robots: { index: false, follow: true },
+    alternates: { canonical: "/search" },
+  };
 }
 
 export default async function SearchPage({ searchParams }: PageProps<"/search">) {

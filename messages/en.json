@@ -494,6 +494,7 @@
     "notFoundTitle": "Page not found",
     "songDesc": "Lyrics for \"{title}\" by {artist}",
     "albumDesc": "Album \"{title}\" by {artist}",
-    "artistDesc": "{name} — all songs and albums"
+    "artistDesc": "{name} — all songs and albums",
+    "categoryDesc": "{count, plural, =0 {No songs yet} one {# song} other {# songs}} in the {name} theme ({group}) — mezmur lyrics on Lyriqa"
   }
 }

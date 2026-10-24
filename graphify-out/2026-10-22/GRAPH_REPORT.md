@@ -1,16 +1,16 @@
-# Graph Report - lyriqa  (2026-10-16)
+# Graph Report - lyriqa  (2026-10-22)
 
 ## Corpus Check
-- 115 files · ~47,464 words
+- 135 files · ~69,628 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 568 nodes · 856 edges · 45 communities (34 shown, 11 thin omitted)
+- 714 nodes · 1139 edges · 53 communities (42 shown, 11 thin omitted)
 - Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 12 edges (avg confidence: 0.88)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `ff6fb55c`
+- Built from commit: `4d38858b`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -49,18 +49,26 @@
 - Lyriqa · ሊሪቃ
 - Sketch 002: Elegant Font
 - AGENTS.md
+- Lyric Section Markup — Design
+- Dynamic Song Languages — Design
+- YouTube Link Discovery Report
+- enrich-sections.ts
+- Global Constraints
+- seed.ts
+- Global Constraints
+- Global Constraints
 
 ## God Nodes (most connected - your core abstractions)
-1. `Global Constraints` - 17 edges
-2. `compilerOptions` - 16 edges
-3. `parseLyrics()` - 15 edges
-4. `normalizeForSearch()` - 15 edges
-5. `buildSearchText()` - 14 edges
-6. `requireAdmin()` - 12 edges
-7. `slugify()` - 11 edges
-8. `Mezmur — Public Lyrics Website (wikimezmur.org redesign)` - 11 edges
-9. `main()` - 10 edges
-10. `Sketch 001: Design Language` - 10 edges
+1. `requireAdmin()` - 18 edges
+2. `normalizeForSearch()` - 17 edges
+3. `Global Constraints` - 17 edges
+4. `parseLyrics()` - 16 edges
+5. `compilerOptions` - 16 edges
+6. `slugify()` - 15 edges
+7. `buildSearchText()` - 14 edges
+8. `Lyric Section Markup — Design` - 14 edges
+9. `stripSectionHeaders()` - 12 edges
+10. `Dynamic Song Languages — Design` - 12 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Hymnal/Editorial Visual Direction` --semantically_similar_to--> `Illuminated Manuscript Design Language`  [INFERRED] [semantically similar]
@@ -82,15 +90,15 @@
 - **Ethiopic Font Candidates (font.et, OFL-licensed)** — _planning_sketches_002_elegant_font_readme_md_menbere, _planning_sketches_002_elegant_font_readme_md_waldba_jiret, _planning_sketches_002_elegant_font_readme_md_abba_garima, _planning_sketches_002_elegant_font_readme_md_ethiopic_sadiss, _planning_sketches_002_elegant_font_readme_md_brana [EXTRACTED 1.00]
 - **Core Project Specification Trio (spec, plan, readme)** — docs_superpowers_specs_2026_10_15_mezmur_design_md_spec, docs_superpowers_plans_2026_10_15_mezmur_md_implementation_plan, readme_md_lyriqa [INFERRED 0.85]
 
-## Communities (45 total, 11 thin omitted)
+## Communities (53 total, 11 thin omitted)
 
 ### Community 0 - "Admin CRUD Pages"
-Cohesion: 0.07
-Nodes (24): metadata, metadata, metadata, metadata, AlbumPage(), ArtistPage(), HomePage(), generateMetadata() (+16 more)
+Cohesion: 0.05
+Nodes (35): metadata, AdminGroupPage(), AdminCategoriesPage(), metadata, AdminSongEditPage(), metadata, SubmissionDetailPage(), metadata (+27 more)
 
 ### Community 1 - "Scraped Data Import & Admin Forms"
 Cohesion: 0.17
-Nodes (16): metadata, ArtistForm(), Cat, CategoryManager(), SongForm(), SongFormData, ConfirmDialog(), CrudResult (+8 more)
+Nodes (15): APPLY, args, Confidence, extractVideoResults(), fetchCached(), FoundLink, LIMIT, main() (+7 more)
 
 ### Community 2 - "Design Language & Ethiopic Fonts"
 Cohesion: 0.06
@@ -102,23 +110,23 @@ Nodes (28): dom, dom.iterable, esnext, **/*.mts, .next/dev/types/**/*.ts, next-e
 
 ### Community 4 - "Search & Artist Browsing"
 Cohesion: 0.07
-Nodes (37): ARTISTS, CATEGORIES, SeedAlbum, SeedArtist, SeedSong, main(), prisma, args (+29 more)
+Nodes (54): main(), args, DRY, main(), prisma, Scraped, VISIBLE, ArtistForm() (+46 more)
 
 ### Community 5 - "Runtime Dependencies"
-Cohesion: 0.06
-Nodes (29): @anthropic-ai/sdk, bcryptjs, dotenv, cleanup(), jose, next, next-intl, dependencies (+21 more)
+Cohesion: 0.09
+Nodes (22): @anthropic-ai/sdk, bcryptjs, dotenv, cleanup(), jose, next, next-intl, dependencies (+14 more)
 
 ### Community 6 - "Lyrics Display & Section Editor"
-Cohesion: 0.10
-Nodes (29): apply(), candidates(), client, dry, Labeling, prisma, prompt(), rebuild() (+21 more)
+Cohesion: 0.12
+Nodes (29): GET(), PresentPage(), LyricsBody(), bodyToSections(), EditorSection, ETH_DIGITS, LyricsEditor(), makeSection() (+21 more)
 
 ### Community 7 - "Root Layout, Badges & Font Settings"
 Cohesion: 0.07
 Nodes (25): AppConfig, next-intl, metadata, sans, serif, NoLyricsBadge(), TypeBadge(), FONTS (+17 more)
 
 ### Community 8 - "Dev Dependencies"
-Cohesion: 0.09
-Nodes (23): devDependencies, @playwright/test, prisma, tailwindcss, @tailwindcss/turbopack, tsx, @types/bcryptjs, @types/node (+15 more)
+Cohesion: 0.06
+Nodes (30): devDependencies, @playwright/test, prisma, tailwindcss, @tailwindcss/turbopack, tsx, @types/bcryptjs, @types/node (+22 more)
 
 ### Community 9 - "Favorites & Song Actions"
 Cohesion: 0.20
@@ -133,16 +141,16 @@ Cohesion: 0.18
 Nodes (13): AdminLayout(), LoginForm(), metadata, AdminNav(), HREFS, login(), LoginState, logout() (+5 more)
 
 ### Community 12 - "Contribution Form & Validation"
-Cohesion: 0.17
-Nodes (11): ContributeForm(), Prefill, hits, rateLimited(), submitContribution(), SubmitState, LANGUAGES, SubmissionFields (+3 more)
+Cohesion: 0.19
+Nodes (12): ContributeForm(), Prefill, UnsavedChangesGuard(), hits, rateLimited(), submitContribution(), SubmitState, SubmissionFields (+4 more)
 
 ### Community 13 - "Haiku Section Enrichment Script"
 Cohesion: 0.11
 Nodes (18): Global Constraints, Mezmur Lyrics Website Implementation Plan, Task 10: Favorites page + presentation mode + print, Task 11: Contribute flow, Task 12: Admin auth, Task 13: Admin panel — queue, diff review, approve/reject, Task 14: Admin content CRUD, Task 15: Bilingual chrome toggle (+10 more)
 
 ### Community 14 - "Database Seeding"
-Cohesion: 0.13
-Nodes (14): `/admin/categories` (group-centric rework), `/admin/categories/[id]` (new — category detail page), Admin UI, Category Groups — Design, Data model, Decisions (from brainstorming), Error handling, Migration & seed (+6 more)
+Cohesion: 0.12
+Nodes (15): `/admin/categories` (group-centric rework), `/admin/categories/[id]` (new — category detail page), Admin UI, Amendment (2026-10-16, post-UAT): card-based group drill-down, Category Groups — Design, Data model, Decisions (from brainstorming), Error handling (+7 more)
 
 ### Community 15 - "Admin Submissions Page"
 Cohesion: 0.17
@@ -153,8 +161,8 @@ Cohesion: 0.17
 Nodes (11): Contribution & admin, Data model (Prisma / Postgres), Decisions (user-confirmed), Error handling & testing, i18n, Mezmur — Public Lyrics Website (wikimezmur.org redesign), Out of scope (v1), Presentation mode (+3 more)
 
 ### Community 35 - "page.tsx"
-Cohesion: 0.36
-Nodes (6): ArtistsPage(), SongsPage(), ListControls(), parsePageSize(), Pager(), parsePage()
+Cohesion: 0.14
+Nodes (18): AdminCategoryDetailPage(), GET(), SONG_SELECT, SongHit, ArtistsPage(), SearchPage(), SongsPage(), ListControls() (+10 more)
 
 ### Community 36 - "UI Chrome i18n (next-intl) — Design"
 Cohesion: 0.18
@@ -176,25 +184,57 @@ Nodes (6): Content & licensing note, Development, Features, Lyriqa · ሊሪቃ,
 Cohesion: 0.33
 Nodes (5): Design Question, How to View, Sketch 002: Elegant Font, Variants (side-by-side cards), What to Look For
 
+### Community 45 - "Lyric Section Markup — Design"
+Cohesion: 0.13
+Nodes (14): Admin, Data model, Design goals, Editor, Error handling, Lyric Section Markup — Design, Out of scope, Parser (+6 more)
+
+### Community 46 - "Dynamic Song Languages — Design"
+Cohesion: 0.14
+Nodes (13): Admin, Data model, Decisions (from discussion), Display, Dynamic Song Languages — Design, Error handling, Migration (one, no data loss; --create-only + hand-edit), Out of scope (+5 more)
+
+### Community 47 - "YouTube Link Discovery Report"
+Cohesion: 0.14
+Nodes (13): Extrapolation to Full Dataset, Files, High-Confidence Match Examples, Matching Algorithm, Next Steps, Notes, Performance, Placeholder Handling (+5 more)
+
+### Community 48 - "enrich-sections.ts"
+Cohesion: 0.23
+Nodes (12): apply(), candidates(), client, dry, Labeling, prisma, prompt(), rebuild() (+4 more)
+
+### Community 49 - "Global Constraints"
+Cohesion: 0.18
+Nodes (10): Global Constraints, Lyric Section Markup Implementation Plan, Self-Review Notes, Task 1: SectionType model, migration, seeds, server helper, Task 2: Grammar parser (TDD), Task 3: Editor round-trip + UI (TDD), Task 4: Renderer + CSS + call sites, Task 5: Search text stripping (+2 more)
+
+### Community 50 - "seed.ts"
+Cohesion: 0.29
+Nodes (8): ARTISTS, CATEGORIES, CATEGORY_GROUPS, LANGUAGES, SeedAlbum, SeedArtist, SeedSong, prisma
+
+### Community 51 - "Global Constraints"
+Cohesion: 0.22
+Nodes (8): Dynamic Song Languages Implementation Plan, Global Constraints, Self-Review Notes, Task 1: Schema, client, hand-written migration, seeds, helper, Task 2: Validation, submit payload, ContributeForm, Task 3: Review flow — inline approve-or-map, Task 4: Display sweep + /admin/languages, Task 5 (GATED — requires user-approved `prisma migrate reset`): apply + e2e
+
+### Community 52 - "Global Constraints"
+Cohesion: 0.25
+Nodes (7): Category Groups Amendment Implementation Plan (card drill-down), Global Constraints, Self-Review Notes, Task A1: Creator/timestamp schema + stamping, Task A2: Group page + relocated song page, Task A3: Card-grid index, Task A4: E2E rewrite for the drill-down flow
+
 ## Knowledge Gaps
-- **218 isolated node(s):** `SKETCH`, `next-intl`, `withNextIntl`, `nextConfig`, `name` (+213 more)
+- **294 isolated node(s):** `SKETCH`, `next-intl`, `withNextIntl`, `nextConfig`, `name` (+289 more)
   These have ≤1 connection - possible missing edges or undocumented components.
 - **11 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `InstantSearch()` connect `Root Layout, Badges & Font Settings` to `Admin CRUD Pages`, `Search & Artist Browsing`?**
-  _High betweenness centrality (0.024) - this node is a cross-community bridge._
-- **Why does `SectionHeading()` connect `Admin CRUD Pages` to `Favorites & Song Actions`, `Search & Artist Browsing`?**
-  _High betweenness centrality (0.014) - this node is a cross-community bridge._
+- **Why does `InstantSearch()` connect `Root Layout, Badges & Font Settings` to `Admin CRUD Pages`, `page.tsx`?**
+  _High betweenness centrality (0.018) - this node is a cross-community bridge._
+- **Why does `SectionHeading()` connect `Admin CRUD Pages` to `Favorites & Song Actions`, `page.tsx`?**
+  _High betweenness centrality (0.010) - this node is a cross-community bridge._
+- **Why does `normalizeForSearch()` connect `page.tsx` to `Search & Artist Browsing`?**
+  _High betweenness centrality (0.007) - this node is a cross-community bridge._
 - **What connects `SKETCH`, `next-intl`, `withNextIntl` to the rest of the system?**
-  _218 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _294 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Admin CRUD Pages` be split into smaller, more focused modules?**
-  _Cohesion score 0.06516290726817042 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05194805194805195 - nodes in this community are weakly interconnected._
 - **Should `Design Language & Ethiopic Fonts` be split into smaller, more focused modules?**
   _Cohesion score 0.05647840531561462 - nodes in this community are weakly interconnected._
 - **Should `TypeScript Config` be split into smaller, more focused modules?**
   _Cohesion score 0.06896551724137931 - nodes in this community are weakly interconnected._
-- **Should `Search & Artist Browsing` be split into smaller, more focused modules?**
-  _Cohesion score 0.07184325108853411 - nodes in this community are weakly interconnected._

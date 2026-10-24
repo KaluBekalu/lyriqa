@@ -3,7 +3,11 @@ import { getTranslations } from "next-intl/server";
 
 export async function generateMetadata() {
   const t = await getTranslations("meta");
-  return { title: t("aboutTitle"), description: t("aboutDesc") };
+  return {
+    title: t("aboutTitle"),
+    description: t("aboutDesc"),
+    alternates: { canonical: "/about" },
+  };
 }
 
 export default async function AboutPage() {

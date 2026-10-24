@@ -11,6 +11,9 @@ import { SongActions } from "@/components/SongActions";
 import { SectionHeading } from "@/components/SectionHeading";
 import { BackButton } from "@/components/BackButton";
 import { SongPeek } from "@/components/SongPeek";
+import { JsonLd } from "@/components/JsonLd";
+import { stripSectionHeaders } from "@/lib/lyrics";
+import { SITE_URL, absUrl, lyricsExcerpt } from "@/lib/site";
 
 async function getSong(slug: string) {
   return prisma.song.findUnique({
@@ -31,10 +34,75 @@ export async function generateMetadata({
   const song = await getSong(slug);
   if (!song) return {};
   const tMeta = await getTranslations("meta");
+  const title = `${song.title} — ${song.artist.name}`;
+  // The opening lines are what people search for; fall back to boilerplate
+  // when lyrics are hidden for rights reasons.
+  const generic = tMeta("songDesc", { title: song.title, artist: song.artist.name });
+  const excerpt = song.lyricsVisible ? lyricsExcerpt(stripSectionHeaders(song.body)) : "";
+  const description = excerpt ? `${generic}: ${excerpt}` : generic;
+  const url = `/songs/${song.slug}`;
   return {
-    title: `${song.title} — ${song.artist.name}`,
-    description: tMeta("songDesc", { title: song.title, artist: song.artist.name }),
+    title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "music.song",
+      url,
+      title,
+      description,
+      musicians: [absUrl(`/artists/${song.artist.slug}`)],
+      ...(song.album ? { albums: [absUrl(`/albums/${song.album.slug}`)] } : {}),
+      ...(song.durationSec ? { duration: song.durationSec } : {}),
+    },
+    twitter: { card: "summary_large_image", title, description },
   };
+}
+
+function songJsonLd(song: NonNullable<Awaited<ReturnType<typeof getSong>>>) {
+  const url = absUrl(`/songs/${song.slug}`);
+  const artistUrl = absUrl(`/artists/${song.artist.slug}`);
+  const composition: Record<string, unknown> = {
+    "@context": "https://schema.org",
+    "@type": "MusicComposition",
+    "@id": `${url}#composition`,
+    url,
+    name: song.title,
+    ...(song.titleLatin ? { alternateName: song.titleLatin } : {}),
+    inLanguage: song.language?.code,
+    composer: { "@type": "MusicGroup", "@id": `${artistUrl}#artist`, name: song.artist.name, url: artistUrl },
+    ...(song.lyricsVisible
+      ? { lyrics: { "@type": "CreativeWork", text: stripSectionHeaders(song.body) } }
+      : {}),
+    ...(song.categories.length
+      ? { genre: song.categories.map(({ category }) => category.name) }
+      : {}),
+    ...(song.album
+      ? {
+          recordedAs: {
+            "@type": "MusicRecording",
+            name: song.title,
+            url,
+            ...(song.durationSec ? { duration: `PT${song.durationSec}S` } : {}),
+            inAlbum: { "@type": "MusicAlbum", name: song.album.title, url: absUrl(`/albums/${song.album.slug}`) },
+            byArtist: { "@id": `${artistUrl}#artist` },
+          },
+        }
+      : {}),
+    isPartOf: { "@id": `${SITE_URL}/#website` },
+  };
+  const breadcrumbs = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Lyriqa", item: SITE_URL },
+      { "@type": "ListItem", position: 2, name: song.artist.name, item: artistUrl },
+      ...(song.album
+        ? [{ "@type": "ListItem", position: 3, name: song.album.title, item: absUrl(`/albums/${song.album.slug}`) }]
+        : []),
+      { "@type": "ListItem", position: song.album ? 4 : 3, name: song.title, item: url },
+    ],
+  };
+  return [composition, breadcrumbs];
 }
 
 export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
@@ -68,6 +136,7 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
 
   return (
     <div className="grid gap-12 py-10 lg:grid-cols-3">
+      <JsonLd data={songJsonLd(song)} />
       <article className="lg:col-span-2">
         <div className="mb-6 flex items-center gap-4">
           <BackButton fallback="/songs" />

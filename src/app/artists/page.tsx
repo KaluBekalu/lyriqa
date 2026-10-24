@@ -10,7 +10,11 @@ import type { Prisma } from "@/generated/prisma/client";
 
 export async function generateMetadata() {
   const t = await getTranslations("meta");
-  return { title: t("artistsTitle"), description: t("artistsDesc") };
+  return {
+    title: t("artistsTitle"),
+    description: t("artistsDesc"),
+    alternates: { canonical: "/artists" },
+  };
 }
 
 export default async function ArtistsPage({
