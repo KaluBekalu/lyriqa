@@ -143,6 +143,17 @@ export function buildNewAlbumData(p: NewAlbumPayload) {
   };
 }
 
+/** Payload tracks to create on an album that already holds songs titled
+ * `existingTitles`: tracks whose title slug matches an existing one are
+ * skipped; the rest keep their trackNo as-is. */
+export function tracksToCreate<T extends { title: string }>(
+  existingTitles: string[],
+  payloadTracks: T[]
+): T[] {
+  const taken = new Set(existingTitles.map(slugify));
+  return payloadTracks.filter((t) => !taken.has(slugify(t.title)));
+}
+
 /** Merge an ALBUM_CORRECTION payload over an existing album's fields.
  * Only non-empty proposed fields replace existing values. */
 export function mergeAlbumCorrection(

@@ -8,11 +8,14 @@ import { requireAdmin } from "@/lib/auth";
 import { findOrCreateAlbum } from "@/lib/albums";
 import {
   buildNewSongData,
+  buildNewAlbumData,
+  tracksToCreate,
   mergeCorrection,
   mergeAlbumCorrection,
   uniqueSlug,
   slugify,
   type NewSongPayload,
+  type NewAlbumPayload,
   type CorrectionPayload,
   type AlbumCorrectionPayload,
 } from "@/lib/review";
@@ -181,6 +184,74 @@ export async function approveSubmission(
             albumId,
           },
         });
+
+        await tx.submission.update({
+          where: { id: submission.id },
+          data: { status: "APPROVED", reviewedAt: new Date() },
+        });
+      });
+    } catch (e) {
+      if (e instanceof LanguageResolveError) return { error: e.message };
+      throw e;
+    }
+  } else if (submission.kind === "NEW_ALBUM") {
+    const p = submission.payload as unknown as NewAlbumPayload;
+    const d = buildNewAlbumData(p);
+    const fd = formData ?? new FormData();
+    try {
+      await prisma.$transaction(async (tx) => {
+        const langResult = await resolveLanguageId(p.language ?? "am", fd, tx);
+        if ("error" in langResult)
+          throw new LanguageResolveError(langResult.error);
+        const languageId = langResult.id;
+
+        let artist = await tx.artist.findUnique({
+          where: { slug: d.artistSlug },
+        });
+        if (!artist) {
+          artist = await tx.artist.create({
+            data: {
+              slug: d.artistSlug,
+              name: p.artistName.trim(),
+              nameLatin: d.artistSlug.replace(/-/g, " "),
+            },
+          });
+        }
+
+        const album = await findOrCreateAlbum(tx, {
+          title: p.albumTitle.trim(),
+          artistId: artist.id,
+          year: p.year ?? null,
+        });
+
+        let tracks = d.tracks;
+        if (!album.created) {
+          const existing = await tx.song.findMany({
+            where: { albumId: album.id },
+            select: { title: true },
+          });
+          tracks = tracksToCreate(
+            existing.map((s) => s.title),
+            d.tracks.map((t) => ({ ...t, title: t.song.title })),
+          );
+        }
+
+        for (const tr of tracks) {
+          const slug = await uniqueSlug(tr.songSlug, async (s) =>
+            Boolean(await tx.song.findUnique({ where: { slug: s } })),
+          );
+          await tx.song.create({
+            data: {
+              slug,
+              ...tr.song,
+              searchText: tr.searchText,
+              languageId,
+              artistId: artist.id,
+              albumId: album.id,
+              lyricsVisible: true,
+            },
+          });
+        }
 
         await tx.submission.update({
           where: { id: submission.id },

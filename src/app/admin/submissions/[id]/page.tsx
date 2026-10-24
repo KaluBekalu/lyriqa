@@ -6,9 +6,11 @@ import { DiffView } from "@/components/admin/DiffView";
 import { ReviewButtons } from "@/components/admin/ReviewButtons";
 import { getTranslations } from "next-intl/server";
 import { BackButton } from "@/components/BackButton";
+import { slugify, tracksToCreate } from "@/lib/review";
 import type {
   AlbumCorrectionPayload,
   CorrectionPayload,
+  NewAlbumPayload,
   NewSongPayload,
 } from "@/lib/review";
 import { getSectionTypes } from "@/lib/sections";
@@ -42,12 +44,38 @@ export default async function SubmissionDetailPage({
   const tLangs = await getTranslations("admin.languages");
 
   const isNew = submission.kind === "NEW_SONG";
+  const isNewAlbum = submission.kind === "NEW_ALBUM";
   const isAlbum = submission.kind === "ALBUM_CORRECTION";
   const ap = submission.payload as unknown as AlbumCorrectionPayload;
   const album = submission.album;
   const p = submission.payload as unknown as NewSongPayload & CorrectionPayload;
 
+  const np = submission.payload as unknown as NewAlbumPayload;
+  const sectionTypes = await getSectionTypes();
   const isNewLanguage = p.language === "__new__";
+
+  // NEW_ALBUM: does the artist already have this album, and which tracks get skipped?
+  let existingAlbum = false;
+  let skippedTitles: string[] = [];
+  if (isNewAlbum) {
+    const found = await prisma.album.findFirst({
+      where: {
+        slug: slugify(np.albumTitle),
+        artist: { slug: slugify(np.artistName.trim()) },
+      },
+      include: { songs: { select: { title: true } } },
+    });
+    if (found) {
+      existingAlbum = true;
+      const kept = new Set(
+        tracksToCreate(
+          found.songs.map((s) => s.title),
+          np.tracks,
+        ),
+      );
+      skippedTitles = np.tracks.filter((tr) => !kept.has(tr)).map((tr) => tr.title);
+    }
+  }
   const languageLabel = (code: string | undefined) =>
     code ? allLanguages.find((l) => l.code === code.toLowerCase())?.name ?? code : "—";
 
@@ -59,7 +87,9 @@ export default async function SubmissionDetailPage({
       <p className="text-xs uppercase tracking-[0.2em] text-muted">
         {isNew
           ? t("kindNewSong")
-          : isAlbum
+          : isNewAlbum
+            ? t("kindNewAlbum")
+            : isAlbum
             ? t("kindAlbumCorrection")
             : t("kindCorrection")}{" "}
         · {submission.status}
@@ -67,7 +97,9 @@ export default async function SubmissionDetailPage({
       <h1 className="mt-1 font-serif text-3xl font-bold">
         {isNew
           ? p.title
-          : isAlbum
+          : isNewAlbum
+            ? np.albumTitle
+            : isAlbum
             ? album?.title ?? t("albumDeleted")
             : submission.song?.title ?? t("songDeleted")}
       </h1>
@@ -92,6 +124,30 @@ export default async function SubmissionDetailPage({
                   </span>
                 ) : (
                   languageLabel(p.language)
+                )}
+              </dd>
+            </div>
+          </>
+        )}
+        {isNewAlbum && (
+          <>
+            <div>
+              <dt className="text-muted">{tForms("artistField")}</dt>
+              <dd>{np.artistName}</dd>
+            </div>
+            <div>
+              <dt className="text-muted">{t("fieldYear")}</dt>
+              <dd>{np.year ?? "—"}</dd>
+            </div>
+            <div>
+              <dt className="text-muted">{tForms("language")}</dt>
+              <dd>
+                {isNewLanguage ? (
+                  <span className="font-medium text-accent">
+                    {tLangs("proposedTitle")} — {np.newLanguage ?? "—"}
+                  </span>
+                ) : (
+                  languageLabel(np.language)
                 )}
               </dd>
             </div>
@@ -219,7 +275,45 @@ export default async function SubmissionDetailPage({
             <p className="mb-4 text-xs uppercase tracking-[0.2em] text-muted">
               {t("preview")}
             </p>
-            <LyricsBody body={p.body ?? ""} types={await getSectionTypes()} />
+            <LyricsBody body={p.body ?? ""} types={sectionTypes} />
+          </div>
+        ) : isNewAlbum ? (
+          <div>
+            {existingAlbum && (
+              <p className="mb-4 border border-accent/50 bg-accent/5 px-4 py-3 text-sm">
+                {t("willAddToExisting", { title: np.albumTitle })}
+                {skippedTitles.length > 0 && (
+                  <>
+                    <br />
+                    {t("willSkip", { titles: skippedTitles.join(", ") })}
+                  </>
+                )}
+              </p>
+            )}
+            <p className="mb-3 text-xs uppercase tracking-[0.2em] text-muted">
+              {t("tracks")} ({np.tracks.length})
+            </p>
+            <ol className="space-y-2">
+              {np.tracks.map((tr, i) => (
+                <li key={i} className="border border-rule p-3">
+                  <details>
+                    <summary className="cursor-pointer font-serif">
+                      {tr.trackNo ?? i + 1}. {tr.title}
+                      {!tr.body.trim() && (
+                        <span className="ml-2 text-xs text-muted">
+                          ({t("trackNoLyrics")})
+                        </span>
+                      )}
+                    </summary>
+                    {tr.body.trim() && (
+                      <div className="mt-3">
+                        <LyricsBody body={tr.body} types={sectionTypes} />
+                      </div>
+                    )}
+                  </details>
+                </li>
+              ))}
+            </ol>
           </div>
         ) : isAlbum ? null : submission.song ? (
           <DiffView

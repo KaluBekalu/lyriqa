@@ -4,6 +4,7 @@ import {
   buildNewSongData,
   mergeCorrection,
   buildNewAlbumData,
+  tracksToCreate,
   mergeAlbumCorrection,
 } from "./review";
 import { buildSearchText } from "./translit";
@@ -131,5 +132,23 @@ describe("mergeAlbumCorrection", () => {
   });
   it("keeps existing for empty", () => {
     expect(mergeAlbumCorrection(existing, { title: "", titleLatin: null, year: null })).toEqual(existing);
+  });
+});
+
+describe("tracksToCreate", () => {
+  const tracks = [
+    { title: "Alpha", trackNo: 1, body: "a", youtubeUrl: null },
+    { title: "Beta!", trackNo: 2, body: "b", youtubeUrl: null },
+    { title: "Gamma", trackNo: 2, body: "c", youtubeUrl: null },
+  ];
+  it("skips tracks whose title slug is already on the album", () => {
+    const kept = tracksToCreate(["beta", "Other"], tracks);
+    expect(kept.map((t) => t.title)).toEqual(["Alpha", "Gamma"]);
+  });
+  it("keeps trackNo even when colliding", () => {
+    expect(tracksToCreate(["Alpha"], tracks).map((t) => t.trackNo)).toEqual([2, 2]);
+  });
+  it("keeps everything when nothing exists", () => {
+    expect(tracksToCreate([], tracks)).toHaveLength(3);
   });
 });
