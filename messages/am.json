@@ -475,6 +475,13 @@
       "artistHasSongs": "ዘማሪው {count} መዝሙር አለው — አስቀድሞ ያዛውሩ ወይም ይሰርዙ።",
       "categoryNameRequired": "ስም (ግዕዝ) እና Latin ስም ያስፈልጋሉ።"
     },
+    "duplicates": {
+      "songsTitle": "ሊደገሙ የሚችሉ ዘፈኖች",
+      "albumsTitle": "ሊደገሙ የሚችሉ አልበሞች",
+      "match": "{percent}% ተመሳሳይ",
+      "songCount": "{count, plural, one {# ዘፈን} other {# ዘፈኖች}}",
+      "edit": "አርም"
+    },
     "review": {
       "approve": "✓ አጽድቅ እና አትም",
       "reject": "✕ ከልክል",

@@ -475,6 +475,13 @@
       "artistHasSongs": "Artist has {count} songs — move or delete them first.",
       "categoryNameRequired": "Ge'ez and Latin names are required."
     },
+    "duplicates": {
+      "songsTitle": "Possible duplicate songs",
+      "albumsTitle": "Possible duplicate albums",
+      "match": "{percent}% match",
+      "songCount": "{count, plural, one {# song} other {# songs}}",
+      "edit": "Edit"
+    },
     "review": {
       "approve": "✓ Approve & publish",
       "reject": "✕ Reject",

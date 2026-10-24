@@ -15,6 +15,8 @@ import type {
 } from "@/lib/review";
 import { getSectionTypes } from "@/lib/sections";
 import { getLanguages } from "@/lib/languages";
+import { findSimilarAlbums, findSimilarSongs } from "@/lib/duplicates";
+import { DuplicateHints } from "@/components/admin/DuplicateHints";
 
 export default async function SubmissionDetailPage({
   params,
@@ -76,6 +78,27 @@ export default async function SubmissionDetailPage({
       skippedTitles = np.tracks.filter((tr) => !kept.has(tr)).map((tr) => tr.title);
     }
   }
+
+  // Informational duplicate hints (never block approve/reject).
+  const songHints =
+    isNew && p.title
+      ? await findSimilarSongs({ title: p.title, artistName: p.artistName ?? "", body: p.body }).catch(() => [])
+      : [];
+  const albumHints = isNewAlbum
+    ? await findSimilarAlbums({ title: np.albumTitle, artistName: np.artistName }).catch(() => [])
+    : [];
+  const trackHints = isNewAlbum
+    ? await Promise.all(
+        np.tracks.map((tr) =>
+          findSimilarSongs({
+            title: tr.title,
+            artistName: np.artistName,
+            body: tr.body,
+            limit: 3,
+          }).catch(() => []),
+        ),
+      )
+    : [];
   const proposedAlbumTitle =
     !isNew && !isNewAlbum && !isAlbum && submission.song
       ? (p.albumTitle ?? "").trim()
@@ -283,6 +306,9 @@ export default async function SubmissionDetailPage({
         )}
       </dl>
 
+      {isNew && <DuplicateHints kind="song" matches={songHints} />}
+      {isNewAlbum && <DuplicateHints kind="album" matches={albumHints} />}
+
       <div className="mt-8">
         {isNew ? (
           <div className="border border-rule p-6">
@@ -325,6 +351,7 @@ export default async function SubmissionDetailPage({
                       </div>
                     )}
                   </details>
+                  <DuplicateHints kind="song" matches={trackHints[i] ?? []} />
                 </li>
               ))}
             </ol>
