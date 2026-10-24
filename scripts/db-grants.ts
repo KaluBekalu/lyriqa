@@ -19,11 +19,18 @@ if (password.includes("'")) {
 const sqlPath = join(dirname(fileURLToPath(import.meta.url)), "db-grants.sql");
 const sql = readFileSync(sqlPath, "utf8").replaceAll("__API_PASSWORD__", password);
 
-const client = new Client({ connectionString: ownerUrl });
-await client.connect();
-try {
-  await client.query(sql);
-  console.log("db-grants: lyriqa_api_ro role and grants applied.");
-} finally {
-  await client.end();
+async function main() {
+  const client = new Client({ connectionString: ownerUrl });
+  await client.connect();
+  try {
+    await client.query(sql);
+    console.log("db-grants: lyriqa_api_ro role and grants applied.");
+  } finally {
+    await client.end();
+  }
 }
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
