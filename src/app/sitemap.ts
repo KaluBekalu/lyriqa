@@ -2,8 +2,9 @@ import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/db";
 import { absUrl } from "@/lib/site";
 
-// DB-backed; rebuild at most hourly rather than on every crawl.
-export const revalidate = 3600;
+// DB-backed, so it must render at request time: CI's build job has no
+// database, and ISR would prerender this route during `next build`.
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [songs, artists, albums, categories] = await Promise.all([
