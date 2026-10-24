@@ -6,6 +6,7 @@ export const ERROR_CODES = {
   invalidCursor: "invalid_cursor",
   validationFailed: "validation_failed",
   payloadTooLarge: "payload_too_large",
+  botCheckFailed: "bot_check_failed",
   rateLimited: "rate_limited",
   internal: "internal",
 } as const;
@@ -18,6 +19,7 @@ const STATUS: Record<ErrorCode, number> = {
   invalid_cursor: 400,
   validation_failed: 422,
   payload_too_large: 413,
+  bot_check_failed: 403,
   rate_limited: 429,
   internal: 500,
 };
@@ -29,6 +31,7 @@ const MESSAGE: Record<ErrorCode, string> = {
   invalid_cursor: "Invalid pagination cursor.",
   validation_failed: "Validation failed.",
   payload_too_large: "Request body too large.",
+  bot_check_failed: "Bot check failed.",
   rate_limited: "Too many requests.",
   internal: "Internal error.",
 };
