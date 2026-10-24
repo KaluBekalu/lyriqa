@@ -257,7 +257,7 @@ export async function approveSubmission(
           where: { id: submission.id },
           data: { status: "APPROVED", reviewedAt: new Date() },
         });
-      });
+      }, { timeout: 30_000, maxWait: 10_000 });
     } catch (e) {
       if (e instanceof LanguageResolveError) return { error: e.message };
       throw e;
