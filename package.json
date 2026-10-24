@@ -3,8 +3,13 @@
   "version": "0.1.0",
   "private": false,
   "license": "AGPL-3.0-only",
-  "repository": { "type": "git", "url": "https://github.com/KaluBekalu/lyriqa.git" },
-  "engines": { "node": ">=22" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/KaluBekalu/lyriqa.git"
+  },
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "prisma generate && next build",
@@ -13,6 +18,7 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "db:migrate": "prisma migrate deploy",
+    "db:grants": "tsx scripts/db-grants.ts",
     "db:seed": "prisma db seed"
   },
   "dependencies": {
@@ -32,8 +38,10 @@
     "@tailwindcss/turbopack": "^4",
     "@types/bcryptjs": "^2.4.6",
     "@types/node": "^20",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "pg": "^8.23.1",
     "prisma": "^7.10.1",
     "tailwindcss": "^4",
     "tsx": "^4.23.15",

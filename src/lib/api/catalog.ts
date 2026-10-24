@@ -1,6 +1,7 @@
-// PROTOTYPE — catalog service layer. All API data access lives here;
-// routes parse the request, call one function, and wrap the result.
-import { prisma } from "@/lib/db";
+// Catalog service layer. All API data access lives here; routes parse the
+// request, call one function, and wrap the result. Runs on the
+// least-privilege lyriqa_api_ro role.
+import { apiPrisma as prisma } from "@/lib/api/db";
 import { normalizeForSearch, skeleton } from "@/lib/translit";
 import { SEARCH_RESULT_LIMIT } from "./constants";
 import {

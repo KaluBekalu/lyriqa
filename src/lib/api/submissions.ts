@@ -2,7 +2,7 @@
 // the website's contribute action (src/lib/actions/submit.ts) so the existing
 // moderation flow consumes API submissions unchanged. Production adds a
 // Turnstile bot check in front of this.
-import { prisma } from "@/lib/db";
+import { apiPrisma as prisma } from "@/lib/api/db";
 import { getApprovedLanguages } from "@/lib/languages";
 import { type SubmissionFields, validateSubmission } from "@/lib/validate";
 import { PUBLIC_SONG_WHERE } from "./dto";
