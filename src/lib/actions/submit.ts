@@ -3,8 +3,14 @@
 import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/db";
-import { validateSubmission, type SubmissionFields } from "@/lib/validate";
+import {
+  validateSubmission,
+  validateAlbumCorrection,
+  validateAlbumSubmission,
+  type SubmissionFields,
+} from "@/lib/validate";
 import { getApprovedLanguages } from "@/lib/languages";
+import type { NewAlbumPayload } from "@/lib/review";
 
 // Best-effort in-memory rate limit: max 5 submissions per IP per hour.
 const hits = new Map<string, number[]>();
@@ -96,6 +102,155 @@ export async function submitContribution(
         body: f.body.trim(),
         youtubeUrl: f.youtubeUrl?.trim() || null,
       },
+    },
+  });
+
+  return { status: "ok" };
+}
+
+export async function submitAlbumCorrection(
+  _prev: SubmitState,
+  formData: FormData
+): Promise<SubmitState> {
+  const t = await getTranslations("contribute");
+  const str = (k: string) => String(formData.get(k) ?? "");
+
+  const albumSlug = str("albumSlug");
+  const album = albumSlug
+    ? await prisma.album.findUnique({ where: { slug: albumSlug } })
+    : null;
+  if (!album) {
+    return { status: "error", errors: { form: t("errors.albumNotFound") } };
+  }
+
+  const f = {
+    title: str("title"),
+    titleLatin: str("titleLatin"),
+    year: str("year"),
+    note: str("note"),
+    contributorName: str("contributorName"),
+    contributorEmail: str("contributorEmail"),
+    website: str("website"),
+  };
+
+  const h = await headers();
+  const ip =
+    h.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    h.get("x-real-ip") ??
+    "local";
+  if (process.env.NODE_ENV !== "development" && rateLimited(ip)) {
+    return { status: "error", errors: { form: t("errors.rateLimited") } };
+  }
+
+  const result = validateAlbumCorrection(f);
+  if (!result.ok) {
+    const translatedErrors: Record<string, string> = {};
+    for (const [k, v] of Object.entries(result.errors)) {
+      translatedErrors[k] = v.startsWith("errors.") ? t(v as Parameters<typeof t>[0]) : v;
+    }
+    return { status: "error", errors: translatedErrors };
+  }
+
+  const yearStr = f.year.trim();
+  await prisma.submission.create({
+    data: {
+      kind: "ALBUM_CORRECTION",
+      albumId: album.id,
+      contributorName: f.contributorName.trim() || null,
+      contributorEmail: f.contributorEmail.trim() || null,
+      payload: {
+        title: f.title.trim() || null,
+        titleLatin: f.titleLatin.trim() || null,
+        year: yearStr ? Number(yearStr) : null,
+        note: f.note.trim() || null,
+      },
+    },
+  });
+
+  return { status: "ok" };
+}
+
+function parseTrackNo(raw: string): number | null {
+  const s = raw.trim();
+  if (!/^\d{1,4}$/.test(s)) return null;
+  return Number(s);
+}
+
+export async function submitAlbumContribution(
+  _prev: SubmitState,
+  formData: FormData
+): Promise<SubmitState> {
+  const t = await getTranslations("contribute");
+  const str = (k: string) => String(formData.get(k) ?? "");
+
+  // Collect indexed fields: tracks[<i>][field]
+  const indices = new Set<number>();
+  for (const key of formData.keys()) {
+    const m = /^tracks\[(\d+)\]\[/.exec(key);
+    if (m) indices.add(Number(m[1]));
+  }
+  const sorted = [...indices].sort((a, b) => a - b).slice(0, 100);
+  const rawTracks = sorted.map((i) => ({
+    title: str(`tracks[${i}][title]`),
+    trackNo: str(`tracks[${i}][trackNo]`),
+    body: str(`tracks[${i}][body]`),
+    youtubeUrl: str(`tracks[${i}][youtubeUrl]`),
+  }));
+
+  const f = {
+    albumTitle: str("albumTitle"),
+    artistName: str("artistName"),
+    year: str("year"),
+    language: str("language"),
+    newLanguage: str("newLanguage"),
+    tracks: rawTracks,
+    contributorName: str("contributorName"),
+    contributorEmail: str("contributorEmail"),
+    rightsAffirmed: formData.get("rightsAffirmed") === "on",
+    website: str("website"),
+  };
+
+  const h = await headers();
+  const ip =
+    h.get("x-forwarded-for")?.split(",")[0]?.trim() ??
+    h.get("x-real-ip") ??
+    "local";
+  // the whole album counts as one hit
+  if (process.env.NODE_ENV !== "development" && rateLimited(ip)) {
+    return { status: "error", errors: { form: t("errors.rateLimited") } };
+  }
+
+  const approvedCodes = (await getApprovedLanguages()).map((l) => l.code);
+  const result = validateAlbumSubmission(f, approvedCodes);
+  if (!result.ok) {
+    const translatedErrors: Record<string, string> = {};
+    for (const [k, v] of Object.entries(result.errors)) {
+      translatedErrors[k] = v.startsWith("errors.") ? t(v as Parameters<typeof t>[0]) : v;
+    }
+    return { status: "error", errors: translatedErrors };
+  }
+
+  const yearStr = f.year.trim();
+  const payload: NewAlbumPayload = {
+    albumTitle: f.albumTitle.trim(),
+    artistName: f.artistName.trim(),
+    year: yearStr ? Number(yearStr) : null,
+    language: f.language,
+    newLanguage: f.language === "__new__" ? f.newLanguage.trim() || null : null,
+    tracks: rawTracks.map((tr) => ({
+      title: tr.title.trim(),
+      trackNo: parseTrackNo(tr.trackNo),
+      body: tr.body.trim(),
+      youtubeUrl: tr.youtubeUrl.trim() || null,
+    })),
+  };
+
+  await prisma.submission.create({
+    data: {
+      kind: "NEW_ALBUM",
+      contributorName: f.contributorName.trim() || null,
+      contributorEmail: f.contributorEmail.trim() || null,
+      payload,
     },
   });
 

@@ -1,0 +1,5 @@
+ALTER TYPE "SubmissionKind" ADD VALUE 'NEW_ALBUM';
+ALTER TYPE "SubmissionKind" ADD VALUE 'ALBUM_CORRECTION';
+ALTER TABLE "Submission" ADD COLUMN "albumId" TEXT;
+ALTER TABLE "Submission" ADD CONSTRAINT "Submission_albumId_fkey"
+  FOREIGN KEY ("albumId") REFERENCES "Album"("id") ON DELETE SET NULL ON UPDATE CASCADE;

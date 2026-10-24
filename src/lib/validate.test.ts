@@ -1,5 +1,11 @@
 import { describe, it, expect } from "vitest";
-import { validateSubmission, type SubmissionFields } from "./validate";
+import {
+  validateSubmission,
+  validateAlbumSubmission,
+  validateAlbumCorrection,
+  type SubmissionFields,
+  type AlbumSubmissionFields,
+} from "./validate";
 
 const APPROVED_CODES = ["am", "ti", "om"];
 
@@ -98,5 +104,117 @@ describe("validateSubmission", () => {
     );
     expect(r.ok).toBe(false);
     if (!r.ok) expect(r.errors.newLanguage).toBe("errors.newLanguageRequired");
+  });
+});
+
+const albumBase: AlbumSubmissionFields = {
+  albumTitle: "አልበም",
+  artistName: "ዘማሪ",
+  language: "am",
+  tracks: [
+    { title: "አንድ", body: "መስመር አንድ\nመስመር ሁለት" },
+    { title: "ሁለት" },
+  ],
+  rightsAffirmed: true,
+};
+
+const errsOf = (r: ReturnType<typeof validateAlbumSubmission>) =>
+  r.ok ? {} : r.errors;
+
+describe("validateAlbumSubmission", () => {
+  it("accepts a valid album (empty body ok)", () => {
+    expect(validateAlbumSubmission(albumBase, APPROVED_CODES)).toEqual({ ok: true });
+  });
+
+  it("trips honeypot", () => {
+    expect(validateAlbumSubmission({ ...albumBase, website: "x" }, APPROVED_CODES)).toEqual({
+      ok: false,
+      errors: { form: "errors.honeypot" },
+    });
+  });
+
+  it("requires albumTitle, artistName, rights", () => {
+    const e = errsOf(
+      validateAlbumSubmission(
+        { ...albumBase, albumTitle: " ", artistName: "", rightsAffirmed: false },
+        APPROVED_CODES
+      )
+    );
+    expect(e.albumTitle).toBeDefined();
+    expect(e.artistName).toBeDefined();
+    expect(e.rightsAffirmed).toBe("errors.rightsRequired");
+  });
+
+  it("rejects 0 or >30 tracks", () => {
+    expect(errsOf(validateAlbumSubmission({ ...albumBase, tracks: [] }, APPROVED_CODES)).tracksCount).toBe("errors.tracksCount");
+    const many = Array.from({ length: 31 }, (_, i) => ({ title: `t${i}` }));
+    expect(errsOf(validateAlbumSubmission({ ...albumBase, tracks: many }, APPROVED_CODES)).tracksCount).toBe("errors.tracksCount");
+  });
+
+  it("rejects duplicate titles case/whitespace-insensitively", () => {
+    const e = errsOf(
+      validateAlbumSubmission(
+        { ...albumBase, tracks: [{ title: "Song" }, { title: "  song " }] },
+        APPROVED_CODES
+      )
+    );
+    expect(e.tracksDuplicate).toBe("errors.tracksDuplicate");
+  });
+
+  it("flags short body per track", () => {
+    const e = errsOf(
+      validateAlbumSubmission(
+        { ...albumBase, tracks: [{ title: "a" }, { title: "b", body: "one line" }] },
+        APPROVED_CODES
+      )
+    );
+    expect(e["tracks.1.body"]).toBe("errors.bodyTooShort");
+    expect(e["tracks.0.body"]).toBeUndefined();
+  });
+
+  it("validates youtube and email", () => {
+    const e = errsOf(
+      validateAlbumSubmission(
+        { ...albumBase, tracks: [{ title: "a", youtubeUrl: "nope" }], contributorEmail: "bad" },
+        APPROVED_CODES
+      )
+    );
+    expect(e["tracks.0.youtubeUrl"]).toBe("errors.invalidYoutube");
+    expect(e.contributorEmail).toBe("errors.invalidEmail");
+  });
+
+  it("requires newLanguage when __new__", () => {
+    const e = errsOf(
+      validateAlbumSubmission({ ...albumBase, language: "__new__", newLanguage: " " }, APPROVED_CODES)
+    );
+    expect(e.newLanguage).toBe("errors.newLanguageRequired");
+  });
+});
+
+describe("validateAlbumCorrection", () => {
+  it("trips honeypot", () => {
+    expect(validateAlbumCorrection({ title: "x", website: "bot" })).toEqual({
+      ok: false,
+      errors: { form: "errors.honeypot" },
+    });
+  });
+
+  it("requires something proposed", () => {
+    expect(validateAlbumCorrection({ title: " " })).toEqual({
+      ok: false,
+      errors: { form: "errors.nothingProposed" },
+    });
+  });
+
+  it("rejects bad years", () => {
+    for (const year of ["abc", "1800", "2101"]) {
+      const r = validateAlbumCorrection({ year });
+      expect(r.ok ? {} : r.errors.year).toBe("errors.invalidYear");
+    }
+  });
+
+  it("accepts valid correction", () => {
+    expect(validateAlbumCorrection({ year: "2020" })).toEqual({ ok: true });
+    expect(validateAlbumCorrection({ note: "typo" })).toEqual({ ok: true });
   });
 });

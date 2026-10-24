@@ -9,6 +9,7 @@ export const metadata = { title: "Admin" };
 
 export default async function AdminDashboard() {
   const t = await getTranslations("admin.dashboard");
+  const ts = await getTranslations("admin.submissions");
 
   const [pending, songs, artists, albums, recent] = await Promise.all([
     prisma.submission.count({ where: { status: "PENDING" } }),
@@ -19,7 +20,10 @@ export default async function AdminDashboard() {
       where: { status: "PENDING" },
       orderBy: { createdAt: "asc" },
       take: 8,
-      include: { song: { select: { title: true } } },
+      include: {
+        song: { select: { title: true } },
+        album: { select: { title: true } },
+      },
     }),
   ]);
 
@@ -56,7 +60,7 @@ export default async function AdminDashboard() {
           <p className="py-8 text-sm text-muted">{t("emptyPending")}</p>
         )}
         {recent.map((s) => {
-          const p = s.payload as { title?: string };
+          const p = s.payload as { title?: string; albumTitle?: string };
           return (
             <Link
               key={s.id}
@@ -65,10 +69,22 @@ export default async function AdminDashboard() {
             >
               <span>
                 <span className="mr-2 border border-rule px-1.5 py-0.5 text-[0.65rem] uppercase text-muted">
-                  {s.kind === "NEW_SONG" ? t("kindNew") : t("kindCorrection")}
+                  {s.kind === "NEW_SONG"
+                    ? ts("kindNewSong")
+                    : s.kind === "NEW_ALBUM"
+                      ? ts("kindNewAlbum")
+                      : s.kind === "ALBUM_CORRECTION"
+                        ? ts("kindAlbumCorrection")
+                        : ts("kindCorrection")}
                 </span>
                 <span className="font-serif">
-                  {s.kind === "CORRECTION" ? s.song?.title : p.title}
+                  {s.kind === "CORRECTION"
+                    ? s.song?.title ?? ts("deleted")
+                    : s.kind === "ALBUM_CORRECTION"
+                      ? s.album?.title ?? p.title ?? ts("deleted")
+                      : s.kind === "NEW_ALBUM"
+                        ? p.albumTitle
+                        : p.title}
                 </span>
               </span>
               <span className="shrink-0 text-xs text-muted">

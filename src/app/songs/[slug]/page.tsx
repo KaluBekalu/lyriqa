@@ -132,6 +132,8 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
     }),
     getSectionTypes(),
   ]);
+  // lyric-less tracks (album submissions) get the same treatment as hidden lyrics
+  const hasLyrics = song.lyricsVisible && song.body.trim() !== "";
   const submitterName = submitterRow?.contributorName?.trim() || null;
 
   return (
@@ -191,10 +193,10 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
         </p>
 
         <div className="mt-6">
-          <SongActions slug={song.slug} presentable={song.lyricsVisible} />
+          <SongActions slug={song.slug} presentable={hasLyrics} />
         </div>
 
-        {song.lyricsVisible ? (
+        {hasLyrics ? (
           <>
             <div className="mt-8">
               <LyricsBody body={song.body} types={sectionTypes} />
@@ -265,7 +267,8 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
                 {track.slug === song.slug ? (
                   <span className="font-serif text-accent">{track.title}</span>
                 ) : (
-                  <SongPeek slug={track.slug}>
+                  // w-fit: WebKit sizes this flex item at min-content otherwise, wrapping titles at every space
+                  <SongPeek slug={track.slug} className="w-fit">
                   <Link
                     href={`/songs/${track.slug}`}
                     className="font-serif group-hover:text-accent after:absolute after:inset-0 after:content-['']"

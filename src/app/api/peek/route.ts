@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
   });
   if (!song) return NextResponse.json({ error: "not found" }, { status: 404 });
 
-  if (!song.lyricsVisible) {
+  if (!song.lyricsVisible || !song.body.trim()) {
     return NextResponse.json({
       title: song.title,
       artistName: song.artist.name,

@@ -8,6 +8,7 @@ const HREFS = [
   { href: "/admin", exact: true, key: "dashboard" },
   { href: "/admin/submissions", exact: false, key: "submissions" },
   { href: "/admin/songs", exact: false, key: "songs" },
+  { href: "/admin/albums", exact: false, key: "albums" },
   { href: "/admin/artists", exact: false, key: "artists" },
   { href: "/admin/categories", exact: false, key: "categories" },
   { href: "/admin/languages", exact: false, key: "languages" },

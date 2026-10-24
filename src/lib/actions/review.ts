@@ -5,13 +5,19 @@ import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import { requireAdmin } from "@/lib/auth";
+import { findOrCreateAlbum } from "@/lib/albums";
 import {
   buildNewSongData,
+  buildNewAlbumData,
+  tracksToCreate,
   mergeCorrection,
+  mergeAlbumCorrection,
   uniqueSlug,
   slugify,
   type NewSongPayload,
+  type NewAlbumPayload,
   type CorrectionPayload,
+  type AlbumCorrectionPayload,
 } from "@/lib/review";
 
 export type CrudResult = { ok?: true; error?: string };
@@ -157,18 +163,10 @@ export async function approveSubmission(
 
         let albumId: string | null = null;
         if (d.albumSlug && p.albumTitle) {
-          let album = await tx.album.findUnique({
-            where: { slug: d.albumSlug },
+          const album = await findOrCreateAlbum(tx, {
+            title: p.albumTitle.trim(),
+            artistId: artist.id,
           });
-          if (!album) {
-            album = await tx.album.create({
-              data: {
-                slug: d.albumSlug,
-                title: p.albumTitle.trim(),
-                artistId: artist.id,
-              },
-            });
-          }
           albumId = album.id;
         }
 
@@ -196,6 +194,88 @@ export async function approveSubmission(
       if (e instanceof LanguageResolveError) return { error: e.message };
       throw e;
     }
+  } else if (submission.kind === "NEW_ALBUM") {
+    const p = submission.payload as unknown as NewAlbumPayload;
+    const d = buildNewAlbumData(p);
+    const fd = formData ?? new FormData();
+    try {
+      await prisma.$transaction(async (tx) => {
+        const langResult = await resolveLanguageId(p.language ?? "am", fd, tx);
+        if ("error" in langResult)
+          throw new LanguageResolveError(langResult.error);
+        const languageId = langResult.id;
+
+        let artist = await tx.artist.findUnique({
+          where: { slug: d.artistSlug },
+        });
+        if (!artist) {
+          artist = await tx.artist.create({
+            data: {
+              slug: d.artistSlug,
+              name: p.artistName.trim(),
+              nameLatin: d.artistSlug.replace(/-/g, " "),
+            },
+          });
+        }
+
+        const album = await findOrCreateAlbum(tx, {
+          title: p.albumTitle.trim(),
+          artistId: artist.id,
+          year: p.year ?? null,
+        });
+
+        let tracks = d.tracks;
+        if (!album.created) {
+          const existing = await tx.song.findMany({
+            where: { albumId: album.id },
+            select: { title: true },
+          });
+          tracks = tracksToCreate(
+            existing.map((s) => s.title),
+            d.tracks.map((t) => ({ ...t, title: t.song.title })),
+          );
+        }
+
+        for (const tr of tracks) {
+          const slug = await uniqueSlug(tr.songSlug, async (s) =>
+            Boolean(await tx.song.findUnique({ where: { slug: s } })),
+          );
+          await tx.song.create({
+            data: {
+              slug,
+              ...tr.song,
+              searchText: tr.searchText,
+              languageId,
+              artistId: artist.id,
+              albumId: album.id,
+              lyricsVisible: true,
+            },
+          });
+        }
+
+        await tx.submission.update({
+          where: { id: submission.id },
+          data: { status: "APPROVED", reviewedAt: new Date() },
+        });
+      }, { timeout: 30_000, maxWait: 10_000 });
+    } catch (e) {
+      if (e instanceof LanguageResolveError) return { error: e.message };
+      throw e;
+    }
+  } else if (submission.kind === "ALBUM_CORRECTION") {
+    const album = submission.albumId
+      ? await prisma.album.findUnique({ where: { id: submission.albumId } })
+      : null;
+    if (!album) return { error: "Original album no longer exists." };
+    const p = submission.payload as unknown as AlbumCorrectionPayload;
+    const merged = mergeAlbumCorrection(album, p);
+    await prisma.$transaction([
+      prisma.album.update({ where: { id: album.id }, data: merged }),
+      prisma.submission.update({
+        where: { id: submission.id },
+        data: { status: "APPROVED", reviewedAt: new Date() },
+      }),
+    ]);
   } else {
     // CORRECTION
     if (!submission.song) return { error: "Original song no longer exists." };
@@ -229,16 +309,61 @@ export async function approveSubmission(
       ...(languageId ? { languageId } : {}),
     };
 
-    await prisma.$transaction([
-      prisma.song.update({
-        where: { id: submission.song.id },
-        data: updateData,
-      }),
-      prisma.submission.update({
-        where: { id: submission.id },
-        data: { status: "APPROVED", reviewedAt: new Date() },
-      }),
-    ]);
+    const applyAlbum = formData?.get("applyAlbum") === "on";
+    if (!applyAlbum) {
+      await prisma.$transaction([
+        prisma.song.update({
+          where: { id: submission.song.id },
+          data: updateData,
+        }),
+        prisma.submission.update({
+          where: { id: submission.id },
+          data: { status: "APPROVED", reviewedAt: new Date() },
+        }),
+      ]);
+    } else {
+      const song = submission.song;
+      const albumAction = formData?.get("albumAction");
+      const chosenId = String(formData?.get("albumId") ?? "").trim();
+      const proposedTitle = (p.albumTitle ?? "").trim();
+      try {
+        await prisma.$transaction(
+          async (tx) => {
+            let albumId: string;
+            if (albumAction === "match") {
+              const existing = chosenId
+                ? await tx.album.findUnique({ where: { id: chosenId } })
+                : null;
+              if (!existing || existing.artistId !== song.artistId)
+                throw new LanguageResolveError("Selected album not found.");
+              albumId = existing.id;
+            } else if (albumAction === "create") {
+              if (!proposedTitle)
+                throw new LanguageResolveError("Album title is required.");
+              const created = await findOrCreateAlbum(tx, {
+                title: proposedTitle,
+                artistId: song.artistId,
+              });
+              albumId = created.id;
+            } else {
+              throw new LanguageResolveError("Choose an album action.");
+            }
+            await tx.song.update({
+              where: { id: song.id },
+              data: { ...updateData, albumId },
+            });
+            await tx.submission.update({
+              where: { id: submission.id },
+              data: { status: "APPROVED", reviewedAt: new Date() },
+            });
+          },
+          { timeout: 30_000, maxWait: 10_000 },
+        );
+      } catch (e) {
+        if (e instanceof LanguageResolveError) return { error: e.message };
+        throw e;
+      }
+    }
   }
 
   revalidatePath("/", "layout");
