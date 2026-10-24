@@ -96,15 +96,17 @@ paths:
         IP, shared with the website contribute form (429 + Retry-After).
         kind must be exactly NEW_SONG or CORRECTION, and a CORRECTION
         requires songSlug. Validation errors return 422 with error.fields.
-        Nothing publishes without admin review. Production adds a Turnstile
-        bot-check token.
+        Nothing publishes without admin review. turnstileToken is a
+        single-use Cloudflare Turnstile token from the app's widget;
+        missing or invalid tokens are rejected with 403 bot_check_failed.
       requestBody:
         content:
           application/json:
             schema:
               type: object
-              required: [kind, title, artistName, language, body]
+              required: [kind, title, artistName, language, body, turnstileToken]
               properties:
+                turnstileToken: { type: string, description: Cloudflare Turnstile token (single-use) }
                 kind: { type: string, enum: [NEW_SONG, CORRECTION] }
                 title: { type: string }
                 artistName: { type: string }
@@ -119,6 +121,7 @@ paths:
                 songSlug: { type: string, description: Target song for corrections }
       responses:
         "201": { description: "{data: {id, accepted: true}}" }
+        "403": { description: bot_check_failed }
         "413": { description: payload_too_large }
         "422": { description: validation_failed with error.fields }
         "429": { description: rate_limited }

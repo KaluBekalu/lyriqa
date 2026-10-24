@@ -2,8 +2,10 @@ import { readJsonWithLimit } from "@/lib/api/body";
 import { MAX_SUBMISSION_BYTES } from "@/lib/api/constants";
 import { apiError, ERROR_CODES, invalidRequest } from "@/lib/api/errors";
 import { parseSlug } from "@/lib/api/params";
+import { clientIp } from "@/lib/api/ratelimit";
 import { ok, withApi } from "@/lib/api/respond";
 import { createSubmission, type SubmissionInput } from "@/lib/api/submissions";
+import { verifyTurnstile } from "@/lib/api/turnstile";
 
 export const POST = withApi(
   async (req) => {
@@ -16,6 +18,11 @@ export const POST = withApi(
     // nothing is written.
     if (str("website").trim() !== "") {
       return ok({ accepted: true }, { status: 201 });
+    }
+
+    // Bot check: a single-use Turnstile token issued to the app's widget.
+    if (!(await verifyTurnstile(str("turnstileToken"), clientIp(req)))) {
+      throw apiError(ERROR_CODES.botCheckFailed);
     }
 
     if (b.kind !== "NEW_SONG" && b.kind !== "CORRECTION") {

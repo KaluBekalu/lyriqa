@@ -14,6 +14,8 @@ const FIELDS = {
   language: "am",
   body: "lyric text",
   rightsAffirmed: true,
+  // Without TURNSTILE_SECRET (tests), only this literal token verifies.
+  turnstileToken: "test-token",
 };
 
 function post(body: unknown, headers: Record<string, string> = {}) {
@@ -59,6 +61,23 @@ describe("POST /api/v1/submissions", () => {
       routeCtx()
     );
     expect(res.status).toBe(413);
+    expect(createSubmission).not.toHaveBeenCalled();
+  });
+
+  it("rejects a missing bot-check token with 403", async () => {
+    const { turnstileToken: _omitted, ...rest } = FIELDS;
+    const res = await POST(post(rest), routeCtx());
+    expect(res.status).toBe(403);
+    expect((await res.json()).error.code).toBe("bot_check_failed");
+    expect(createSubmission).not.toHaveBeenCalled();
+  });
+
+  it("rejects an invalid bot-check token with 403", async () => {
+    const res = await POST(
+      post({ ...FIELDS, turnstileToken: "forged" }),
+      routeCtx()
+    );
+    expect(res.status).toBe(403);
     expect(createSubmission).not.toHaveBeenCalled();
   });
 
