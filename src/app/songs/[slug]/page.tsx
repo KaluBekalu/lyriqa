@@ -64,6 +64,8 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
     }),
     getSectionTypes(),
   ]);
+  // lyric-less tracks (album submissions) get the same treatment as hidden lyrics
+  const hasLyrics = song.lyricsVisible && song.body.trim() !== "";
   const submitterName = submitterRow?.contributorName?.trim() || null;
 
   return (
@@ -122,10 +124,10 @@ export default async function SongPage({ params }: PageProps<"/songs/[slug]">) {
         </p>
 
         <div className="mt-6">
-          <SongActions slug={song.slug} presentable={song.lyricsVisible} />
+          <SongActions slug={song.slug} presentable={hasLyrics} />
         </div>
 
-        {song.lyricsVisible ? (
+        {hasLyrics ? (
           <>
             <div className="mt-8">
               <LyricsBody body={song.body} types={sectionTypes} />

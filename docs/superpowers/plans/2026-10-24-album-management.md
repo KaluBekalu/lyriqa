@@ -282,3 +282,7 @@ export function rankMatches<T extends { score: number }>(rows: T[], threshold?: 
 - [ ] **Step 3: Implement** `duplicates.ts` + `DuplicateHints` + review-page wiring + i18n.
 - [ ] **Step 4: Run** `npm run typecheck && npm test && npm run build` — PASS.
 - [ ] **Step 5: Commit** — `feat: possible-duplicate hints on submission review`
+
+## Merge note
+
+`src/app/sitemap.ts` does not exist on this branch (it lives on the unmerged `feat/seo-optimization` branch). Sitemap must exclude `body = ''` songs — apply when this branch meets `feat/seo-optimization`. Likewise, if that branch emits JSON-LD `lyrics`, omit the property for empty bodies.
