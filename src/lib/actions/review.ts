@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import { requireAdmin } from "@/lib/auth";
+import { findOrCreateAlbum } from "@/lib/albums";
 import {
   buildNewSongData,
   mergeCorrection,
@@ -157,18 +158,10 @@ export async function approveSubmission(
 
         let albumId: string | null = null;
         if (d.albumSlug && p.albumTitle) {
-          let album = await tx.album.findUnique({
-            where: { slug: d.albumSlug },
+          const album = await findOrCreateAlbum(tx, {
+            title: p.albumTitle.trim(),
+            artistId: artist.id,
           });
-          if (!album) {
-            album = await tx.album.create({
-              data: {
-                slug: d.albumSlug,
-                title: p.albumTitle.trim(),
-                artistId: artist.id,
-              },
-            });
-          }
           albumId = album.id;
         }
 
