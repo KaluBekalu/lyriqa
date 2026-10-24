@@ -3,8 +3,8 @@ import { getTranslations } from "next-intl/server";
 import type { AlbumMatch, SongMatch } from "@/lib/duplicates";
 
 type Props =
-  | { kind: "song"; matches: SongMatch[]; compact?: boolean }
-  | { kind: "album"; matches: AlbumMatch[]; compact?: boolean };
+  | { kind: "song"; matches: SongMatch[] }
+  | { kind: "album"; matches: AlbumMatch[] };
 
 /** Informational list of possible existing duplicates. Renders nothing when
  *  there are no matches. Never affects the approve/reject flow. */

@@ -42,6 +42,15 @@ export function rankMatches<T extends { score: number }>(
     .map(({ row }) => row);
 }
 
+/** Resolve with `fallback` if `p` hasn't settled within `ms`. */
+export function withTimeout<T>(p: Promise<T>, ms: number, fallback: T): Promise<T> {
+  let timer: ReturnType<typeof setTimeout>;
+  const timeout = new Promise<T>((resolve) => {
+    timer = setTimeout(() => resolve(fallback), ms);
+  });
+  return Promise.race([p, timeout]).finally(() => clearTimeout(timer));
+}
+
 type SongRow = Omit<SongMatch, "score"> & { score: number };
 type AlbumRow = Omit<AlbumMatch, "score"> & { score: number };
 

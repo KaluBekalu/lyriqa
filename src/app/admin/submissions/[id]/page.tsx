@@ -15,7 +15,13 @@ import type {
 } from "@/lib/review";
 import { getSectionTypes } from "@/lib/sections";
 import { getLanguages } from "@/lib/languages";
-import { findSimilarAlbums, findSimilarSongs } from "@/lib/duplicates";
+import {
+  findSimilarAlbums,
+  findSimilarSongs,
+  withTimeout,
+  type AlbumMatch,
+  type SongMatch,
+} from "@/lib/duplicates";
 import { DuplicateHints } from "@/components/admin/DuplicateHints";
 
 export default async function SubmissionDetailPage({
@@ -79,26 +85,46 @@ export default async function SubmissionDetailPage({
     }
   }
 
-  // Informational duplicate hints (never block approve/reject).
-  const songHints =
+  // Informational duplicate hints: never block or break review. Each fetch is
+  // time-bounded and falls back to [] on error/timeout; all run concurrently.
+  const HINT_MS = 3000;
+  const [songHints, albumHints, trackHints] = await Promise.all([
     isNew && p.title
-      ? await findSimilarSongs({ title: p.title, artistName: p.artistName ?? "", body: p.body }).catch(() => [])
-      : [];
-  const albumHints = isNewAlbum
-    ? await findSimilarAlbums({ title: np.albumTitle, artistName: np.artistName }).catch(() => [])
-    : [];
-  const trackHints = isNewAlbum
-    ? await Promise.all(
-        np.tracks.map((tr) =>
-          findSimilarSongs({
-            title: tr.title,
-            artistName: np.artistName,
-            body: tr.body,
-            limit: 3,
-          }).catch(() => []),
-        ),
-      )
-    : [];
+      ? withTimeout(
+          // An empty artist just disables the artist-match bonus.
+          findSimilarSongs({ title: p.title, artistName: p.artistName ?? "", body: p.body }).catch(
+            () => [] as SongMatch[],
+          ),
+          HINT_MS,
+          [] as SongMatch[],
+        )
+      : Promise.resolve([] as SongMatch[]),
+    isNewAlbum
+      ? withTimeout(
+          findSimilarAlbums({ title: np.albumTitle, artistName: np.artistName }).catch(
+            () => [] as AlbumMatch[],
+          ),
+          HINT_MS,
+          [] as AlbumMatch[],
+        )
+      : Promise.resolve([] as AlbumMatch[]),
+    isNewAlbum
+      ? Promise.all(
+          np.tracks.map((tr) =>
+            withTimeout(
+              findSimilarSongs({
+                title: tr.title,
+                artistName: np.artistName,
+                body: tr.body,
+                limit: 3,
+              }).catch(() => [] as SongMatch[]),
+              HINT_MS,
+              [] as SongMatch[],
+            ),
+          ),
+        )
+      : Promise.resolve([] as SongMatch[][]),
+  ]);
   const proposedAlbumTitle =
     !isNew && !isNewAlbum && !isAlbum && submission.song
       ? (p.albumTitle ?? "").trim()
