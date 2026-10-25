@@ -56,3 +56,12 @@ graphify-out/
 
 # superpowers execution ledgers (local tooling only)
 .superpowers/
+
+# mobile app (own npm project)
+mobile/node_modules/
+mobile/.expo/
+mobile/.env
+mobile/.env.local
+mobile/dist/
+mobile/ios/
+mobile/android/
