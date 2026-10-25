@@ -58,7 +58,7 @@ describe("app catalogs", () => {
       "tabs.search", "tabs.browse", "tabs.library", "tabs.settings",
       "search.placeholder", "search.empty", "search.busy", "search.offline", "search.recent", "search.favorites",
       "song.lyricsUnavailable", "song.watchOnYouTube", "song.source", "song.suggestCorrection", "song.share",
-      "reader.textSize", "reader.font", "reader.keepAwake", "reader.favorite",
+      "reader.textSize", "reader.font", "reader.darkMode", "reader.lightMode", "reader.favorite",
       "browse.singers", "browse.choirs", "browse.albums", "browse.categories", "browse.allSongs", "browse.byLanguage", "browse.filter",
       "library.favorites", "library.recents", "library.empty",
       "settings.language", "settings.system", "settings.font", "settings.textSize", "settings.keepAwake",

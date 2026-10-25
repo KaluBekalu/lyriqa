@@ -47,10 +47,13 @@ describe("ReaderToolbar", () => {
     expect(useSettings.getState().font).toBe("sadiss");
   });
 
-  it("keep-awake toggle flips the setting", async () => {
+  it("theme toggle switches to the opposite of the current appearance", async () => {
     await renderWithProviders(<ReaderToolbar song={songDetail} />);
-    await fireEvent.press(screen.getByLabelText(appEn.reader.keepAwake));
-    expect(useSettings.getState().keepAwake).toBe(false);
+    // "system" resolves to light in tests, so the first tap goes dark.
+    await fireEvent.press(screen.getByLabelText(appEn.reader.darkMode));
+    expect(useSettings.getState().theme).toBe("dark");
+    await fireEvent.press(screen.getByLabelText(appEn.reader.lightMode));
+    expect(useSettings.getState().theme).toBe("light");
   });
 
   it("share sends the web URL", async () => {
