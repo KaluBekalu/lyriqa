@@ -7,7 +7,8 @@ import type { Page } from "@/api/catalog";
 export function usePagedList<T>(queryKey: QueryKey, fetchPage: (cursor?: string) => Promise<Page<T>>) {
   const query = useInfiniteQuery({
     queryKey,
-    queryFn: ({ pageParam }) => fetchPage(pageParam),
+    // A rehydrated first page carries `null` (JSON has no undefined); treat it as "no cursor".
+    queryFn: ({ pageParam }) => fetchPage(pageParam ?? undefined),
     initialPageParam: undefined as string | undefined,
     getNextPageParam: (last) => last.nextCursor ?? undefined,
   });

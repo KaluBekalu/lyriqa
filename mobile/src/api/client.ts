@@ -21,12 +21,13 @@ export class ApiError extends Error {
   }
 }
 
-export type QueryParams = Record<string, string | number | undefined>;
+export type QueryParams = Record<string, string | number | null | undefined>;
 
 function buildUrl(path: string, params?: QueryParams): string {
   const sp = new URLSearchParams();
   for (const [k, v] of Object.entries(params ?? {})) {
-    if (v !== undefined) sp.set(k, String(v));
+    // null arrives from JSON-rehydrated cache state (undefined → null); never send it.
+    if (v !== undefined && v !== null) sp.set(k, String(v));
   }
   const qs = sp.toString();
   return `${API_BASE}${path}${qs ? `?${qs}` : ""}`;

@@ -46,7 +46,7 @@ export function HomeScreen() {
               <SearchField value={text} onChangeText={setText} placeholder={t("web:search.placeholder")} autoFocus />
             </View>
             <Pressable onPress={closeSearch} accessibilityRole="button" accessibilityLabel={t("common.back")} hitSlop={8} style={styles.cancel}>
-              <Text style={styles.cancelText}>{t("web:common.cancel")}</Text>
+              <Text style={styles.cancelText}>{t("web:common.back")}</Text>
             </Pressable>
           </View>
           <SearchResults

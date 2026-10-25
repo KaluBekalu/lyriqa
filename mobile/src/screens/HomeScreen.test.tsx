@@ -129,7 +129,7 @@ describe("HomeScreen (browse)", () => {
     await waitFor(() => expect(search).toHaveBeenCalledWith("eyu"));
     expect(await screen.findByText(webEn.search.headingArtists)).toBeTruthy();
     expect(screen.queryByText(webEn.home.recentTitle)).toBeNull();
-    await fireEvent.press(screen.getByText(webEn.common.cancel));
+    await fireEvent.press(screen.getByText(webEn.common.back));
     expect(await screen.findByText(webEn.home.recentTitle)).toBeTruthy();
     expect(screen.queryByPlaceholderText(webEn.search.placeholder)).toBeNull();
   });

@@ -18,9 +18,9 @@ describe("apiGet", () => {
     await expect(apiGet("/x")).resolves.toEqual({ data: { ok: true }, meta: { nextCursor: "c" } });
   });
 
-  it("sends the client header and drops undefined params", async () => {
+  it("sends the client header and drops undefined and null params", async () => {
     fetchMock.mockResolvedValue(jsonResponse({ data: [] }));
-    await apiGet("/songs", { limit: 20, artist: undefined });
+    await apiGet("/songs", { limit: 20, artist: undefined, cursor: null });
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(url).toBe(`${API_BASE}/songs?limit=20`);
     const headers = new Headers(init.headers);

@@ -13,7 +13,13 @@ type Props<K extends string> = {
 /** Horizontal row of the web's square filter pills; the active one is inverted (ink on ink). */
 export function ChipRow<K extends string>({ options, value, onChange }: Props<K>) {
   return (
-    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row} keyboardShouldPersistTaps="handled">
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={styles.scroll}
+      contentContainerStyle={styles.row}
+      keyboardShouldPersistTaps="handled"
+    >
       {options.map((o) => {
         const active = o.key === value;
         return (
@@ -33,7 +39,9 @@ export function ChipRow<K extends string>({ options, value, onChange }: Props<K>
 }
 
 const styles = StyleSheet.create({
-  row: { gap: space.sm, paddingHorizontal: space.lg, paddingBottom: space.sm },
+  // flexGrow 0: a horizontal ScrollView in a column otherwise stretches to fill the screen.
+  scroll: { flexGrow: 0 },
+  row: { gap: space.sm, paddingHorizontal: space.lg, paddingBottom: space.sm, alignItems: "center" },
   chip: { borderWidth: 1.5, borderColor: colors.ink, paddingHorizontal: space.md, paddingVertical: space.xs, backgroundColor: colors.paper },
   active: { backgroundColor: colors.ink },
   label: { fontFamily: fontFamilies.uiMedium, fontSize: 13, color: colors.ink },
