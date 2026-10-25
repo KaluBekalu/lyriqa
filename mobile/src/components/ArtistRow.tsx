@@ -5,6 +5,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/theme/styles";
 
 import { InitialTile } from "./InitialTile";
+import { ScriptText } from "./ScriptText";
 
 type Props = {
   artist: ArtistSummary;
@@ -28,7 +29,7 @@ export function ArtistRow({ artist, onPress, tile }: Props) {
     >
       {tile ? <InitialTile slug={artist.slug} name={artist.name} testID={`tile-${artist.slug}`} /> : null}
       <View style={[t.layout.titleLine, local.main]}>
-        <Text style={t.text.itemTitle}>{artist.name}</Text>
+        <ScriptText kind="serifBold" style={t.text.itemTitle}>{artist.name}</ScriptText>
         {!tile && artist.nameLatin !== artist.name ? <Text style={t.text.latin}>{artist.nameLatin}</Text> : null}
         {!tile && artist.type === "CHOIR" ? <Text style={t.text.badge}>{tr("web:artistsPage.choirBadge")}</Text> : null}
       </View>

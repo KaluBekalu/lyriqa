@@ -11,6 +11,8 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { readerFontFamily } from "@/theme/fonts";
 import { space, useTheme } from "@/theme/styles";
+
+import { ScriptText } from "./ScriptText";
 import { type as typeScale, type ReaderFont } from "@/theme/tokens";
 
 type Props = {
@@ -40,7 +42,6 @@ export function LyricsView({ body, font, textScale, types = STATIC_SECTION_TYPES
       {sections.map(({ s, d }, i) => {
         if (s.lines.length === 0 && !d.label) return null;
         const lineStyle = {
-          fontFamily: readerFontFamily(font, d.bold),
           fontSize,
           lineHeight: fontSize * LINE_HEIGHT,
           color: t.colors.ink,
@@ -59,9 +60,9 @@ export function LyricsView({ body, font, textScale, types = STATIC_SECTION_TYPES
               </Text>
             ) : null}
             {s.lines.map((line, j) => (
-              <Text key={j} testID="lyric-line" style={lineStyle} maxFontSizeMultiplier={MAX_FONT_SCALE}>
+              <ScriptText key={j} kind={d.bold ? "serifBold" : "serif"} face={readerFontFamily(font, d.bold)} testID="lyric-line" style={lineStyle} maxFontSizeMultiplier={MAX_FONT_SCALE}>
                 {line}
-              </Text>
+              </ScriptText>
             ))}
           </View>
         );

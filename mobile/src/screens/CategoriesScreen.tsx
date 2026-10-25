@@ -7,6 +7,7 @@ import { listCategoryGroups } from "@/api/catalog";
 import { qk } from "@/api/keys";
 import { ErrorState } from "@/components/ErrorState";
 import { ListScreen } from "@/components/ListScreen";
+import { ScriptText } from "@/components/ScriptText";
 import { space, useTheme } from "@/theme/styles";
 
 /** The web /categories page: grouped, boxed theme cards with hard shadows. */
@@ -25,7 +26,7 @@ export function CategoriesScreen() {
             .filter((g) => g.categories.length > 0)
             .map((g) => (
               <View key={g.slug}>
-                <Text style={t.text.sectionTitle}>{g.name}</Text>
+                <ScriptText kind="serifBold" style={t.text.sectionTitle}>{g.name}</ScriptText>
                 <Text style={[t.text.kickerSmall, local.groupLatin]}>{g.nameLatin}</Text>
                 <View style={local.grid}>
                   {g.categories.map((c) => (
@@ -35,7 +36,7 @@ export function CategoriesScreen() {
                       accessibilityRole="button"
                       style={({ pressed }) => [t.control.card, local.card, pressed && t.layout.rowPressed]}
                     >
-                      <Text style={t.text.sectionTitle}>{c.name}</Text>
+                      <ScriptText kind="serifBold" style={t.text.sectionTitle}>{c.name}</ScriptText>
                       <Text style={t.text.kickerSmall}>{c.nameLatin}</Text>
                       <Text style={[t.text.small, local.count]}>{tr("web:categoriesPage.songCount", { count: c.songCount })}</Text>
                     </Pressable>

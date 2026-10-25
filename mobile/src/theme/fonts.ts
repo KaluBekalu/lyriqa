@@ -1,7 +1,9 @@
+import { Inter_400Regular, Inter_500Medium } from "@expo-google-fonts/inter";
 import {
   NotoSansEthiopic_400Regular,
   NotoSansEthiopic_500Medium,
 } from "@expo-google-fonts/noto-sans-ethiopic";
+import { SourceSerif4_400Regular, SourceSerif4_700Bold } from "@expo-google-fonts/source-serif-4";
 import { useFonts } from "expo-font";
 
 import { useSettings } from "@/store/settings";
@@ -18,6 +20,31 @@ export const READER_FONTS: readonly { id: ReaderFont; label: string; sub: string
 export function readerFontFamily(font: ReaderFont, bold = false): string {
   if (font === "menbere") return bold ? fontFamilies.menbereBold : fontFamilies.menbere;
   return fontFamilies[font];
+}
+
+const ETHIOPIC = /[\u1200-\u137f\u1380-\u139f\u2d80-\u2ddf\uab00-\uab2f]/;
+
+/** True when the string has any Ge'ez-script character. */
+export function hasEthiopic(text: string): boolean {
+  return ETHIOPIC.test(text);
+}
+
+export type ScriptRun = { text: string; latin: boolean };
+
+/**
+ * Splits a string into Ge'ez and non-Ge'ez runs so each can take its own
+ * face (RN has no unicode-range). Digits, punctuation and spaces go with the
+ * Latin face, as on the web. Pure-Ethiopic strings come back as one run.
+ */
+export function scriptRuns(text: string): ScriptRun[] {
+  const runs: ScriptRun[] = [];
+  for (const ch of text) {
+    const latin = !ETHIOPIC.test(ch);
+    const last = runs[runs.length - 1];
+    if (last && last.latin === latin) last.text += ch;
+    else runs.push({ text: ch, latin });
+  }
+  return runs;
 }
 
 /**
@@ -38,6 +65,10 @@ export function useAppFonts(): boolean {
     [fontFamilies.brana]: require("../../assets/fonts/Brana.ttf"),
     NotoSansEthiopic_400Regular,
     NotoSansEthiopic_500Medium,
+    Inter_400Regular,
+    Inter_500Medium,
+    SourceSerif4_400Regular,
+    SourceSerif4_700Bold,
   });
   return loaded;
 }

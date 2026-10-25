@@ -3,6 +3,8 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useTheme } from "@/theme/styles";
 
+import { ScriptText } from "./ScriptText";
+
 type Props = { album: AlbumSummary; onPress: (album: AlbumSummary) => void };
 
 export function AlbumRow({ album, onPress }: Props) {
@@ -15,9 +17,9 @@ export function AlbumRow({ album, onPress }: Props) {
       accessibilityRole="button"
     >
       <View style={local.main}>
-        <Text style={t.text.itemTitle} numberOfLines={1}>
+        <ScriptText kind="serifBold" style={t.text.itemTitle} numberOfLines={1}>
           {album.title}
-        </Text>
+        </ScriptText>
         <Text style={t.text.latin} numberOfLines={1}>
           {sub}
         </Text>

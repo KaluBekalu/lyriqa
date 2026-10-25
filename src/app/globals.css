@@ -53,8 +53,8 @@ html[data-font="brana"] {
   --color-green: var(--green);
   --color-indigo: var(--indigo);
   --color-rule: var(--rule);
-  --font-sans: var(--font-ethiopic-sans), system-ui, sans-serif;
-  --font-serif: var(--reader-font), var(--font-ethiopic-serif), Georgia, serif;
+  --font-sans: var(--font-latin-sans), var(--font-ethiopic-sans), system-ui, sans-serif;
+  --font-serif: var(--font-latin-serif), var(--reader-font), var(--font-ethiopic-serif), Georgia, serif;
 }
 
 html {

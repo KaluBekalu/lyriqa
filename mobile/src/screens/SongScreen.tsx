@@ -12,6 +12,7 @@ import { ErrorState } from "@/components/ErrorState";
 import { LyricsView } from "@/components/LyricsView";
 import { ReaderToolbar } from "@/components/ReaderToolbar";
 import { Rule } from "@/components/Rule";
+import { ScriptText } from "@/components/ScriptText";
 import { useSong } from "@/hooks/useSong";
 import { correctionWebUrl, hostOf } from "@/lib/links";
 import { useRecents } from "@/store/recents";
@@ -38,7 +39,7 @@ export function SongScreen() {
         <ActivityIndicator color={t.colors.accent} style={local.spinner} />
       ) : error && !data ? (
         error instanceof ApiError && error.status === 404 ? (
-          <Text style={[t.text.pageTitle, local.notFound]}>{tr("common.notFound")}</Text>
+          <ScriptText kind="serifBold" style={[t.text.pageTitle, local.notFound]}>{tr("common.notFound")}</ScriptText>
         ) : (
           <ErrorState error={error} onRetry={() => refetch()} />
         )
@@ -62,17 +63,17 @@ function SongBody({ song }: { song: SongDetail }) {
   const textScale = useSettings((s) => s.textScale);
   return (
     <ScrollView contentContainerStyle={local.content}>
-      <Text style={t.text.pageTitle} maxFontSizeMultiplier={1.5}>
+      <ScriptText kind="serifBold" style={t.text.pageTitle} maxFontSizeMultiplier={1.5}>
         {song.title}
-      </Text>
-      {song.titleLatin ? <Text style={t.text.bodyMuted}>{song.titleLatin}</Text> : null}
+      </ScriptText>
+      {song.titleLatin ? <ScriptText kind="ui" style={t.text.bodyMuted}>{song.titleLatin}</ScriptText> : null}
       <View style={[t.layout.titleLine, local.metaRow]}>
         <Pressable onPress={() => router.push(`/artists/${song.artist.slug}`)} accessibilityRole="link">
-          <Text style={t.text.link}>{song.artist.name}</Text>
+          <ScriptText kind="uiMedium" style={t.text.link}>{song.artist.name}</ScriptText>
         </Pressable>
         {song.album ? (
           <Pressable onPress={() => router.push(`/albums/${song.album!.slug}`)} accessibilityRole="link">
-            <Text style={t.text.meta}> · {song.album.title}</Text>
+            <ScriptText kind="ui" style={t.text.meta}>{` · ${song.album.title}`}</ScriptText>
           </Pressable>
         ) : null}
       </View>
