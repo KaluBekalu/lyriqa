@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { PAGE_DEFAULT, PAGE_MAX } from "./constants";
 import { ApiError } from "./errors";
 import {
+  artistTypeFilter,
   dateCursor,
   encodeCursor,
   parseCursor,
@@ -11,6 +12,23 @@ import {
 } from "./params";
 
 const sp = (query: string) => new URLSearchParams(query);
+
+describe("artistTypeFilter", () => {
+  it("returns the enum value when valid", () => {
+    expect(artistTypeFilter(sp("type=CHOIR"))).toBe("CHOIR");
+    expect(artistTypeFilter(sp("type=SINGER"))).toBe("SINGER");
+  });
+
+  it("returns undefined when absent", () => {
+    expect(artistTypeFilter(sp(""))).toBeUndefined();
+  });
+
+  it("rejects lowercase, empty and unknown values", () => {
+    for (const q of ["type=choir", "type=", "type=BAND"]) {
+      expect(() => artistTypeFilter(sp(q))).toThrowError(ApiError);
+    }
+  });
+});
 
 describe("parseLimit", () => {
   it("defaults when absent", () => {

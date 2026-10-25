@@ -46,6 +46,7 @@ paths:
       parameters:
         - { name: limit, in: query, schema: { type: integer, maximum: 50 } }
         - { name: cursor, in: query, schema: { type: string } }
+        - { name: type, in: query, schema: { type: string, enum: [SINGER, CHOIR] } }
       responses: { "200": { description: "{data: Artist[], meta: {nextCursor}}" } }
   /artists/{slug}:
     get:

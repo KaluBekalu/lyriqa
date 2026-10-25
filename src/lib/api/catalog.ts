@@ -1,6 +1,7 @@
 // Catalog service layer. All API data access lives here; routes parse the
 // request, call one function, and wrap the result. Runs on the
 // least-privilege lyriqa_api_ro role.
+import type { ArtistType } from "@lyriqa/core";
 import { apiPrisma as prisma } from "@/lib/api/db";
 import { normalizeForSearch, skeleton } from "@/lib/translit";
 import { SEARCH_RESULT_LIMIT } from "./constants";
@@ -99,9 +100,13 @@ export async function getSong(slug: string) {
   return song ? songDetailDto(song) : null;
 }
 
-export async function listArtists(p: PageParams) {
+export async function listArtists(p: PageParams & { type?: ArtistType }) {
   const rows = await prisma.artist.findMany({
-    where: { ...PUBLIC_ARTIST_WHERE, ...afterAsc("name", p.cursor) },
+    where: {
+      ...PUBLIC_ARTIST_WHERE,
+      ...(p.type ? { type: p.type } : {}),
+      ...afterAsc("name", p.cursor),
+    },
     orderBy: [{ name: "asc" }, { id: "asc" }],
     take: p.limit + 1,
     select: { ...ARTIST_SELECT, id: true },
