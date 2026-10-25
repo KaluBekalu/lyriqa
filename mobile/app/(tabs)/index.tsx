@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 
-import { colors, space, type } from "@/theme/tokens";
+import { colors, fontFamilies, space, type } from "@/theme/tokens";
 
 export default function SearchTab() {
   return (
@@ -19,6 +19,6 @@ const styles = StyleSheet.create({
     backgroundColor: colors.paper,
     padding: space.lg,
   },
-  title: { fontSize: type.display, color: colors.ink },
-  sub: { fontSize: type.body, color: colors.muted, marginTop: space.sm },
+  title: { fontSize: type.display, color: colors.ink, fontFamily: fontFamilies.menbere },
+  sub: { fontSize: type.body, color: colors.muted, marginTop: space.sm, fontFamily: fontFamilies.ui },
 });
