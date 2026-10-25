@@ -2,6 +2,8 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { space, useTheme } from "@/theme/styles";
 
+import { ScriptText } from "./ScriptText";
+
 /** `※ Title  KICKER` over the manuscript double rule (2px ink + 1px accent). */
 export function SectionHeading({ title, sub }: { title: string; sub?: string }) {
   const t = useTheme();
@@ -9,7 +11,7 @@ export function SectionHeading({ title, sub }: { title: string; sub?: string }) 
     <View style={local.wrap}>
       <View style={local.row}>
         <Text style={t.text.ornament}>፨</Text>
-        <Text style={t.text.sectionTitle}>{title}</Text>
+        <ScriptText kind="serifBold" style={t.text.sectionTitle}>{title}</ScriptText>
         {sub ? <Text style={t.text.kickerSmall}>{sub}</Text> : null}
       </View>
       <View style={t.layout.ruleInk} />

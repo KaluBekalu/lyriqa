@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Script from "next/script";
-import { Noto_Serif_Ethiopic, Noto_Sans_Ethiopic } from "next/font/google";
+import { Inter, Noto_Sans_Ethiopic, Noto_Serif_Ethiopic, Source_Serif_4 } from "next/font/google";
 import "./globals.css";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -19,6 +19,22 @@ const sans = Noto_Sans_Ethiopic({
   variable: "--font-ethiopic-sans",
   subsets: ["latin", "ethiopic"],
   weight: ["400", "500", "600"],
+});
+
+// Latin-only faces. next/font emits them with a Latin unicode-range, so they
+// sit first in each stack and take only Latin letters, digits and punctuation;
+// Ethiopic falls through to the reader face. The Ethiopic fonts' own Latin
+// glyphs (Menbere's are typewriter-like) never render.
+const latinSans = Inter({
+  variable: "--font-latin-sans",
+  subsets: ["latin"],
+  weight: ["400", "500", "600"],
+});
+
+const latinSerif = Source_Serif_4({
+  variable: "--font-latin-serif",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
 });
 
 export const metadata: Metadata = {
@@ -83,7 +99,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang={locale}
-      className={`${serif.variable} ${sans.variable} h-full`}
+      className={`${serif.variable} ${sans.variable} ${latinSans.variable} ${latinSerif.variable} h-full`}
       suppressHydrationWarning
     >
       <head>

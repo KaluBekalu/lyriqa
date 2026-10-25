@@ -4,6 +4,8 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 
 import { useTheme } from "@/theme/styles";
 
+import { ScriptText } from "./ScriptText";
+
 type Props = {
   song: SongSummary;
   onPress: (song: SongSummary) => void;
@@ -32,15 +34,15 @@ export function SongRow({ song, onPress, index, showTrackNo, showLanguage = true
         </Text>
       ) : null}
       <View style={[t.layout.titleLine, local.main]}>
-        <Text style={t.text.itemTitle}>{song.title}</Text>
+        <ScriptText kind="serifBold" style={t.text.itemTitle}>{song.title}</ScriptText>
         {song.titleLatin ? <Text style={t.text.latin}>{song.titleLatin}</Text> : null}
         {showLanguage ? <Text style={t.text.badge}>{song.language.name}</Text> : null}
         {!song.lyricsVisible ? <Text style={[t.text.badge, t.text.badgeGold]}>{tr("web:badges.noLyrics")}</Text> : null}
       </View>
       {showArtist ? (
-        <Text style={[t.text.meta, local.artist]} numberOfLines={1}>
+        <ScriptText kind="ui" style={[t.text.meta, local.artist]} numberOfLines={1}>
           {song.artist.name}
-        </Text>
+        </ScriptText>
       ) : null}
     </Pressable>
   );

@@ -25,6 +25,12 @@ export const type = {
 export const fontFamilies = {
   ui: "NotoSansEthiopic_400Regular",
   uiMedium: "NotoSansEthiopic_500Medium",
+  // Latin pair (web: Inter / Source Serif 4). The Ethiopic faces carry their
+  // own Latin glyphs, but those are an afterthought; Latin text uses these.
+  latinSans: "Inter_400Regular",
+  latinSansMedium: "Inter_500Medium",
+  latinSerif: "SourceSerif4_400Regular",
+  latinSerifBold: "SourceSerif4_700Bold",
   menbere: "Menbere-Regular",
   menbereBold: "Menbere-Bold",
   sadiss: "Sadiss",

@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { readerFontFamily, READER_FONTS } from "./fonts";
+import { hasEthiopic, readerFontFamily, READER_FONTS, scriptRuns } from "./fonts";
 
 const fontsDir = join(__dirname, "../../assets/fonts");
 
@@ -24,6 +24,22 @@ describe("reader fonts", () => {
     expect(readerFontFamily("menbere", true)).toBe("Menbere-Bold");
     expect(readerFontFamily("sadiss", true)).toBe("Sadiss");
     expect(readerFontFamily("brana", true)).toBe("Brana");
+  });
+
+  it("splits mixed strings into Ge'ez and Latin runs; punctuation and digits go Latin", () => {
+    expect(scriptRuns("Lyriqa · ሊሪቃ")).toEqual([
+      { text: "Lyriqa · ", latin: true },
+      { text: "ሊሪቃ", latin: false },
+    ]);
+    expect(scriptRuns("ቁጥር 1")).toEqual([
+      { text: "ቁጥር", latin: false },
+      { text: " 1", latin: true },
+    ]);
+    expect(scriptRuns("መዝሙር")).toEqual([{ text: "መዝሙር", latin: false }]);
+    expect(scriptRuns("Mezmur")).toEqual([{ text: "Mezmur", latin: true }]);
+    expect(scriptRuns("")).toEqual([]);
+    expect(hasEthiopic("ሀ")).toBe(true);
+    expect(hasEthiopic("A")).toBe(false);
   });
 
   it("offers the same reader font ids as the web's FontSetting", () => {

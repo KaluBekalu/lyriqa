@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from "react-native";
 import { space, useTheme } from "@/theme/styles";
 
 import { BackRow } from "./BackRow";
+import { ScriptText } from "./ScriptText";
 import { SearchField } from "./SearchField";
 
 type Props = PropsWithChildren<{
@@ -23,7 +24,7 @@ export function ListScreen({ title, count, subtitle, filter, controls, children 
     <View style={t.layout.screen}>
       <BackRow />
       <View style={local.head}>
-        <Text style={t.text.pageTitle}>{title}</Text>
+        <ScriptText kind="serifBold" style={t.text.pageTitle}>{title}</ScriptText>
         {count ? <Text style={t.text.meta}>{count}</Text> : null}
       </View>
       {subtitle ? <Text style={[t.text.meta, local.subtitle]}>{subtitle}</Text> : null}

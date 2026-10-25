@@ -1,7 +1,8 @@
 import { Link } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
+import { ScriptText } from "@/components/ScriptText";
 import { space, useTheme } from "@/theme/styles";
 
 export default function NotFoundScreen() {
@@ -9,7 +10,7 @@ export default function NotFoundScreen() {
   const { t: tr } = useTranslation();
   return (
     <View style={[t.layout.screen, local.center]}>
-      <Text style={t.text.pageTitle}>{tr("common.notFound")}</Text>
+      <ScriptText kind="serifBold" style={t.text.pageTitle}>{tr("common.notFound")}</ScriptText>
       <Link href="/" style={[t.text.link, local.link]}>
         {tr("common.back")}
       </Link>

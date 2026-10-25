@@ -1,8 +1,10 @@
 import type { PropsWithChildren } from "react";
-import { StyleSheet, Text, View, type ViewProps } from "react-native";
+import { StyleSheet, View, type ViewProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { space, useTheme } from "@/theme/styles";
+
+import { ScriptText } from "./ScriptText";
 
 type Props = PropsWithChildren<{
   title?: string;
@@ -17,7 +19,7 @@ export function Screen({ title, padTop = true, testID, style, children }: Props)
   const insets = useSafeAreaInsets();
   return (
     <View testID={testID} style={[t.layout.screen, { paddingTop: padTop ? insets.top + space.md : 0 }, style]}>
-      {title ? <Text style={[t.text.pageTitle, local.title]}>{title}</Text> : null}
+      {title ? <ScriptText kind="serifBold" style={[t.text.pageTitle, local.title]}>{title}</ScriptText> : null}
       {children}
     </View>
   );

@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import type { ColorValue } from "react-native";
 
 import { useTheme } from "@/theme/styles";
-import { fontFamilies } from "@/theme/tokens";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -24,7 +23,7 @@ export default function TabLayout() {
         headerShown: false,
         tabBarActiveTintColor: t.colors.accent,
         tabBarInactiveTintColor: t.colors.muted,
-        tabBarLabelStyle: { fontFamily: fontFamilies.uiMedium, fontSize: 11 },
+        tabBarLabelStyle: { fontFamily: t.uiMedium, fontSize: 11 },
         tabBarStyle: { backgroundColor: t.colors.paper, borderTopColor: t.colors.rule, borderTopWidth: 1, elevation: 0, shadowOpacity: 0 },
       }}
     >

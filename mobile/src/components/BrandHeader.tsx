@@ -10,6 +10,7 @@ import { brand, space, useTheme } from "@/theme/styles";
 import { fontFamilies } from "@/theme/tokens";
 
 import { FontMenu } from "./FontMenu";
+import { ScriptText } from "./ScriptText";
 
 /** The web's dark masthead: wordmark + tagline, utilities on the right, and the woven tilet band. Brand inks, in both modes. */
 export function BrandHeader({ onSearch }: { onSearch?: () => void }) {
@@ -25,8 +26,8 @@ export function BrandHeader({ onSearch }: { onSearch?: () => void }) {
     <View>
       <View style={[local.band, { paddingTop: insets.top + space.sm }]}>
         <View style={local.brand}>
-          <Text style={[local.wordmark, { fontFamily: t.serifBold }]}>{tr("web:nav.siteTitle")}</Text>
-          <Text style={local.tagline}>{tr("web:nav.tagline")}</Text>
+          <ScriptText kind="serifBold" style={local.wordmark}>{tr("web:nav.siteTitle")}</ScriptText>
+          <ScriptText kind="ui" style={local.tagline}>{tr("web:nav.tagline")}</ScriptText>
         </View>
         <View style={local.utils}>
           {onSearch ? (
@@ -35,12 +36,12 @@ export function BrandHeader({ onSearch }: { onSearch?: () => void }) {
             </Pressable>
           ) : null}
           <Pressable onPress={() => setFontMenu(true)} accessibilityRole="button" accessibilityLabel={tr("reader.font")} style={local.util}>
-            <Text style={local.utilText}>
-              ፊደል <Text style={local.utilSub}>Aa</Text>
+            <Text style={[local.utilText, { fontFamily: t.uiMedium }]}>
+              ፊደል <Text style={[local.utilSub, { fontFamily: fontFamilies.latinSans }]}>Aa</Text>
             </Text>
           </Pressable>
           <Pressable onPress={() => set({ locale: other })} accessibilityRole="button" accessibilityLabel={tr("settings.language")} style={local.util}>
-            <Text style={local.utilText}>{other === "am" ? "አማ" : "EN"}</Text>
+            <ScriptText kind="uiMedium" style={local.utilText}>{other === "am" ? "አማ" : "EN"}</ScriptText>
           </Pressable>
         </View>
       </View>
@@ -84,10 +85,10 @@ const local = StyleSheet.create({
   },
   brand: { flexShrink: 1 },
   wordmark: { fontSize: 30, color: brand.paper, letterSpacing: -0.5 },
-  tagline: { fontFamily: fontFamilies.ui, fontSize: 11, letterSpacing: 2, color: brand.gold, marginTop: 2 },
+  tagline: { fontSize: 11, letterSpacing: 2, color: brand.gold, marginTop: 2 },
   utils: { flexDirection: "row", gap: space.sm, paddingBottom: 6 },
   util: { borderWidth: 1, borderColor: "rgba(246,239,224,0.35)", paddingHorizontal: space.sm, height: 30, minWidth: 34, alignItems: "center", justifyContent: "center" },
-  utilText: { fontFamily: fontFamilies.uiMedium, fontSize: 12, color: brand.paper, letterSpacing: 1 },
-  utilSub: { fontFamily: fontFamilies.ui, fontSize: 11, color: "rgba(246,239,224,0.8)", letterSpacing: 0 },
+  utilText: { fontSize: 12, color: brand.paper, letterSpacing: 1 },
+  utilSub: { fontSize: 11, color: "rgba(246,239,224,0.8)", letterSpacing: 0 },
   telet: { height: 6, flexDirection: "row", overflow: "hidden", backgroundColor: brand.ink },
 });

@@ -10,6 +10,7 @@ import { ArtistRow } from "@/components/ArtistRow";
 import { BrandHeader } from "@/components/BrandHeader";
 import { Chip } from "@/components/Chip";
 import { Rule } from "@/components/Rule";
+import { ScriptText } from "@/components/ScriptText";
 import { SearchField } from "@/components/SearchField";
 import { SearchResults } from "@/components/SearchResults";
 import { SectionHeading } from "@/components/SectionHeading";
@@ -75,9 +76,14 @@ function Hero() {
     <View style={local.hero}>
       <Text style={[t.text.ornament, local.center]}>፨ ፨ ፨</Text>
       <Text style={t.text.hero} maxFontSizeMultiplier={1.3} testID="hero-title">
-        {tr("web:home.heroTitle1")} <Text style={{ color: t.colors.accent }}>{tr("web:home.heroTitleAccent")}</Text>
+        <ScriptText kind="serifBold">{tr("web:home.heroTitle1")}</ScriptText>{" "}
+        <ScriptText kind="serifBold" style={{ color: t.colors.accent }}>
+          {tr("web:home.heroTitleAccent")}
+        </ScriptText>
       </Text>
-      <Text style={[t.text.serifMuted, local.center, local.subtitle]}>{tr("web:home.heroSubtitle")}</Text>
+      <ScriptText kind="serif" style={[t.text.serifMuted, local.center, local.subtitle]}>
+        {tr("web:home.heroSubtitle")}
+      </ScriptText>
       {stats.data ? <StatsRow stats={stats.data} /> : null}
     </View>
   );

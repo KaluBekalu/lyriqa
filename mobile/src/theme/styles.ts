@@ -4,8 +4,9 @@
 //   const t = useTheme();
 //   <Text style={t.text.itemTitle}>…</Text>
 //
-// `t` is rebuilt only when the palette (light/dark) or the reader face changes.
+// `t` is rebuilt only when the palette (light/dark), the reader face or the UI language changes.
 import { useMemo } from "react";
+import { useTranslation } from "react-i18next";
 import { StyleSheet } from "react-native";
 
 import { useReaderFont } from "./fonts";
@@ -14,7 +15,27 @@ import { fontFamilies, space } from "./tokens";
 
 export { space };
 
-function build(c: Palette, serif: string, serifBold: string) {
+type Faces = {
+  /** Reader face (user's Ethiopic pick). */
+  serif: string;
+  serifBold: string;
+  /** UI face: Noto Sans Ethiopic, or Inter when the app language is English. */
+  ui: string;
+  uiMedium: string;
+};
+
+/** Which face a content string takes; the Latin counterpart is `latinFaces[kind]`. */
+export type FaceKind = keyof Faces;
+
+export const latinFaces: Record<FaceKind, string> = {
+  serif: fontFamilies.latinSerif,
+  serifBold: fontFamilies.latinSerifBold,
+  ui: fontFamilies.latinSans,
+  uiMedium: fontFamilies.latinSansMedium,
+};
+
+function build(c: Palette, f: Faces) {
+  const { serif, serifBold, ui, uiMedium } = f;
   const text = StyleSheet.create({
     // ── serif (reader face) ──
     hero: { fontFamily: serifBold, fontSize: 44, lineHeight: 56, color: c.ink, textAlign: "center" },
@@ -27,18 +48,18 @@ function build(c: Palette, serif: string, serifBold: string) {
     stat: { fontFamily: serifBold, fontSize: 30, color: c.accent },
     gutter: { fontFamily: serif, fontSize: 13, color: c.accentSoft, width: 18, textAlign: "right" },
     // ── sans (UI face) ──
-    body: { fontFamily: fontFamilies.ui, fontSize: 17, lineHeight: 24, color: c.ink },
-    bodyMuted: { fontFamily: fontFamilies.ui, fontSize: 17, lineHeight: 24, color: c.muted },
-    latin: { fontFamily: fontFamilies.ui, fontSize: 13, color: c.muted },
-    meta: { fontFamily: fontFamilies.ui, fontSize: 13, color: c.muted },
-    small: { fontFamily: fontFamilies.ui, fontSize: 12, color: c.muted },
-    label: { fontFamily: fontFamilies.uiMedium, fontSize: 15, color: c.ink },
-    link: { fontFamily: fontFamilies.uiMedium, fontSize: 14, color: c.accent },
-    linkSmall: { fontFamily: fontFamilies.uiMedium, fontSize: 12, color: c.accent },
-    kicker: { fontFamily: fontFamilies.uiMedium, fontSize: 11, letterSpacing: 2, textTransform: "uppercase", color: c.muted },
-    kickerSmall: { fontFamily: fontFamilies.ui, fontSize: 10, letterSpacing: 2, textTransform: "uppercase", color: c.muted },
+    body: { fontFamily: ui, fontSize: 17, lineHeight: 24, color: c.ink },
+    bodyMuted: { fontFamily: ui, fontSize: 17, lineHeight: 24, color: c.muted },
+    latin: { fontFamily: fontFamilies.latinSans, fontSize: 13, color: c.muted },
+    meta: { fontFamily: ui, fontSize: 13, color: c.muted },
+    small: { fontFamily: ui, fontSize: 12, color: c.muted },
+    label: { fontFamily: uiMedium, fontSize: 15, color: c.ink },
+    link: { fontFamily: uiMedium, fontSize: 14, color: c.accent },
+    linkSmall: { fontFamily: uiMedium, fontSize: 12, color: c.accent },
+    kicker: { fontFamily: uiMedium, fontSize: 11, letterSpacing: 2, textTransform: "uppercase", color: c.muted },
+    kickerSmall: { fontFamily: ui, fontSize: 10, letterSpacing: 2, textTransform: "uppercase", color: c.muted },
     badge: {
-      fontFamily: fontFamilies.ui,
+      fontFamily: ui,
       fontSize: 10,
       color: c.muted,
       borderWidth: 1,
@@ -47,7 +68,7 @@ function build(c: Palette, serif: string, serifBold: string) {
       paddingVertical: 1,
     },
     badgeGold: { color: c.gold, borderColor: c.gold },
-    input: { fontFamily: fontFamilies.ui, fontSize: 17, color: c.ink, paddingVertical: 4 },
+    input: { fontFamily: ui, fontSize: 17, color: c.ink, paddingVertical: 4 },
   });
 
   const layout = StyleSheet.create({
@@ -69,20 +90,20 @@ function build(c: Palette, serif: string, serifBold: string) {
   const control = StyleSheet.create({
     /** Thin ink-outlined button (web `.btn`). */
     outline: { alignSelf: "flex-start", borderWidth: 1.5, borderColor: c.ink, paddingHorizontal: space.md, paddingVertical: space.sm },
-    outlineText: { fontFamily: fontFamilies.uiMedium, fontSize: 13, color: c.ink },
+    outlineText: { fontFamily: uiMedium, fontSize: 13, color: c.ink },
     /** Square filter pill; active is inverted. */
     pill: { borderWidth: 1.5, borderColor: c.ink, paddingHorizontal: space.md, paddingVertical: space.xs, backgroundColor: c.paper },
     pillActive: { backgroundColor: c.ink },
-    pillText: { fontFamily: fontFamilies.uiMedium, fontSize: 13, color: c.ink },
+    pillText: { fontFamily: uiMedium, fontSize: 13, color: c.ink },
     pillTextActive: { color: c.paper },
     /** Soft tag with a hairline rule border (web `.chip`). */
     chip: { flexDirection: "row", alignItems: "baseline", gap: 6, borderWidth: 1, borderColor: c.rule, paddingHorizontal: space.sm, paddingVertical: 4 },
-    chipText: { fontFamily: fontFamilies.ui, fontSize: 13, color: c.ink },
+    chipText: { fontFamily: ui, fontSize: 13, color: c.ink },
     /** Ruled text field (web InstantSearch). */
     field: { flexDirection: "row", alignItems: "center", gap: space.sm, borderWidth: 1.5, borderColor: c.ink, backgroundColor: c.paper, paddingHorizontal: space.md, paddingVertical: space.sm },
     /** Icon/text button in toolbars. */
     tool: { paddingHorizontal: space.sm, paddingVertical: space.xs },
-    toolText: { fontFamily: fontFamilies.uiMedium, fontSize: 15, color: c.ink },
+    toolText: { fontFamily: uiMedium, fontSize: 15, color: c.ink },
     toolActive: { color: c.accent },
     /** Boxed card with the web's hard offset shadow. */
     card: { borderWidth: 1.5, borderColor: c.ink, backgroundColor: c.paper, padding: space.md, shadowColor: c.ink, shadowOffset: { width: 4, height: 4 }, shadowOpacity: 1, shadowRadius: 0 },
@@ -90,7 +111,7 @@ function build(c: Palette, serif: string, serifBold: string) {
     highlight: { borderLeftWidth: 3, borderLeftColor: c.accent, backgroundColor: c.paperDeep, paddingVertical: space.md, paddingLeft: space.lg, paddingRight: space.md },
   });
 
-  return { colors: c, serif, serifBold, text, layout, control };
+  return { colors: c, faces: f, serif, serifBold, ui, uiMedium, text, layout, control };
 }
 
 export type Theme = ReturnType<typeof build>;
@@ -98,7 +119,18 @@ export type Theme = ReturnType<typeof build>;
 export function useTheme(): Theme {
   const colors = useColors();
   const rf = useReaderFont();
-  return useMemo(() => build(colors, rf.regular, rf.bold), [colors, rf.regular, rf.bold]);
+  const { i18n } = useTranslation();
+  const latinUi = i18n.language === "en";
+  return useMemo(
+    () =>
+      build(colors, {
+        serif: rf.regular,
+        serifBold: rf.bold,
+        ui: latinUi ? fontFamilies.latinSans : fontFamilies.ui,
+        uiMedium: latinUi ? fontFamilies.latinSansMedium : fontFamilies.uiMedium,
+      }),
+    [colors, rf.regular, rf.bold, latinUi],
+  );
 }
 
 /** Masthead inks are brand, not theme: fixed in both modes. */

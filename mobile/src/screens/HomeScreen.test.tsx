@@ -15,6 +15,7 @@ import appEn from "@/i18n/app/en.json";
 import webEn from "@/i18n/web/en.json";
 import { DEFAULT_SETTINGS, useSettings } from "@/store/settings";
 import { renderWithProviders } from "@/test-utils";
+import { fontFamilies } from "@/theme/tokens";
 
 import { HomeScreen } from "./HomeScreen";
 
@@ -173,7 +174,8 @@ describe("HomeScreen (browse)", () => {
       Object.assign({}, ...[n.props.style].flat(Infinity).filter(Boolean));
     expect(flat(screen.getByTestId("hero-title")).fontFamily).toBe("Brana");
     expect(flat(screen.getByText(songSummary.title)).fontFamily).toBe("Brana");
-    expect(flat(screen.getByText(webEn.nav.siteTitle)).fontFamily).toBe("Brana");
+    // The wordmark is Latin, so it takes the Latin serif rather than the reader face.
+    expect(flat(screen.getByText(webEn.nav.siteTitle)).fontFamily).toBe(fontFamilies.latinSerifBold);
   });
 
   it("opens a song from the recently added list", async () => {
