@@ -29,7 +29,8 @@
     "subtitle": "A community mezmur lyrics library",
     "contribute": "Contribute",
     "about": "About",
-    "rights": "Rights"
+    "rights": "Rights",
+    "privacy": "Privacy"
   },
   "pager": {
     "prev": "Prev",
@@ -209,6 +210,29 @@
     "favoritesEmpty": "Nothing saved yet. Click ☆ on any song page.",
     "collectionsEmpty": "Create collections from your favorites — for choir practice, programs…",
     "defaultSharedName": "Shared list"
+  },
+  "privacyPage": {
+    "heading": "Privacy",
+    "updated": "Last updated {date}",
+    "intro": "Lyriqa is a free, community mezmur lyrics library. This page explains what data the Lyriqa website and the Lyriqa mobile app handle. The short version: there are no accounts, no advertising, and no analytics or tracking tools.",
+    "collectTitle": "What we do not collect",
+    "collectBody": "You do not need an account to use Lyriqa. We do not ask for your name, email, phone number, contacts, location, or photos, and we do not use advertising or analytics services in the app or on the website.",
+    "deviceTitle": "Data stored on your device",
+    "deviceBody": "The app keeps your favorites, recently viewed songs, display settings (language, theme, typeface, text size) and a cache of lyrics on your device so it works offline. This data never leaves your phone. Deleting the app removes it, and the app's Settings screen can clear the cache.",
+    "serverTitle": "What our servers see",
+    "serverBody": "When the app or website loads songs, your device sends a normal web request to our servers. Like any web server, ours briefly sees your IP address and basic request details. We use this only to serve the content and to limit abusive traffic; we do not build profiles from it or share it.",
+    "contributeTitle": "Contributions",
+    "contributeBody": "If you submit lyrics or a correction through the contribute form, we store what you type, including the optional name and email you choose to provide, so we can review the submission and follow up if needed. Your name may be shown as a credit if the lyrics are published. Email addresses are never published.",
+    "thirdPartyTitle": "Third parties",
+    "thirdPartyBody": "The app is built with Expo and may check Expo's update service for new versions of the app code; that check includes the app version and platform but no personal data. Links to YouTube or the share sheet open outside Lyriqa and are governed by those services' own policies.",
+    "childrenTitle": "Children",
+    "childrenBody": "Lyriqa does not knowingly collect personal information from anyone, including children. Since there are no accounts or tracking, the app can be used by any age.",
+    "changesTitle": "Changes",
+    "changesBody": "If this policy changes, we will update this page and the date above.",
+    "contactTitle": "Questions",
+    "contactBody": "For anything about privacy or your data, write to",
+    "rightsNote": "For copyright and lyrics ownership requests, see",
+    "rightsLink": "Rights"
   },
   "aboutPage": {
     "heading": "About Lyriqa",
@@ -584,6 +608,8 @@
     "aboutDesc": "About Lyriqa — community mezmur lyrics library",
     "rightsTitle": "Rights",
     "rightsDesc": "Rights requests and licensing",
+    "privacyTitle": "Privacy",
+    "privacyDesc": "How Lyriqa and the Lyriqa app handle your data",
     "contributeTitle": "Contribute",
     "contributeDesc": "Submit a song or suggest an edit",
     "notFoundTitle": "Page not found",

@@ -16,6 +16,7 @@ export async function SiteFooter() {
             <Link href="/contribute" className="text-gold hover:text-paper">{t("contribute")}</Link>
             <Link href="/about" className="text-gold hover:text-paper">{t("about")}</Link>
             <Link href="/rights" className="text-gold hover:text-paper">{t("rights")}</Link>
+            <Link href="/privacy" className="text-gold hover:text-paper">{t("privacy")}</Link>
           </p>
         </div>
       </div>
