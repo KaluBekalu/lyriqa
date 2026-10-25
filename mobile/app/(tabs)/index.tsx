@@ -1,8 +1,5 @@
-import { useTranslation } from "react-i18next";
-
-import { Screen } from "@/components/Screen";
+import { SearchScreen } from "@/screens/SearchScreen";
 
 export default function SearchTab() {
-  const { t } = useTranslation();
-  return <Screen title={t("tabs.search")} testID="search-screen" />;
+  return <SearchScreen />;
 }
