@@ -26,7 +26,8 @@
     "smaller": "Smaller text",
     "larger": "Larger text",
     "font": "Typeface",
-    "keepAwake": "Keep screen awake",
+    "darkMode": "Switch to dark mode",
+    "lightMode": "Switch to light mode",
     "favorite": "Save to favorites",
     "unfavorite": "Remove from favorites"
   },

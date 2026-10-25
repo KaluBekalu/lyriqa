@@ -8,6 +8,7 @@ import { songWebUrl } from "@/lib/links";
 import { useFavorites } from "@/store/favorites";
 import { useSettings } from "@/store/settings";
 import { space, useTheme } from "@/theme/styles";
+import { useScheme } from "@/theme/theme";
 
 import { FontMenu } from "./FontMenu";
 
@@ -32,11 +33,11 @@ function ToolButton({ icon, label, onPress, active, text }: {
   );
 }
 
-/** Reading controls for the song screen: size, face, keep-awake, favorite, share. */
+/** Reading controls for the song screen: size, face, light/dark, favorite, share. */
 export function ReaderToolbar({ song }: { song: SongDetail }) {
   const { t: tr } = useTranslation();
   const [fontMenu, setFontMenu] = useState(false);
-  const keepAwake = useSettings((s) => s.keepAwake);
+  const scheme = useScheme();
   const bump = useSettings((s) => s.bumpTextScale);
   const set = useSettings((s) => s.set);
   const isFav = useFavorites((s) => Boolean(s.items[song.slug]));
@@ -51,10 +52,9 @@ export function ReaderToolbar({ song }: { song: SongDetail }) {
       <ToolButton text="A+" label={tr("reader.larger")} onPress={() => bump(1)} />
       <ToolButton text="ፊደል" label={tr("reader.font")} onPress={() => setFontMenu(true)} />
       <ToolButton
-        icon={keepAwake ? "sunny" : "sunny-outline"}
-        label={tr("reader.keepAwake")}
-        active={keepAwake}
-        onPress={() => set({ keepAwake: !keepAwake })}
+        icon={scheme === "dark" ? "sunny-outline" : "moon-outline"}
+        label={scheme === "dark" ? tr("reader.lightMode") : tr("reader.darkMode")}
+        onPress={() => set({ theme: scheme === "dark" ? "light" : "dark" })}
       />
       <ToolButton
         icon={isFav ? "bookmark" : "bookmark-outline"}
