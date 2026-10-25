@@ -6,6 +6,7 @@ import appEn from "@/i18n/app/en.json";
 import { useFavorites } from "@/store/favorites";
 import { DEFAULT_SETTINGS, useSettings } from "@/store/settings";
 import { renderWithProviders } from "@/test-utils";
+import { dark } from "@/theme/theme";
 
 import { SettingsScreen } from "./SettingsScreen";
 
@@ -26,7 +27,7 @@ describe("SettingsScreen", () => {
     expect(useSettings.getState().theme).toBe("dark");
     const root = screen.getByTestId("settings-screen");
     const style = Object.assign({}, ...[root.props.style].flat(Infinity).filter(Boolean));
-    expect(style.backgroundColor).toBe("#1a1410");
+    expect(style.backgroundColor).toBe(dark.paper);
     await fireEvent.press(screen.getByText(appEn.settings.themeLight));
     expect(useSettings.getState().theme).toBe("light");
   });

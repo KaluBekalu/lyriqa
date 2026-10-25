@@ -11,14 +11,14 @@ export type Palette = { [K in keyof typeof light]: string };
  * Accent and gold are lifted a step so they keep contrast on the dark ground.
  */
 export const dark: Palette = {
-  paper: "#1a1410",
-  paperDeep: "#2a2118",
-  ink: "#f1e8d6",
-  muted: "#b5a78f",
-  accent: "#e0604a",
-  accentSoft: "#e9856f",
-  gold: "#d6a64d",
-  rule: "#3d3126",
+  paper: "#120d0a",
+  paperDeep: "#2e241a",
+  ink: "#f8f1e2",
+  muted: "#cdbfa6",
+  accent: "#ef6d55",
+  accentSoft: "#f28f78",
+  gold: "#e6b65c",
+  rule: "#4d3d2e",
 };
 
 export type ThemeSetting = "system" | "light" | "dark";
