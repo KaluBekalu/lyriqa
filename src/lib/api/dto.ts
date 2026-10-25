@@ -1,5 +1,5 @@
 // PROTOTYPE — explicit selects and mappers; the only shapes that leave the API.
-import type { SongDetail, SongSummary } from "@lyriqa/core";
+import type { ArtistSummary, ArtistType, CategoryGroup, SongDetail, SongSummary } from "@lyriqa/core";
 
 export type { SongSummary } from "@lyriqa/core";
 
@@ -55,6 +55,12 @@ export const ARTIST_SELECT = {
   nameLatin: true,
   type: true,
   imageUrl: true,
+  _count: {
+    select: {
+      songs: { where: PUBLIC_SONG_WHERE },
+      albums: { where: PUBLIC_ALBUM_WHERE },
+    },
+  },
 } as const;
 
 export const ARTIST_DETAIL_SELECT = {
@@ -85,7 +91,14 @@ export const CATEGORY_GROUP_SELECT = {
   name: true,
   nameLatin: true,
   singleChoice: true,
-  categories: { select: { slug: true, name: true, nameLatin: true } },
+  categories: {
+    select: {
+      slug: true,
+      name: true,
+      nameLatin: true,
+      _count: { select: { songs: { where: { song: PUBLIC_SONG_WHERE } } } },
+    },
+  },
 } as const;
 
 export const LANGUAGE_SELECT = {
@@ -124,7 +137,51 @@ type SongDetailRow = SongSummaryRow & {
   }>;
 };
 
+type ArtistSummaryRow = {
+  slug: string;
+  name: string;
+  nameLatin: string;
+  type: ArtistType;
+  imageUrl: string | null;
+  _count: { songs: number; albums: number };
+};
+
+type CategoryGroupRow = {
+  slug: string;
+  name: string;
+  nameLatin: string;
+  singleChoice: boolean;
+  categories: Array<{ slug: string; name: string; nameLatin: string; _count: { songs: number } }>;
+};
+
 // ---------- mappers ----------
+
+export function artistSummaryDto(a: ArtistSummaryRow): ArtistSummary {
+  return {
+    slug: a.slug,
+    name: a.name,
+    nameLatin: a.nameLatin,
+    type: a.type,
+    imageUrl: a.imageUrl,
+    songCount: a._count.songs,
+    albumCount: a._count.albums,
+  };
+}
+
+export function categoryGroupDto(g: CategoryGroupRow): CategoryGroup {
+  return {
+    slug: g.slug,
+    name: g.name,
+    nameLatin: g.nameLatin,
+    singleChoice: g.singleChoice,
+    categories: g.categories.map((c) => ({
+      slug: c.slug,
+      name: c.name,
+      nameLatin: c.nameLatin,
+      songCount: c._count.songs,
+    })),
+  };
+}
 
 export function songSummaryDto(s: SongSummaryRow): SongSummary {
   return {

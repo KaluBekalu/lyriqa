@@ -40,6 +40,9 @@ export type SongDetail = SongSummary & {
 export type ArtistSummary = ArtistRef & {
   type: ArtistType;
   imageUrl: string | null;
+  /** Public songs / albums by this artist. */
+  songCount: number;
+  albumCount: number;
 };
 
 export type AlbumSummary = {
@@ -61,12 +64,18 @@ export type ArtistDetail = ArtistSummary & {
 
 export type AlbumDetail = AlbumSummary & { songs: SongSummary[] };
 
-export type Category = { slug: string; name: string; nameLatin: string };
+export type Category = { slug: string; name: string; nameLatin: string; songCount: number };
 
-export type CategoryGroup = Category & {
+export type CategoryGroup = {
+  slug: string;
+  name: string;
+  nameLatin: string;
   singleChoice: boolean;
   categories: Category[];
 };
+
+/** Public catalog counts for the home page. */
+export type Stats = { songs: number; artists: number; albums: number };
 
 export type Language = LanguageRef & { nameLatin: string };
 

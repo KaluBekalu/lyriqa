@@ -16,4 +16,5 @@ export {
   type ColorToken,
   type SectionDisplay,
 } from "./section-types";
+export { COVER_PALETTE, coverColors, type CoverColors } from "./cover";
 export type * from "./api-types";

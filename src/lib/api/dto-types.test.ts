@@ -9,15 +9,19 @@ import { describe, expectTypeOf, it } from "vitest";
 import type {
   AlbumDetail,
   ArtistDetail,
+  ArtistSummary,
   CategoryGroup,
   Language,
   SearchResult,
   SongDetail,
   SongSummary,
+  Stats,
 } from "@lyriqa/core";
 import {
   getAlbum,
   getArtist,
+  getStats,
+  listArtists,
   listCategoryGroups,
   listLanguages,
   listSongs,
@@ -57,6 +61,15 @@ describe("API DTOs match @lyriqa/core types", () => {
   it("listCategoryGroups", () => {
     expectTypeOf<Resolved<typeof listCategoryGroups>>().toExtend<CategoryGroup[]>();
     expectTypeOf<CategoryGroup[]>().toExtend<Resolved<typeof listCategoryGroups>>();
+  });
+
+  it("listArtists carries songCount", () => {
+    expectTypeOf<Resolved<typeof listArtists>>().toExtend<{ items: ArtistSummary[]; nextCursor: string | null }>();
+    expectTypeOf<{ items: ArtistSummary[]; nextCursor: string | null }>().toExtend<Resolved<typeof listArtists>>();
+  });
+
+  it("getStats", () => {
+    expectTypeOf<Resolved<typeof getStats>>().toEqualTypeOf<Stats>();
   });
 
   it("listLanguages", () => {

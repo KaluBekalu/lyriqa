@@ -17,6 +17,10 @@ paths:
     get:
       summary: Liveness check
       responses: { "200": { description: "{data: {ok: true}}" } }
+  /stats:
+    get:
+      summary: Public catalog counts
+      responses: { "200": { description: "{data: {songs, artists, albums}}" } }
   /songs:
     get:
       summary: List songs (newest first, cursor-paginated)
@@ -47,6 +51,7 @@ paths:
         - { name: limit, in: query, schema: { type: integer, maximum: 50 } }
         - { name: cursor, in: query, schema: { type: string } }
         - { name: type, in: query, schema: { type: string, enum: [SINGER, CHOIR] } }
+        - { name: sort, in: query, description: "name (default, cursor-paged) or songs (by public song count, top page only)", schema: { type: string, enum: [name, songs] } }
       responses: { "200": { description: "{data: Artist[], meta: {nextCursor}}" } }
   /artists/{slug}:
     get:

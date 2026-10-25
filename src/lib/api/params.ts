@@ -30,6 +30,16 @@ export function artistTypeFilter(sp: URLSearchParams): ArtistType | undefined {
   return value as ArtistType;
 }
 
+export type ArtistSort = "name" | "songs";
+
+/** ?sort= for artist lists: alphabetical (default) or by public song count. */
+export function artistSortParam(sp: URLSearchParams): ArtistSort {
+  const value = sp.get("sort");
+  if (value === null) return "name";
+  if (value !== "name" && value !== "songs") throw invalidRequest();
+  return value;
+}
+
 /** Optional slug-valued query param (e.g. ?artist=, ?category=). */
 export function slugFilter(sp: URLSearchParams, name: string): string | undefined {
   const value = sp.get(name);

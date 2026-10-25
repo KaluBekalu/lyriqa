@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { PAGE_DEFAULT, PAGE_MAX } from "./constants";
 import { ApiError } from "./errors";
 import {
+  artistSortParam,
   artistTypeFilter,
   dateCursor,
   encodeCursor,
@@ -12,6 +13,20 @@ import {
 } from "./params";
 
 const sp = (query: string) => new URLSearchParams(query);
+
+describe("artistSortParam", () => {
+  it("defaults to name and accepts songs", () => {
+    expect(artistSortParam(sp(""))).toBe("name");
+    expect(artistSortParam(sp("sort=name"))).toBe("name");
+    expect(artistSortParam(sp("sort=songs"))).toBe("songs");
+  });
+
+  it("rejects unknown sorts", () => {
+    for (const q of ["sort=", "sort=Songs", "sort=popular"]) {
+      expect(() => artistSortParam(sp(q))).toThrowError(ApiError);
+    }
+  });
+});
 
 describe("artistTypeFilter", () => {
   it("returns the enum value when valid", () => {

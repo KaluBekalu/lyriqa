@@ -10,7 +10,7 @@ describe("@lyriqa/core", () => {
   });
 
   it("source never imports react, next, or web aliases", () => {
-    for (const f of ["lyrics.ts", "translit.ts", "section-types.ts", "api-types.ts", "index.ts"]) {
+    for (const f of ["lyrics.ts", "translit.ts", "section-types.ts", "api-types.ts", "cover.ts", "index.ts"]) {
       const src = readFileSync(new URL(`./${f}`, import.meta.url), "utf8");
       expect(src).not.toMatch(/from\s+["'](react|next|@\/)/);
     }
