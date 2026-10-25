@@ -28,6 +28,12 @@ admin-approval pipeline. Live at **https://lyriqa.tibeblabs.com**.
 Next.js 16 (App Router) · Prisma 7 + PostgreSQL · Tailwind CSS v4 ·
 jose + bcryptjs admin auth · Vitest + Playwright
 
+`packages/core` (`@lyriqa/core`) holds the logic shared with the mobile app:
+the lyrics section parser, Ge'ez transliteration, section display rules and
+the `/api/v1` response types. It is a zero-dependency npm workspace; the web
+app imports it through thin re-exports in `src/lib/`. The mobile app lives in
+`mobile/` as its own npm project (not a workspace) and links to the package.
+
 ## Development
 
 ```bash
@@ -47,7 +53,7 @@ Admin login uses `ADMIN_EMAIL` / `ADMIN_PASSWORD` from `.env`
 
 ```bash
 npm run typecheck
-npm test                 # unit: transliteration, lyrics parsing, validation, review logic
+npm test                 # unit: @lyriqa/core (translit, lyrics), validation, review logic, API
 PORT=3077 npm run dev &  # e2e reuses a server on :3077 (CI builds and starts its own)
 npm run test:e2e         # e2e: search, song page, presenter, favorites, contribute→approve
 ```
