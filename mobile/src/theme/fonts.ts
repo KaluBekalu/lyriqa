@@ -7,7 +7,7 @@ import { useFonts } from "expo-font";
 import { fontFamilies, type ReaderFont } from "./tokens";
 
 /** Reader faces offered to the user, in the same order as the web's FontSetting. */
-export const READER_FONTS: ReadonlyArray<{ id: ReaderFont; label: string; sub: string }> = [
+export const READER_FONTS: readonly { id: ReaderFont; label: string; sub: string }[] = [
   { id: "menbere", label: "መንበረ", sub: "Menbere" },
   { id: "sadiss", label: "ሳድስ", sub: "Sadiss" },
   { id: "brana", label: "ብራና", sub: "Brana" },
