@@ -1,0 +1,68 @@
+{
+  "tabs": {
+    "search": "ፍለጋ",
+    "browse": "አስስ",
+    "library": "መደብር",
+    "settings": "ቅንብሮች"
+  },
+  "search": {
+    "placeholder": "መዝሙር፣ ዘማሪ፣ አልበም ፈልግ…",
+    "empty": "ምንም አልተገኘም። በግዕዝ ወይም በላቲን ፊደል ይሞክሩ።",
+    "busy": "ሊሪቃ ተጨናንቋል፤ ከጥቂት ቆይታ በኋላ እንደገና ይሞክሩ።",
+    "offline": "ከመስመር ውጭ ነዎት። የተቀመጡ መዝሙሮች ከመደብር ይከፈታሉ።",
+    "recent": "በቅርቡ የታዩ",
+    "favorites": "የተመረጡ",
+    "seeAll": "ሁሉንም ይመልከቱ"
+  },
+  "song": {
+    "lyricsUnavailable": "የዚህ መዝሙር ግጥም በሊሪቃ ላይ እስካሁን አልተለቀቀም።",
+    "watchOnYouTube": "በዩቲዩብ ይመልከቱ",
+    "source": "ምንጭ",
+    "suggestCorrection": "እርማት በ lyriqa.tibeblabs.com ላይ ያቅርቡ",
+    "share": "አጋራ"
+  },
+  "reader": {
+    "textSize": "የፊደል መጠን",
+    "smaller": "ፊደል አሳንስ",
+    "larger": "ፊደል አሳድግ",
+    "font": "የፊደል ቅርጽ",
+    "keepAwake": "ማያ ገጽ እንዳይጠፋ",
+    "favorite": "ወደ የተመረጡ አስቀምጥ",
+    "unfavorite": "ከተመረጡ አስወግድ"
+  },
+  "browse": {
+    "singers": "ዘማርያን",
+    "choirs": "መዘምራን",
+    "albums": "አልበሞች",
+    "categories": "ምድቦች",
+    "allSongs": "ሁሉም መዝሙሮች",
+    "byLanguage": "በቋንቋ",
+    "filter": "አጣራ…",
+    "tracks": "ትራኮች"
+  },
+  "library": {
+    "favorites": "የተመረጡ",
+    "recents": "በቅርቡ የታዩ",
+    "empty": "የሚያስቀምጧቸው ወይም የሚከፍቷቸው መዝሙሮች እዚህ ይታያሉ።"
+  },
+  "settings": {
+    "language": "የመተግበሪያ ቋንቋ",
+    "system": "የመሳሪያው",
+    "font": "የግጥም ፊደል ቅርጽ",
+    "textSize": "የግጥም ፊደል መጠን",
+    "keepAwake": "ሲያነቡ ማያ ገጽ እንዳይጠፋ",
+    "clearCache": "የተቀመጡ መዝሙሮችን አጥፋ",
+    "clearCacheDone": "ተጠርጓል። የተመረጡ መዝሙሮች ተጠብቀዋል።",
+    "about": "ስለ ሊሪቃ",
+    "version": "ስሪት {version}",
+    "website": "lyriqa.tibeblabs.com",
+    "license": "ሊሪቃ ክፍት ምንጭ ነው (AGPL-3.0)። ፊደላት፦ መንበረ፣ ሳድስ፣ ብራና (SIL OFL)።"
+  },
+  "common": {
+    "retry": "እንደገና ይሞክሩ",
+    "notFound": "አልተገኘም",
+    "loading": "በመጫን ላይ…",
+    "back": "ተመለስ",
+    "error": "ስህተት ተፈጥሯል።"
+  }
+}
