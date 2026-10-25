@@ -26,16 +26,22 @@ const TOP_ARTISTS = 6;
 export function HomeScreen() {
   const { t } = useTranslation();
   const [text, setText] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
   const q = useDebouncedValue(text, 250);
-  const searching = text.trim().length > 0;
+  const searching = searchOpen || text.trim().length > 0;
   const search = useSearch(q);
+
+  const onChangeText = (v: string) => {
+    setText(v);
+    if (v === "") setSearchOpen(false);
+  };
 
   return (
     <View style={styles.root} testID="home-screen">
-      <BrandHeader />
+      <BrandHeader onSearch={() => setSearchOpen(true)} />
       {searching ? (
         <View style={styles.searchOnly}>
-          <SearchField value={text} onChangeText={setText} placeholder={t("web:search.placeholder")} autoFocus />
+          <SearchField value={text} onChangeText={onChangeText} placeholder={t("web:search.placeholder")} autoFocus />
           <SearchResults
             data={search.isEnabled ? search.data : undefined}
             error={search.error}
@@ -45,7 +51,7 @@ export function HomeScreen() {
         </View>
       ) : (
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>
-          <Hero text={text} setText={setText} />
+          <Hero text={text} setText={onChangeText} />
           <BrowseSections />
         </ScrollView>
       )}

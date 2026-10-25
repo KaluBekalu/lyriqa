@@ -13,6 +13,7 @@ import {
 } from "@/api/fixtures";
 import appEn from "@/i18n/app/en.json";
 import webEn from "@/i18n/web/en.json";
+import { DEFAULT_SETTINGS, useSettings } from "@/store/settings";
 import { renderWithProviders } from "@/test-utils";
 
 import { HomeScreen } from "./HomeScreen";
@@ -44,6 +45,7 @@ beforeEach(() => {
   jest.useFakeTimers();
   search.mockReset();
   mockPush.mockReset();
+  useSettings.setState({ ...DEFAULT_SETTINGS, locale: "en" });
   listSongs.mockResolvedValue({ items: [songSummary, secondSongSummary], nextCursor: "n" });
   listArtists.mockResolvedValue({ items: [artistSummary, choirSummary], nextCursor: null });
   listCategoryGroups.mockResolvedValue(categoryGroups);
@@ -142,6 +144,25 @@ describe("HomeScreen (browse)", () => {
       jest.advanceTimersByTime(6000);
     });
     expect(search).toHaveBeenCalledTimes(1);
+  });
+
+  it("masthead search button opens search mode; language toggle switches the UI language", async () => {
+    await renderWithProviders(<HomeScreen />);
+    await screen.findByText(songSummary.title);
+    await fireEvent.press(screen.getByTestId("masthead-search"));
+    expect(screen.queryByText(webEn.home.recentTitle)).toBeNull();
+    expect(screen.getByPlaceholderText(webEn.search.placeholder).props.autoFocus).toBe(true);
+
+    expect(screen.getByText("አማ")).toBeTruthy(); // in English, offers Amharic
+    await fireEvent.press(screen.getByText("አማ"));
+    expect(useSettings.getState().locale).toBe("am");
+  });
+
+  it("masthead typeface button opens the font menu", async () => {
+    await renderWithProviders(<HomeScreen />);
+    await fireEvent.press(screen.getByLabelText(appEn.reader.font));
+    await fireEvent.press(await screen.findByText("ብራና"));
+    expect(useSettings.getState().font).toBe("brana");
   });
 
   it("opens a song from the recently added list", async () => {
