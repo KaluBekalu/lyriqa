@@ -6,9 +6,11 @@ import type { ReaderFont } from "@/theme/tokens";
 import { asyncJsonStorage } from "./storage";
 
 export type Locale = "system" | "am" | "en";
+export type ThemeSetting = "system" | "light" | "dark";
 
 export type Settings = {
   locale: Locale;
+  theme: ThemeSetting;
   font: ReaderFont;
   textScale: number;
   keepAwake: boolean;
@@ -16,6 +18,7 @@ export type Settings = {
 
 export const DEFAULT_SETTINGS: Settings = {
   locale: "system",
+  theme: "system",
   font: "menbere",
   textScale: 1,
   keepAwake: true,
@@ -38,6 +41,11 @@ export const useSettings = create<SettingsStore>()(
       bumpTextScale: (dir) =>
         set((s) => ({ textScale: clamp(Math.round((s.textScale + dir * TEXT_SCALE.step) * 100) / 100) })),
     }),
-    { name: "lyriqa-settings", storage: asyncJsonStorage() },
+    {
+      name: "lyriqa-settings",
+      storage: asyncJsonStorage(),
+      // Older persisted state lacks `theme`; fill it rather than leaving undefined.
+      merge: (persisted, current) => ({ ...current, ...DEFAULT_SETTINGS, ...(persisted as Partial<Settings>) }),
+    },
   ),
 );

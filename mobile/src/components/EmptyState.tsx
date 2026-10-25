@@ -1,22 +1,12 @@
-import { StyleSheet, Text, View } from "react-native";
+import { Text, View } from "react-native";
 
-import { colors, fontFamilies, space, type } from "@/theme/tokens";
+import { useTheme } from "@/theme/styles";
 
 export function EmptyState({ text }: { text: string }) {
+  const t = useTheme();
   return (
-    <View style={styles.box}>
-      <Text style={styles.msg}>{text}</Text>
+    <View style={t.layout.centered}>
+      <Text style={[t.text.bodyMuted, { textAlign: "center" }]}>{text}</Text>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  box: { padding: space.xl, alignItems: "center" },
-  msg: {
-    fontFamily: fontFamilies.ui,
-    fontSize: type.body,
-    color: colors.muted,
-    textAlign: "center",
-    lineHeight: 24,
-  },
-});

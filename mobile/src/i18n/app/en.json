@@ -57,7 +57,10 @@
     "about": "About",
     "version": "Version {version}",
     "website": "lyriqa.tibeblabs.com",
-    "license": "Lyriqa is open source (AGPL-3.0). Fonts: Menbere, Sadiss, Brana (SIL OFL)."
+    "license": "Lyriqa is open source (AGPL-3.0). Fonts: Menbere, Sadiss, Brana (SIL OFL).",
+    "theme": "Appearance",
+    "themeLight": "Light",
+    "themeDark": "Dark"
   },
   "common": {
     "retry": "Try again",

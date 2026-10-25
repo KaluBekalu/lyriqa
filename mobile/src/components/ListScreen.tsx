@@ -1,8 +1,7 @@
 import type { PropsWithChildren, ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
-import { useReaderFont } from "@/theme/fonts";
-import { colors, fontFamilies, space, type } from "@/theme/tokens";
+import { space, useTheme } from "@/theme/styles";
 
 import { BackRow } from "./BackRow";
 import { SearchField } from "./SearchField";
@@ -19,32 +18,29 @@ type Props = PropsWithChildren<{
 
 /** Detail-style list page: back row, serif title + count, optional filter and controls, then the list. */
 export function ListScreen({ title, count, subtitle, filter, controls, children }: Props) {
-  const rf = useReaderFont();
+  const t = useTheme();
   return (
-    <View style={styles.root}>
+    <View style={t.layout.screen}>
       <BackRow />
-      <View style={styles.head}>
-        <Text style={[styles.title, { fontFamily: rf.bold }]}>{title}</Text>
-        {count ? <Text style={styles.count}>{count}</Text> : null}
+      <View style={local.head}>
+        <Text style={t.text.pageTitle}>{title}</Text>
+        {count ? <Text style={t.text.meta}>{count}</Text> : null}
       </View>
-      {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
+      {subtitle ? <Text style={[t.text.meta, local.subtitle]}>{subtitle}</Text> : null}
       {filter ? (
-        <View style={styles.filter}>
+        <View style={local.filter}>
           <SearchField value={filter.value} onChangeText={filter.onChangeText} placeholder={filter.placeholder} />
         </View>
       ) : null}
       {controls}
-      <View style={styles.body}>{children}</View>
+      <View style={local.body}>{children}</View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.paper },
+const local = StyleSheet.create({
   head: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", paddingHorizontal: space.lg, paddingBottom: space.sm },
-  title: { fontFamily: fontFamilies.menbereBold, fontSize: type.display, color: colors.ink },
-  count: { fontFamily: fontFamilies.ui, fontSize: 13, color: colors.muted },
-  subtitle: { fontFamily: fontFamilies.ui, fontSize: 14, color: colors.muted, paddingHorizontal: space.lg, paddingBottom: space.md, marginTop: -space.xs },
+  subtitle: { fontSize: 14, paddingHorizontal: space.lg, paddingBottom: space.md, marginTop: -space.xs },
   filter: { paddingHorizontal: space.lg, paddingBottom: space.sm },
   body: { flex: 1 },
 });

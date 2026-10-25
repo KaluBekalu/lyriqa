@@ -5,36 +5,31 @@ import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { colors, space } from "@/theme/tokens";
+import { space, useTheme } from "@/theme/styles";
 
 /** Thin header for detail screens: back chevron on the left, actions on the right. */
 export function BackRow({ right }: { right?: ReactNode }) {
-  const { t } = useTranslation();
+  const t = useTheme();
+  const { t: tr } = useTranslation();
   const insets = useSafeAreaInsets();
   return (
-    <View style={[styles.row, { paddingTop: insets.top + space.xs }]}>
+    <View style={[local.row, { paddingTop: insets.top + space.xs }]}>
       <Pressable
         onPress={() => (router.canGoBack() ? router.back() : router.replace("/"))}
         accessibilityRole="button"
-        accessibilityLabel={t("common.back")}
+        accessibilityLabel={tr("common.back")}
         hitSlop={8}
-        style={styles.back}
+        style={local.back}
       >
-        <Ionicons name="chevron-back" size={26} color={colors.accent} />
+        <Ionicons name="chevron-back" size={26} color={t.colors.accent} />
       </Pressable>
-      <View style={styles.right}>{right}</View>
+      <View style={local.right}>{right}</View>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: space.sm,
-    paddingBottom: space.xs,
-    backgroundColor: colors.paper,
-  },
+const local = StyleSheet.create({
+  row: { flexDirection: "row", alignItems: "center", paddingHorizontal: space.sm, paddingBottom: space.xs },
   back: { padding: space.xs },
   right: { flex: 1, flexDirection: "row", justifyContent: "flex-end", alignItems: "center", gap: space.xs },
 });

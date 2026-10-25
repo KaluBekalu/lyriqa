@@ -1,23 +1,24 @@
 import type { AlbumSummary } from "@lyriqa/core";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
-import { colors, fontFamilies, space } from "@/theme/tokens";
+import { useTheme } from "@/theme/styles";
 
 type Props = { album: AlbumSummary; onPress: (album: AlbumSummary) => void };
 
 export function AlbumRow({ album, onPress }: Props) {
+  const t = useTheme();
   const sub = [album.titleLatin, album.artist.name, album.year].filter(Boolean).join(" · ");
   return (
     <Pressable
       onPress={() => onPress(album)}
-      style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+      style={({ pressed }) => [t.layout.row, pressed && t.layout.rowPressed]}
       accessibilityRole="button"
     >
-      <View style={styles.text}>
-        <Text style={styles.title} numberOfLines={1}>
+      <View style={local.main}>
+        <Text style={t.text.itemTitle} numberOfLines={1}>
           {album.title}
         </Text>
-        <Text style={styles.sub} numberOfLines={1}>
+        <Text style={t.text.latin} numberOfLines={1}>
           {sub}
         </Text>
       </View>
@@ -25,10 +26,4 @@ export function AlbumRow({ album, onPress }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  row: { paddingHorizontal: space.lg, paddingVertical: space.md },
-  pressed: { backgroundColor: colors.paperDeep },
-  text: { flex: 1 },
-  title: { fontFamily: fontFamilies.menbere, fontSize: 19, color: colors.ink, lineHeight: 26 },
-  sub: { fontFamily: fontFamilies.ui, fontSize: 13, color: colors.muted, marginTop: 2 },
-});
+const local = StyleSheet.create({ main: { flex: 1 } });

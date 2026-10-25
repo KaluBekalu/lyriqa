@@ -4,7 +4,7 @@ import { ActivityIndicator, FlatList, StyleSheet } from "react-native";
 
 import type { Page } from "@/api/catalog";
 import { usePagedList } from "@/hooks/usePagedList";
-import { colors, space } from "@/theme/tokens";
+import { space, useTheme } from "@/theme/styles";
 
 import { EmptyState } from "./EmptyState";
 import { ErrorState } from "./ErrorState";
@@ -21,15 +21,8 @@ type Props<T> = {
   ListHeaderComponent?: ReactElement;
 };
 
-export function PagedList<T>({
-  queryKey,
-  fetchPage,
-  keyExtractor,
-  renderItem,
-  emptyText,
-  filter,
-  ListHeaderComponent,
-}: Props<T>) {
+export function PagedList<T>({ queryKey, fetchPage, keyExtractor, renderItem, emptyText, filter, ListHeaderComponent }: Props<T>) {
+  const t = useTheme();
   const { items, fetchNext, isFetchingNext, status, error, refetch } = usePagedList(queryKey, fetchPage);
   const shown = filter ? items.filter(filter) : items;
 
@@ -47,17 +40,15 @@ export function PagedList<T>({
       ListHeaderComponent={ListHeaderComponent}
       keyboardShouldPersistTaps="handled"
       ListFooterComponent={
-        isFetchingNext || status === "pending" ? (
-          <ActivityIndicator color={colors.accent} style={styles.spinner} />
-        ) : undefined
+        isFetchingNext || status === "pending" ? <ActivityIndicator color={t.colors.accent} style={local.spinner} /> : undefined
       }
       ListEmptyComponent={status === "success" ? <EmptyState text={emptyText} /> : undefined}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={local.content}
     />
   );
 }
 
-const styles = StyleSheet.create({
+const local = StyleSheet.create({
   spinner: { paddingVertical: space.lg },
   content: { paddingBottom: space.xxl },
 });

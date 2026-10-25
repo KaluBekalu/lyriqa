@@ -12,7 +12,7 @@ beforeEach(() => {
 
 describe("settings", () => {
   it("defaults match the spec", () => {
-    expect(DEFAULT_SETTINGS).toEqual({ locale: "system", font: "menbere", textScale: 1, keepAwake: true });
+    expect(DEFAULT_SETTINGS).toEqual({ locale: "system", theme: "system", font: "menbere", textScale: 1, keepAwake: true });
     expect(TEXT_SCALE).toEqual({ min: 0.85, max: 1.6, step: 0.1 });
   });
 

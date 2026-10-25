@@ -7,7 +7,7 @@ import { Pressable, Share, StyleSheet, Text, View } from "react-native";
 import { songWebUrl } from "@/lib/links";
 import { useFavorites } from "@/store/favorites";
 import { useSettings } from "@/store/settings";
-import { colors, fontFamilies, space } from "@/theme/tokens";
+import { space, useTheme } from "@/theme/styles";
 
 import { FontMenu } from "./FontMenu";
 
@@ -20,12 +20,13 @@ function ToolButton({ icon, label, onPress, active, text }: {
   onPress: () => void;
   active?: boolean;
 }) {
+  const t = useTheme();
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={6} style={styles.btn}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={6} style={t.control.tool}>
       {icon ? (
-        <Ionicons name={icon} size={22} color={active ? colors.accent : colors.ink} />
+        <Ionicons name={icon} size={22} color={active ? t.colors.accent : t.colors.ink} />
       ) : (
-        <Text style={[styles.btnText, active && styles.active]}>{text}</Text>
+        <Text style={[t.control.toolText, active && t.control.toolActive]}>{text}</Text>
       )}
     </Pressable>
   );
@@ -33,7 +34,7 @@ function ToolButton({ icon, label, onPress, active, text }: {
 
 /** Reading controls for the song screen: size, face, keep-awake, favorite, share. */
 export function ReaderToolbar({ song }: { song: SongDetail }) {
-  const { t } = useTranslation();
+  const { t: tr } = useTranslation();
   const [fontMenu, setFontMenu] = useState(false);
   const keepAwake = useSettings((s) => s.keepAwake);
   const bump = useSettings((s) => s.bumpTextScale);
@@ -45,31 +46,26 @@ export function ReaderToolbar({ song }: { song: SongDetail }) {
     Share.share({ message: `${song.title} — ${song.artist.name}`, url: songWebUrl(song.slug) });
 
   return (
-    <View style={styles.row}>
-      <ToolButton text="A−" label={t("reader.smaller")} onPress={() => bump(-1)} />
-      <ToolButton text="A+" label={t("reader.larger")} onPress={() => bump(1)} />
-      <ToolButton text="ፊደል" label={t("reader.font")} onPress={() => setFontMenu(true)} />
+    <View style={local.row}>
+      <ToolButton text="A−" label={tr("reader.smaller")} onPress={() => bump(-1)} />
+      <ToolButton text="A+" label={tr("reader.larger")} onPress={() => bump(1)} />
+      <ToolButton text="ፊደል" label={tr("reader.font")} onPress={() => setFontMenu(true)} />
       <ToolButton
         icon={keepAwake ? "sunny" : "sunny-outline"}
-        label={t("reader.keepAwake")}
+        label={tr("reader.keepAwake")}
         active={keepAwake}
         onPress={() => set({ keepAwake: !keepAwake })}
       />
       <ToolButton
         icon={isFav ? "bookmark" : "bookmark-outline"}
-        label={isFav ? t("reader.unfavorite") : t("reader.favorite")}
+        label={isFav ? tr("reader.unfavorite") : tr("reader.favorite")}
         active={isFav}
         onPress={() => toggleFav(song)}
       />
-      <ToolButton icon="share-outline" label={t("song.share")} onPress={share} />
+      <ToolButton icon="share-outline" label={tr("song.share")} onPress={share} />
       <FontMenu visible={fontMenu} onClose={() => setFontMenu(false)} />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "center", gap: space.xs },
-  btn: { paddingHorizontal: space.sm, paddingVertical: space.xs },
-  btnText: { fontFamily: fontFamilies.uiMedium, fontSize: 15, color: colors.ink },
-  active: { color: colors.accent },
-});
+const local = StyleSheet.create({ row: { flexDirection: "row", alignItems: "center", gap: space.xs } });

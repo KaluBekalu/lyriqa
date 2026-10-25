@@ -1,8 +1,3 @@
-import { useTranslation } from "react-i18next";
+import { SettingsScreen } from "@/screens/SettingsScreen";
 
-import { Screen } from "@/components/Screen";
-
-export default function SettingsTab() {
-  const { t } = useTranslation();
-  return <Screen title={t("tabs.settings")} testID="settings-screen" />;
-}
+export default SettingsScreen;

@@ -46,3 +46,8 @@ export function dehydrateOptionsFor(client: QueryClient) {
 export function createPersister() {
   return createAsyncStoragePersister({ storage: AsyncStorage, key: PERSIST_KEY });
 }
+
+/** Drops the on-disk copy of the query cache (favorites and settings live elsewhere). */
+export function clearPersistedCache(): Promise<void> {
+  return AsyncStorage.removeItem(PERSIST_KEY);
+}

@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, SectionList, StyleSheet } from "react-native";
 
-import { colors, space } from "@/theme/tokens";
+import { space, useTheme } from "@/theme/styles";
 
 import { AlbumRow } from "./AlbumRow";
 import { ArtistRow } from "./ArtistRow";
@@ -19,27 +19,23 @@ type Row =
   | { kind: "artist"; item: ArtistSummary }
   | { kind: "album"; item: AlbumSummary };
 
-type Props = {
-  data: SearchResult | undefined;
-  error: unknown;
-  isFetching: boolean;
-  onRetry: () => void;
-};
+type Props = { data: SearchResult | undefined; error: unknown; isFetching: boolean; onRetry: () => void };
 
 /** Grouped Songs / Artists / Albums hits, as on the website's search page. */
 export function SearchResults({ data, error, isFetching, onRetry }: Props) {
-  const { t } = useTranslation();
+  const t = useTheme();
+  const { t: tr } = useTranslation();
   const sections = useMemo(() => {
     if (!data) return [];
     return [
-      { title: t("web:search.headingSongs"), data: data.songs.map((item) => ({ kind: "song", item }) as Row) },
-      { title: t("web:search.headingArtists"), data: data.artists.map((item) => ({ kind: "artist", item }) as Row) },
-      { title: t("web:search.headingAlbums"), data: data.albums.map((item) => ({ kind: "album", item }) as Row) },
+      { title: tr("web:search.headingSongs"), data: data.songs.map((item) => ({ kind: "song", item }) as Row) },
+      { title: tr("web:search.headingArtists"), data: data.artists.map((item) => ({ kind: "artist", item }) as Row) },
+      { title: tr("web:search.headingAlbums"), data: data.albums.map((item) => ({ kind: "album", item }) as Row) },
     ].filter((s) => s.data.length > 0);
-  }, [data, t]);
+  }, [data, tr]);
 
   if (error) return <ErrorState error={error} onRetry={onRetry} />;
-  if (data && sections.length === 0) return <EmptyState text={t("search.empty")} />;
+  if (data && sections.length === 0) return <EmptyState text={tr("search.empty")} />;
 
   return (
     <SectionList
@@ -49,7 +45,7 @@ export function SearchResults({ data, error, isFetching, onRetry }: Props) {
       stickySectionHeadersEnabled={false}
       renderSectionHeader={({ section }) => <Kicker>{section.title}</Kicker>}
       ItemSeparatorComponent={Rule}
-      ListHeaderComponent={isFetching ? <ActivityIndicator color={colors.accent} style={styles.spinner} /> : undefined}
+      ListHeaderComponent={isFetching ? <ActivityIndicator color={t.colors.accent} style={local.spinner} /> : undefined}
       renderItem={({ item: row }) => {
         switch (row.kind) {
           case "song":
@@ -64,4 +60,4 @@ export function SearchResults({ data, error, isFetching, onRetry }: Props) {
   );
 }
 
-const styles = StyleSheet.create({ spinner: { paddingVertical: space.md } });
+const local = StyleSheet.create({ spinner: { paddingVertical: space.md } });

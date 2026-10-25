@@ -57,7 +57,10 @@
     "about": "ስለ ሊሪቃ",
     "version": "ስሪት {version}",
     "website": "lyriqa.tibeblabs.com",
-    "license": "ሊሪቃ ክፍት ምንጭ ነው (AGPL-3.0)። ፊደላት፦ መንበረ፣ ሳድስ፣ ብራና (SIL OFL)።"
+    "license": "ሊሪቃ ክፍት ምንጭ ነው (AGPL-3.0)። ፊደላት፦ መንበረ፣ ሳድስ፣ ብራና (SIL OFL)።",
+    "theme": "ገጽታ",
+    "themeLight": "ብርሃን",
+    "themeDark": "ጨለማ"
   },
   "common": {
     "retry": "እንደገና ይሞክሩ",

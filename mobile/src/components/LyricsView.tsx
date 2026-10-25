@@ -10,9 +10,8 @@ import { useMemo } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
 import { readerFontFamily } from "@/theme/fonts";
-import { colorForToken, colors, space, type, type ReaderFont } from "@/theme/tokens";
-
-import { Kicker } from "./Kicker";
+import { space, useTheme } from "@/theme/styles";
+import { type as typeScale, type ReaderFont } from "@/theme/tokens";
 
 type Props = {
   body: string;
@@ -28,21 +27,23 @@ export const MAX_FONT_SCALE = 1.5;
 
 /** Renders a lyric body with the website's section semantics and styling. */
 export function LyricsView({ body, font, textScale, types = STATIC_SECTION_TYPES }: Props) {
+  const t = useTheme();
   const sections = useMemo(() => {
     const byType = byTypeMap(types);
     return numberVerses(parseLyrics(body, types)).map((s) => ({ s, d: sectionDisplay(s, byType) }));
   }, [body, types]);
 
-  const fontSize = type.body * 1.15 * textScale;
+  const fontSize = typeScale.body * 1.15 * textScale;
 
   return (
-    <View style={styles.root}>
+    <View style={local.root}>
       {sections.map(({ s, d }, i) => {
         if (s.lines.length === 0 && !d.label) return null;
         const lineStyle = {
           fontFamily: readerFontFamily(font, d.bold),
           fontSize,
           lineHeight: fontSize * LINE_HEIGHT,
+          color: t.colors.ink,
           fontStyle: d.italic ? ("italic" as const) : ("normal" as const),
           textDecorationLine: d.underline ? ("underline" as const) : ("none" as const),
         };
@@ -50,24 +51,15 @@ export function LyricsView({ body, font, textScale, types = STATIC_SECTION_TYPES
           <View
             key={i}
             testID={`section-${s.type}`}
-            style={[
-              styles.section,
-              d.highlight && styles.highlight,
-              d.indent > 0 && { marginLeft: d.indent * INDENT_STEP },
-            ]}
+            style={[d.highlight && t.control.highlight, d.indent > 0 && { marginLeft: d.indent * INDENT_STEP }]}
           >
             {d.label ? (
-              <Kicker testID="section-label" style={[styles.label, { color: colorForToken(d.color) ?? colors.muted }]}>
+              <Text testID="section-label" style={[t.text.kicker, local.label, { color: d.color ? t.colors[d.color] : t.colors.muted }]}>
                 {d.label}
-              </Kicker>
+              </Text>
             ) : null}
             {s.lines.map((line, j) => (
-              <Text
-                key={j}
-                testID="lyric-line"
-                style={[styles.line, lineStyle]}
-                maxFontSizeMultiplier={MAX_FONT_SCALE}
-              >
+              <Text key={j} testID="lyric-line" style={lineStyle} maxFontSizeMultiplier={MAX_FONT_SCALE}>
                 {line}
               </Text>
             ))}
@@ -78,17 +70,7 @@ export function LyricsView({ body, font, textScale, types = STATIC_SECTION_TYPES
   );
 }
 
-const styles = StyleSheet.create({
+const local = StyleSheet.create({
   root: { gap: space.xl },
-  section: {},
-  highlight: {
-    borderLeftWidth: 3,
-    borderLeftColor: colors.accent,
-    backgroundColor: colors.paperDeep,
-    paddingVertical: space.md,
-    paddingLeft: space.lg,
-    paddingRight: space.md,
-  },
-  label: { paddingHorizontal: 0, paddingTop: 0, paddingBottom: space.sm },
-  line: { color: colors.ink },
+  label: { paddingBottom: space.sm },
 });

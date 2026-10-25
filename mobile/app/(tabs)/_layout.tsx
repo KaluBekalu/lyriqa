@@ -3,7 +3,8 @@ import { Tabs } from "expo-router";
 import { useTranslation } from "react-i18next";
 import type { ColorValue } from "react-native";
 
-import { colors, fontFamilies } from "@/theme/tokens";
+import { useTheme } from "@/theme/styles";
+import { fontFamilies } from "@/theme/tokens";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
@@ -15,26 +16,21 @@ function icon(name: IconName) {
 }
 
 export default function TabLayout() {
-  const { t } = useTranslation();
+  const t = useTheme();
+  const { t: tr } = useTranslation();
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: colors.accent,
-        tabBarInactiveTintColor: colors.muted,
+        tabBarActiveTintColor: t.colors.accent,
+        tabBarInactiveTintColor: t.colors.muted,
         tabBarLabelStyle: { fontFamily: fontFamilies.uiMedium, fontSize: 11 },
-        tabBarStyle: {
-          backgroundColor: colors.paper,
-          borderTopColor: colors.rule,
-          borderTopWidth: 1,
-          elevation: 0,
-          shadowOpacity: 0,
-        },
+        tabBarStyle: { backgroundColor: t.colors.paper, borderTopColor: t.colors.rule, borderTopWidth: 1, elevation: 0, shadowOpacity: 0 },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: t("tabs.browse"), tabBarIcon: icon("library-outline") }} />
-      <Tabs.Screen name="library" options={{ title: t("tabs.library"), tabBarIcon: icon("bookmark-outline") }} />
-      <Tabs.Screen name="settings" options={{ title: t("tabs.settings"), tabBarIcon: icon("settings-outline") }} />
+      <Tabs.Screen name="index" options={{ title: tr("tabs.browse"), tabBarIcon: icon("library-outline") }} />
+      <Tabs.Screen name="library" options={{ title: tr("tabs.library"), tabBarIcon: icon("bookmark-outline") }} />
+      <Tabs.Screen name="settings" options={{ title: tr("tabs.settings"), tabBarIcon: icon("settings-outline") }} />
     </Tabs>
   );
 }

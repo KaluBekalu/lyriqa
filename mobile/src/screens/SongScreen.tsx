@@ -16,37 +16,34 @@ import { useSong } from "@/hooks/useSong";
 import { hostOf, songWebUrl } from "@/lib/links";
 import { useRecents } from "@/store/recents";
 import { useSettings } from "@/store/settings";
-import { readerFontFamily } from "@/theme/fonts";
-import { colors, fontFamilies, space, type } from "@/theme/tokens";
+import { space, useTheme } from "@/theme/styles";
 
 export function SongScreen() {
+  const t = useTheme();
   const { slug } = useLocalSearchParams<{ slug: string }>();
-  const { t } = useTranslation();
+  const { t: tr } = useTranslation();
   const { data, error, isPending, refetch } = useSong(slug);
-  const font = useSettings((s) => s.font);
-  const textScale = useSettings((s) => s.textScale);
+  const keepAwake = useSettings((s) => s.keepAwake);
   const pushRecent = useRecents((s) => s.push);
 
   useEffect(() => {
     if (data) pushRecent(data);
   }, [data, pushRecent]);
 
-  const keepAwake = useSettings((s) => s.keepAwake);
-
   return (
-    <View style={styles.root} testID="song-screen">
+    <View style={t.layout.screen} testID="song-screen">
       {keepAwake && data ? <KeepAwake /> : null}
       <BackRow right={data ? <ReaderToolbar song={data} /> : undefined} />
       {isPending ? (
-        <ActivityIndicator color={colors.accent} style={styles.spinner} />
+        <ActivityIndicator color={t.colors.accent} style={local.spinner} />
       ) : error && !data ? (
         error instanceof ApiError && error.status === 404 ? (
-          <Text style={styles.notFound}>{t("common.notFound")}</Text>
+          <Text style={[t.text.pageTitle, local.notFound]}>{tr("common.notFound")}</Text>
         ) : (
           <ErrorState error={error} onRetry={() => refetch()} />
         )
       ) : data ? (
-        <SongBody song={data} font={font} textScale={textScale} />
+        <SongBody song={data} />
       ) : null}
     </View>
   );
@@ -58,84 +55,69 @@ function KeepAwake() {
   return null;
 }
 
-function SongBody({ song, font, textScale }: { song: SongDetail; font: ReturnType<typeof useSettings.getState>["font"]; textScale: number }) {
-  const { t } = useTranslation();
-  const metaLine = [song.album?.title].filter(Boolean).join(" · ");
+function SongBody({ song }: { song: SongDetail }) {
+  const t = useTheme();
+  const { t: tr } = useTranslation();
+  const font = useSettings((s) => s.font);
+  const textScale = useSettings((s) => s.textScale);
   return (
-    <ScrollView contentContainerStyle={styles.content}>
-      <Text style={[styles.title, { fontFamily: readerFontFamily(font, true) }]} maxFontSizeMultiplier={1.5}>
+    <ScrollView contentContainerStyle={local.content}>
+      <Text style={t.text.pageTitle} maxFontSizeMultiplier={1.5}>
         {song.title}
       </Text>
-      {song.titleLatin ? <Text style={styles.titleLatin}>{song.titleLatin}</Text> : null}
-      <View style={styles.metaRow}>
+      {song.titleLatin ? <Text style={t.text.bodyMuted}>{song.titleLatin}</Text> : null}
+      <View style={[t.layout.titleLine, local.metaRow]}>
         <Pressable onPress={() => router.push(`/artists/${song.artist.slug}`)} accessibilityRole="link">
-          <Text style={styles.artist}>{song.artist.name}</Text>
+          <Text style={t.text.link}>{song.artist.name}</Text>
         </Pressable>
         {song.album ? (
           <Pressable onPress={() => router.push(`/albums/${song.album!.slug}`)} accessibilityRole="link">
-            <Text style={styles.meta}> · {metaLine}</Text>
+            <Text style={t.text.meta}> · {song.album.title}</Text>
           </Pressable>
         ) : null}
       </View>
-      <View style={styles.chips}>
+      <View style={[t.layout.chips, local.chips]}>
         <Chip label={song.language.name} />
         {song.categories.map((c) => (
           <Chip key={c.slug} label={c.name} onPress={() => router.push(`/categories/${c.slug}`)} />
         ))}
       </View>
       <Rule inset={0} />
-      <View style={styles.lyrics}>
+      <View style={local.lyrics}>
         {song.body !== undefined ? (
           <LyricsView body={song.body} font={font} textScale={textScale} />
         ) : (
-          <Text style={styles.notice}>{t("song.lyricsUnavailable")}</Text>
+          <Text style={t.text.bodyMuted}>{tr("song.lyricsUnavailable")}</Text>
         )}
       </View>
       <Rule inset={0} />
-      <View style={styles.footer}>
-        {song.youtubeUrl ? (
-          <FooterLink label={t("song.watchOnYouTube")} onPress={() => Linking.openURL(song.youtubeUrl!)} />
-        ) : null}
+      <View style={local.footer}>
+        {song.youtubeUrl ? <FooterLink label={tr("song.watchOnYouTube")} onPress={() => Linking.openURL(song.youtubeUrl!)} /> : null}
         {song.sourceUrl ? (
-          <FooterLink
-            label={`${t("song.source")}: ${hostOf(song.sourceUrl)}`}
-            onPress={() => Linking.openURL(song.sourceUrl!)}
-          />
+          <FooterLink label={`${tr("song.source")}: ${hostOf(song.sourceUrl)}`} onPress={() => Linking.openURL(song.sourceUrl!)} />
         ) : null}
-        <FooterLink label={t("song.suggestCorrection")} onPress={() => Linking.openURL(songWebUrl(song.slug))} />
+        <FooterLink label={tr("song.suggestCorrection")} onPress={() => Linking.openURL(songWebUrl(song.slug))} />
       </View>
     </ScrollView>
   );
 }
 
 function FooterLink({ label, onPress }: { label: string; onPress: () => void }) {
+  const t = useTheme();
   return (
-    <Pressable onPress={onPress} accessibilityRole="link" style={styles.footerLink}>
-      <Text style={styles.footerText}>{label}</Text>
+    <Pressable onPress={onPress} accessibilityRole="link" style={local.footerLink}>
+      <Text style={t.text.link}>{label}</Text>
     </Pressable>
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.paper },
+const local = StyleSheet.create({
   spinner: { marginTop: space.xxl },
-  notFound: {
-    fontFamily: fontFamilies.menbere,
-    fontSize: type.title,
-    color: colors.ink,
-    textAlign: "center",
-    marginTop: space.xxl,
-  },
+  notFound: { textAlign: "center", marginTop: space.xxl },
   content: { paddingHorizontal: space.lg, paddingBottom: space.xxl * 2 },
-  title: { fontFamily: fontFamilies.menbere, fontSize: type.display, color: colors.ink, lineHeight: 40 },
-  titleLatin: { fontFamily: fontFamilies.ui, fontSize: type.body, color: colors.muted, marginTop: 2 },
-  metaRow: { flexDirection: "row", flexWrap: "wrap", alignItems: "baseline", marginTop: space.md },
-  artist: { fontFamily: fontFamilies.uiMedium, fontSize: 15, color: colors.accent },
-  meta: { fontFamily: fontFamilies.ui, fontSize: 15, color: colors.muted },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: space.sm, marginTop: space.md, marginBottom: space.lg },
+  metaRow: { marginTop: space.md },
+  chips: { paddingHorizontal: 0, marginTop: space.md, marginBottom: space.lg },
   lyrics: { paddingVertical: space.xl },
-  notice: { fontFamily: fontFamilies.ui, fontSize: type.body, color: colors.muted, lineHeight: 26 },
   footer: { paddingTop: space.lg, gap: space.md },
   footerLink: { paddingVertical: space.xs },
-  footerText: { fontFamily: fontFamilies.uiMedium, fontSize: 14, color: colors.accent },
 });

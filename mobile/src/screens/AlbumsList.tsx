@@ -1,5 +1,4 @@
 import { router } from "expo-router";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { listAlbums } from "@/api/catalog";
@@ -8,16 +7,12 @@ import { AlbumRow } from "@/components/AlbumRow";
 import { ListScreen } from "@/components/ListScreen";
 import { PagedList } from "@/components/PagedList";
 import { SearchResults } from "@/components/SearchResults";
-import { useDebouncedValue } from "@/hooks/useDebouncedValue";
-import { SEARCH_MIN_CHARS, useSearch } from "@/hooks/useSearch";
+import { useListFilter } from "@/hooks/useListFilter";
 import { matchesQuery } from "@/lib/localFilter";
 
 export function AlbumsList() {
   const { t } = useTranslation();
-  const [filter, setFilter] = useState("");
-  const q = useDebouncedValue(filter, 250);
-  const useApi = q.trim().length >= SEARCH_MIN_CHARS;
-  const search = useSearch(useApi ? q : "");
+  const { filter, setFilter, useApi, search } = useListFilter();
 
   return (
     <ListScreen title={t("browse.albums")} filter={{ value: filter, onChangeText: setFilter, placeholder: t("browse.filter") }}>

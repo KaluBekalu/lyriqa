@@ -11,8 +11,7 @@ import { ListScreen } from "@/components/ListScreen";
 import { PagedList } from "@/components/PagedList";
 import { SearchResults } from "@/components/SearchResults";
 import { SongRow } from "@/components/SongRow";
-import { useDebouncedValue } from "@/hooks/useDebouncedValue";
-import { SEARCH_MIN_CHARS, useSearch } from "@/hooks/useSearch";
+import { useListFilter } from "@/hooks/useListFilter";
 import { matchesQuery } from "@/lib/localFilter";
 
 type Filters = Omit<ListSongsParams, "cursor" | "limit">;
@@ -30,13 +29,12 @@ export function SongsList({ title, filters: base, showFilters }: Props) {
   const { t } = useTranslation();
   const [language, setLanguage] = useState<string>(base.language ?? ALL);
   const [category, setCategory] = useState<string>(base.category ?? ALL);
-  const [filter, setFilter] = useState("");
-  const q = useDebouncedValue(filter, 250);
-  const useApi = Boolean(showFilters) && q.trim().length >= SEARCH_MIN_CHARS;
-  const search = useSearch(useApi ? q : "");
-  const stats = useQuery({ queryKey: qk.stats(), queryFn: getStats, enabled: Boolean(showFilters) });
-  const languages = useQuery({ queryKey: qk.languages(), queryFn: listLanguages, enabled: Boolean(showFilters) });
-  const groups = useQuery({ queryKey: qk.categories(), queryFn: listCategoryGroups, enabled: Boolean(showFilters) });
+  const { filter, setFilter, useApi: apiSearch, search } = useListFilter();
+  const useApi = Boolean(showFilters) && apiSearch;
+  const enabled = Boolean(showFilters);
+  const stats = useQuery({ queryKey: qk.stats(), queryFn: getStats, enabled });
+  const languages = useQuery({ queryKey: qk.languages(), queryFn: listLanguages, enabled });
+  const groups = useQuery({ queryKey: qk.categories(), queryFn: listCategoryGroups, enabled });
 
   const filters: Filters = showFilters
     ? { ...base, language: language === ALL ? undefined : language, category: category === ALL ? undefined : category }

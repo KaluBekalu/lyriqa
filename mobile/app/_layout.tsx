@@ -5,7 +5,8 @@ import { useEffect } from "react";
 
 import { AppProviders } from "@/providers/AppProviders";
 import { useAppFonts } from "@/theme/fonts";
-import { colors } from "@/theme/tokens";
+import { useScheme } from "@/theme/theme";
+import { useTheme } from "@/theme/styles";
 
 export { ErrorBoundary } from "expo-router";
 
@@ -26,13 +27,19 @@ export default function RootLayout() {
 
   return (
     <AppProviders>
-      <StatusBar style="dark" />
-      <Stack
-        screenOptions={{
-          headerShown: false,
-          contentStyle: { backgroundColor: colors.paper },
-        }}
-      >
+      <ThemedStack />
+    </AppProviders>
+  );
+}
+
+function ThemedStack() {
+  const t = useTheme();
+  const scheme = useScheme();
+  return (
+    <>
+      {/* The masthead is dark in both modes, so the status bar is always light-on-dark. */}
+      <StatusBar style={scheme === "dark" ? "light" : "dark"} />
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: t.colors.paper } }}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="browse/artists" />
         <Stack.Screen name="browse/albums" />
@@ -43,6 +50,6 @@ export default function RootLayout() {
         <Stack.Screen name="albums/[slug]" />
         <Stack.Screen name="categories/[slug]" />
       </Stack>
-    </AppProviders>
+    </>
   );
 }

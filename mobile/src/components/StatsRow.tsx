@@ -2,8 +2,7 @@ import type { Stats } from "@lyriqa/core";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
-import { useReaderFont } from "@/theme/fonts";
-import { colors, fontFamilies, space } from "@/theme/tokens";
+import { space, useTheme } from "@/theme/styles";
 
 export function formatCount(n: number): string {
   return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
@@ -11,29 +10,26 @@ export function formatCount(n: number): string {
 
 /** The three big red numbers under the web hero. */
 export function StatsRow({ stats }: { stats: Stats }) {
-  const { t } = useTranslation();
-  const rf = useReaderFont();
+  const t = useTheme();
+  const { t: tr } = useTranslation();
   const cells = [
-    [stats.songs, t("web:home.statsSongs")],
-    [stats.artists, t("web:home.statsArtists")],
-    [stats.albums, t("web:home.statsAlbums")],
+    [stats.songs, tr("web:home.statsSongs")],
+    [stats.artists, tr("web:home.statsArtists")],
+    [stats.albums, tr("web:home.statsAlbums")],
   ] as const;
   return (
-    <View style={styles.row}>
+    <View style={local.row}>
       {cells.map(([n, label], i) => (
-        <View key={label} style={[styles.cell, i > 0 && styles.divider]}>
-          <Text style={[styles.number, { fontFamily: rf.bold }]}>{formatCount(n)}</Text>
-          <Text style={styles.label}>{label}</Text>
+        <View key={label} style={[local.cell, i > 0 && { borderLeftWidth: 1.5, borderLeftColor: t.colors.rule }]}>
+          <Text style={t.text.stat}>{formatCount(n)}</Text>
+          <Text style={t.text.kickerSmall}>{label}</Text>
         </View>
       ))}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const local = StyleSheet.create({
   row: { flexDirection: "row", marginHorizontal: space.lg, marginTop: space.xl },
-  cell: { flex: 1, alignItems: "center", paddingVertical: space.sm },
-  divider: { borderLeftWidth: 1.5, borderLeftColor: "rgba(36,28,18,0.2)" },
-  number: { fontFamily: fontFamilies.menbereBold, fontSize: 30, color: colors.accent },
-  label: { fontFamily: fontFamilies.ui, fontSize: 10, letterSpacing: 2, textTransform: "uppercase", color: colors.muted, marginTop: 2 },
+  cell: { flex: 1, alignItems: "center", paddingVertical: space.sm, gap: 2 },
 });

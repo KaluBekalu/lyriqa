@@ -2,8 +2,7 @@ import type { PropsWithChildren } from "react";
 import { StyleSheet, Text, View, type ViewProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { useReaderFont } from "@/theme/fonts";
-import { colors, fontFamilies, space, type } from "@/theme/tokens";
+import { space, useTheme } from "@/theme/styles";
 
 type Props = PropsWithChildren<{
   title?: string;
@@ -14,26 +13,16 @@ type Props = PropsWithChildren<{
 }>;
 
 export function Screen({ title, padTop = true, testID, style, children }: Props) {
+  const t = useTheme();
   const insets = useSafeAreaInsets();
-  const rf = useReaderFont();
   return (
-    <View
-      testID={testID}
-      style={[styles.root, { paddingTop: padTop ? insets.top + space.md : 0 }, style]}
-    >
-      {title ? <Text style={[styles.title, { fontFamily: rf.bold }]}>{title}</Text> : null}
+    <View testID={testID} style={[t.layout.screen, { paddingTop: padTop ? insets.top + space.md : 0 }, style]}>
+      {title ? <Text style={[t.text.pageTitle, local.title]}>{title}</Text> : null}
       {children}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: colors.paper },
-  title: {
-    fontFamily: fontFamilies.menbere,
-    fontSize: type.title,
-    color: colors.ink,
-    paddingHorizontal: space.lg,
-    paddingBottom: space.md,
-  },
+const local = StyleSheet.create({
+  title: { paddingHorizontal: space.lg, paddingBottom: space.md },
 });

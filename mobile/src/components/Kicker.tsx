@@ -1,25 +1,17 @@
 import { StyleSheet, Text, type TextProps } from "react-native";
 
-import { colors, fontFamilies, space, type } from "@/theme/tokens";
+import { space, useTheme } from "@/theme/styles";
 
 /** Small uppercase tracked label — the web's `.section-label` / kicker style. */
 export function Kicker({ style, children, ...rest }: TextProps) {
+  const t = useTheme();
   return (
-    <Text style={[styles.kicker, style]} {...rest}>
+    <Text style={[t.text.kicker, local.pad, style]} {...rest}>
       {children}
     </Text>
   );
 }
 
-const styles = StyleSheet.create({
-  kicker: {
-    fontFamily: fontFamilies.uiMedium,
-    fontSize: type.kicker.fontSize,
-    letterSpacing: type.kicker.letterSpacing,
-    textTransform: type.kicker.textTransform,
-    color: colors.muted,
-    paddingHorizontal: space.lg,
-    paddingTop: space.lg,
-    paddingBottom: space.sm,
-  },
+const local = StyleSheet.create({
+  pad: { paddingHorizontal: space.lg, paddingTop: space.lg, paddingBottom: space.sm },
 });

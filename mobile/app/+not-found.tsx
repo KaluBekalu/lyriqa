@@ -2,28 +2,22 @@ import { Link } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
-import { colors, fontFamilies, space, type } from "@/theme/tokens";
+import { space, useTheme } from "@/theme/styles";
 
 export default function NotFoundScreen() {
-  const { t } = useTranslation();
+  const t = useTheme();
+  const { t: tr } = useTranslation();
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>{t("common.notFound")}</Text>
-      <Link href="/" style={styles.link}>
-        {t("common.back")}
+    <View style={[t.layout.screen, local.center]}>
+      <Text style={t.text.pageTitle}>{tr("common.notFound")}</Text>
+      <Link href="/" style={[t.text.link, local.link]}>
+        {tr("common.back")}
       </Link>
     </View>
   );
 }
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    padding: space.lg,
-    backgroundColor: colors.paper,
-  },
-  title: { fontFamily: fontFamilies.menbere, fontSize: type.title, color: colors.ink },
-  link: { marginTop: space.lg, color: colors.accent, fontSize: type.body, fontFamily: fontFamilies.ui },
+const local = StyleSheet.create({
+  center: { alignItems: "center", justifyContent: "center", padding: space.lg },
+  link: { marginTop: space.lg, fontSize: 17 },
 });

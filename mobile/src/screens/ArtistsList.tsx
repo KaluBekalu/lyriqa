@@ -11,8 +11,7 @@ import { ChipRow } from "@/components/ChipRow";
 import { ListScreen } from "@/components/ListScreen";
 import { PagedList } from "@/components/PagedList";
 import { SearchResults } from "@/components/SearchResults";
-import { useDebouncedValue } from "@/hooks/useDebouncedValue";
-import { SEARCH_MIN_CHARS, useSearch } from "@/hooks/useSearch";
+import { useListFilter } from "@/hooks/useListFilter";
 import { matchesQuery } from "@/lib/localFilter";
 
 type TypeKey = "ALL" | ArtistType;
@@ -21,10 +20,7 @@ export function ArtistsList({ type: initialType }: { type?: ArtistType }) {
   const { t } = useTranslation();
   const [typeKey, setTypeKey] = useState<TypeKey>(initialType ?? "ALL");
   const type = typeKey === "ALL" ? undefined : typeKey;
-  const [filter, setFilter] = useState("");
-  const q = useDebouncedValue(filter, 250);
-  const useApi = q.trim().length >= SEARCH_MIN_CHARS;
-  const search = useSearch(useApi ? q : "");
+  const { filter, setFilter, useApi, search } = useListFilter();
   const stats = useQuery({ queryKey: qk.stats(), queryFn: getStats });
 
   return (
