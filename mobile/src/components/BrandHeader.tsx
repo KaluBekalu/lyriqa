@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { resolveLocale } from "@/i18n";
 import { useSettings } from "@/store/settings";
+import { useReaderFont } from "@/theme/fonts";
 import { colors, fontFamilies, space } from "@/theme/tokens";
 
 import { FontMenu } from "./FontMenu";
@@ -21,12 +22,13 @@ export function BrandHeader({ onSearch }: { onSearch?: () => void }) {
   const set = useSettings((s) => s.set);
   const current = resolveLocale(locale);
   const other = current === "am" ? "en" : "am";
+  const rf = useReaderFont();
 
   return (
     <View>
       <View style={[styles.band, { paddingTop: insets.top + space.sm }]}>
         <View style={styles.brand}>
-          <Text style={styles.wordmark}>{t("web:nav.siteTitle")}</Text>
+          <Text style={[styles.wordmark, { fontFamily: rf.bold }]}>{t("web:nav.siteTitle")}</Text>
           <Text style={styles.tagline}>{t("web:nav.tagline")}</Text>
         </View>
         <View style={styles.utils}>

@@ -2,6 +2,7 @@ import type { Stats } from "@lyriqa/core";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 
+import { useReaderFont } from "@/theme/fonts";
 import { colors, fontFamilies, space } from "@/theme/tokens";
 
 export function formatCount(n: number): string {
@@ -11,6 +12,7 @@ export function formatCount(n: number): string {
 /** The three big red numbers under the web hero. */
 export function StatsRow({ stats }: { stats: Stats }) {
   const { t } = useTranslation();
+  const rf = useReaderFont();
   const cells = [
     [stats.songs, t("web:home.statsSongs")],
     [stats.artists, t("web:home.statsArtists")],
@@ -20,7 +22,7 @@ export function StatsRow({ stats }: { stats: Stats }) {
     <View style={styles.row}>
       {cells.map(([n, label], i) => (
         <View key={label} style={[styles.cell, i > 0 && styles.divider]}>
-          <Text style={styles.number}>{formatCount(n)}</Text>
+          <Text style={[styles.number, { fontFamily: rf.bold }]}>{formatCount(n)}</Text>
           <Text style={styles.label}>{label}</Text>
         </View>
       ))}

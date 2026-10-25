@@ -2,6 +2,7 @@ import type { ArtistSummary } from "@lyriqa/core";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { useReaderFont } from "@/theme/fonts";
 import { colors, fontFamilies, space } from "@/theme/tokens";
 
 import { InitialTile } from "./InitialTile";
@@ -16,6 +17,7 @@ type Props = {
 /** The web's artist row: Ge'ez name, Latin beside, choir badge, counts on the right. */
 export function ArtistRow({ artist, onPress, tile }: Props) {
   const { t } = useTranslation();
+  const rf = useReaderFont();
   const counts = tile
     ? t("web:home.artistSongCount", { count: artist.songCount })
     : t("web:artistsPage.songAlbumCount", { songs: artist.songCount, albums: artist.albumCount });
@@ -28,7 +30,7 @@ export function ArtistRow({ artist, onPress, tile }: Props) {
       {tile ? <InitialTile slug={artist.slug} name={artist.name} testID={`tile-${artist.slug}`} /> : null}
       <View style={styles.main}>
         <View style={styles.nameLine}>
-          <Text style={styles.name}>{artist.name}</Text>
+          <Text style={[styles.name, { fontFamily: rf.bold }]}>{artist.name}</Text>
           {!tile && artist.nameLatin !== artist.name ? <Text style={styles.latin}>{artist.nameLatin}</Text> : null}
           {!tile && artist.type === "CHOIR" ? <Text style={styles.badge}>{t("web:artistsPage.choirBadge")}</Text> : null}
         </View>

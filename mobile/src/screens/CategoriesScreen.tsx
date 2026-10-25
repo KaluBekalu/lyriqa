@@ -7,11 +7,13 @@ import { listCategoryGroups } from "@/api/catalog";
 import { qk } from "@/api/keys";
 import { ErrorState } from "@/components/ErrorState";
 import { ListScreen } from "@/components/ListScreen";
+import { useReaderFont } from "@/theme/fonts";
 import { colors, fontFamilies, space } from "@/theme/tokens";
 
 /** The web /categories page: grouped, boxed theme cards with hard shadows. */
 export function CategoriesScreen() {
   const { t } = useTranslation();
+  const rf = useReaderFont();
   const groups = useQuery({ queryKey: qk.categories(), queryFn: listCategoryGroups });
 
   return (
@@ -24,7 +26,7 @@ export function CategoriesScreen() {
             .filter((g) => g.categories.length > 0)
             .map((g) => (
               <View key={g.slug} style={styles.group}>
-                <Text style={styles.groupName}>{g.name}</Text>
+                <Text style={[styles.groupName, { fontFamily: rf.bold }]}>{g.name}</Text>
                 <Text style={styles.groupLatin}>{g.nameLatin}</Text>
                 <View style={styles.grid}>
                   {g.categories.map((c) => (
@@ -34,7 +36,7 @@ export function CategoriesScreen() {
                       accessibilityRole="button"
                       style={({ pressed }) => [styles.card, pressed && styles.cardPressed]}
                     >
-                      <Text style={styles.cardName}>{c.name}</Text>
+                      <Text style={[styles.cardName, { fontFamily: rf.bold }]}>{c.name}</Text>
                       <Text style={styles.cardLatin}>{c.nameLatin}</Text>
                       <Text style={styles.cardCount}>{t("web:categoriesPage.songCount", { count: c.songCount })}</Text>
                     </Pressable>

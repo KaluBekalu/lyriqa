@@ -163,11 +163,17 @@ describe("HomeScreen (browse)", () => {
     expect(useSettings.getState().locale).toBe("am");
   });
 
-  it("masthead typeface button opens the font menu", async () => {
+  it("masthead typeface button opens the font menu and the choice re-skins serif text", async () => {
     await renderWithProviders(<HomeScreen />);
+    await screen.findByText(songSummary.title);
     await fireEvent.press(screen.getByLabelText(appEn.reader.font));
     await fireEvent.press(await screen.findByText("ብራና"));
     expect(useSettings.getState().font).toBe("brana");
+    const flat = (n: ReturnType<typeof screen.getByTestId>) =>
+      Object.assign({}, ...[n.props.style].flat(Infinity).filter(Boolean));
+    expect(flat(screen.getByTestId("hero-title")).fontFamily).toBe("Brana");
+    expect(flat(screen.getByText(songSummary.title)).fontFamily).toBe("Brana");
+    expect(flat(screen.getByText(webEn.nav.siteTitle)).fontFamily).toBe("Brana");
   });
 
   it("opens a song from the recently added list", async () => {

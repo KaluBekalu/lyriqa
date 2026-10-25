@@ -2,6 +2,7 @@ import type { PropsWithChildren } from "react";
 import { StyleSheet, Text, View, type ViewProps } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useReaderFont } from "@/theme/fonts";
 import { colors, fontFamilies, space, type } from "@/theme/tokens";
 
 type Props = PropsWithChildren<{
@@ -14,12 +15,13 @@ type Props = PropsWithChildren<{
 
 export function Screen({ title, padTop = true, testID, style, children }: Props) {
   const insets = useSafeAreaInsets();
+  const rf = useReaderFont();
   return (
     <View
       testID={testID}
       style={[styles.root, { paddingTop: padTop ? insets.top + space.md : 0 }, style]}
     >
-      {title ? <Text style={styles.title}>{title}</Text> : null}
+      {title ? <Text style={[styles.title, { fontFamily: rf.bold }]}>{title}</Text> : null}
       {children}
     </View>
   );

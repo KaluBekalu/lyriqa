@@ -1,6 +1,7 @@
 import type { PropsWithChildren, ReactNode } from "react";
 import { StyleSheet, Text, View } from "react-native";
 
+import { useReaderFont } from "@/theme/fonts";
 import { colors, fontFamilies, space, type } from "@/theme/tokens";
 
 import { BackRow } from "./BackRow";
@@ -18,11 +19,12 @@ type Props = PropsWithChildren<{
 
 /** Detail-style list page: back row, serif title + count, optional filter and controls, then the list. */
 export function ListScreen({ title, count, subtitle, filter, controls, children }: Props) {
+  const rf = useReaderFont();
   return (
     <View style={styles.root}>
       <BackRow />
       <View style={styles.head}>
-        <Text style={styles.title}>{title}</Text>
+        <Text style={[styles.title, { fontFamily: rf.bold }]}>{title}</Text>
         {count ? <Text style={styles.count}>{count}</Text> : null}
       </View>
       {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}

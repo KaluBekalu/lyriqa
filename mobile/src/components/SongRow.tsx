@@ -2,6 +2,7 @@ import type { SongSummary } from "@lyriqa/core";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import { useReaderFont } from "@/theme/fonts";
 import { colors, fontFamilies, space } from "@/theme/tokens";
 
 type Props = {
@@ -18,6 +19,7 @@ type Props = {
 /** The web's SongRow: bold Ge'ez title, Latin beside it, badges, artist on the right. */
 export function SongRow({ song, onPress, index, showTrackNo, showLanguage = true, showArtist = true }: Props) {
   const { t } = useTranslation();
+  const rf = useReaderFont();
   const gutter = showTrackNo && song.trackNo != null ? `${song.trackNo}.` : index !== undefined ? String(index) : null;
   return (
     <Pressable
@@ -26,13 +28,13 @@ export function SongRow({ song, onPress, index, showTrackNo, showLanguage = true
       accessibilityRole="button"
     >
       {gutter !== null ? (
-        <Text style={styles.gutter} testID="row-index">
+        <Text style={[styles.gutter, { fontFamily: rf.regular }]} testID="row-index">
           {gutter}
         </Text>
       ) : null}
       <View style={styles.main}>
         <View style={styles.titleLine}>
-          <Text style={styles.title}>{song.title}</Text>
+          <Text style={[styles.title, { fontFamily: rf.bold }]}>{song.title}</Text>
           {song.titleLatin ? <Text style={styles.latin}>{song.titleLatin}</Text> : null}
           {showLanguage ? <Text style={styles.badge}>{song.language.name}</Text> : null}
           {!song.lyricsVisible ? <Text style={[styles.badge, styles.badgeGold]}>{t("web:badges.noLyrics")}</Text> : null}

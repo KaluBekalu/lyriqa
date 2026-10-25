@@ -70,7 +70,7 @@ describe("SongsList", () => {
     await screen.findByText(songSummary.title);
     const box = screen.getByPlaceholderText(webEn.songs.searchPlaceholder);
 
-    await fireEvent.changeText(box, "አ"); // in አምላኬ ነህ, not in እዩልኝ
+    await fireEvent.changeText(box, "ም"); // in አምላኬ ነህ; not in እዩልኝ nor its artist's names
     await act(async () => {
       jest.advanceTimersByTime(300);
     });

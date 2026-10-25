@@ -17,6 +17,7 @@ import { SongRow } from "@/components/SongRow";
 import { StatsRow } from "@/components/StatsRow";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useSearch } from "@/hooks/useSearch";
+import { useReaderFont } from "@/theme/fonts";
 import { colors, fontFamilies, space } from "@/theme/tokens";
 
 const RECENT_LIMIT = 10;
@@ -68,14 +69,15 @@ export function HomeScreen() {
 
 function Hero() {
   const { t } = useTranslation();
+  const rf = useReaderFont();
   const stats = useQuery({ queryKey: qk.stats(), queryFn: getStats });
   return (
     <View style={styles.hero}>
-      <Text style={styles.ornament}>፨ ፨ ፨</Text>
-      <Text style={styles.title} maxFontSizeMultiplier={1.3} testID="hero-title">
+      <Text style={[styles.ornament, { fontFamily: rf.regular }]}>፨ ፨ ፨</Text>
+      <Text style={[styles.title, { fontFamily: rf.bold }]} maxFontSizeMultiplier={1.3} testID="hero-title">
         {t("web:home.heroTitle1")} <Text style={styles.titleAccent}>{t("web:home.heroTitleAccent")}</Text>
       </Text>
-      <Text style={styles.subtitle}>{t("web:home.heroSubtitle")}</Text>
+      <Text style={[styles.subtitle, { fontFamily: rf.regular }]}>{t("web:home.heroSubtitle")}</Text>
       {stats.data ? <StatsRow stats={stats.data} /> : null}
     </View>
   );

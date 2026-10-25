@@ -16,6 +16,7 @@ import { useSong } from "@/hooks/useSong";
 import { hostOf, songWebUrl } from "@/lib/links";
 import { useRecents } from "@/store/recents";
 import { useSettings } from "@/store/settings";
+import { readerFontFamily } from "@/theme/fonts";
 import { colors, fontFamilies, space, type } from "@/theme/tokens";
 
 export function SongScreen() {
@@ -62,7 +63,7 @@ function SongBody({ song, font, textScale }: { song: SongDetail; font: ReturnTyp
   const metaLine = [song.album?.title].filter(Boolean).join(" · ");
   return (
     <ScrollView contentContainerStyle={styles.content}>
-      <Text style={styles.title} maxFontSizeMultiplier={1.5}>
+      <Text style={[styles.title, { fontFamily: readerFontFamily(font, true) }]} maxFontSizeMultiplier={1.5}>
         {song.title}
       </Text>
       {song.titleLatin ? <Text style={styles.titleLatin}>{song.titleLatin}</Text> : null}
