@@ -1,5 +1,3 @@
-import { SearchScreen } from "@/screens/SearchScreen";
+import { HomeScreen } from "@/screens/HomeScreen";
 
-export default function SearchTab() {
-  return <SearchScreen />;
-}
+export default HomeScreen;

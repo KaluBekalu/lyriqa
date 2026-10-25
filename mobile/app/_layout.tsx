@@ -34,6 +34,9 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="browse/artists" />
+        <Stack.Screen name="browse/albums" />
+        <Stack.Screen name="browse/songs" />
         <Stack.Screen name="songs/[slug]" />
         <Stack.Screen name="artists/[slug]" />
         <Stack.Screen name="albums/[slug]" />

@@ -32,8 +32,7 @@ export default function TabLayout() {
         },
       }}
     >
-      <Tabs.Screen name="index" options={{ title: t("tabs.search"), tabBarIcon: icon("search") }} />
-      <Tabs.Screen name="browse" options={{ title: t("tabs.browse"), tabBarIcon: icon("library-outline") }} />
+      <Tabs.Screen name="index" options={{ title: t("tabs.browse"), tabBarIcon: icon("library-outline") }} />
       <Tabs.Screen name="library" options={{ title: t("tabs.library"), tabBarIcon: icon("bookmark-outline") }} />
       <Tabs.Screen name="settings" options={{ title: t("tabs.settings"), tabBarIcon: icon("settings-outline") }} />
     </Tabs>
