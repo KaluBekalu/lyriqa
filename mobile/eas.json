@@ -12,12 +12,16 @@
     "preview": {
       "distribution": "internal",
       "channel": "preview",
-      "env": { "EXPO_PUBLIC_API_URL": "https://lyriqa.tibeblabs.com/api/v1" }
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://lyriqa.tibeblabs.com/api/v1"
+      }
     },
     "production": {
       "autoIncrement": true,
       "channel": "production",
-      "env": { "EXPO_PUBLIC_API_URL": "https://lyriqa.tibeblabs.com/api/v1" }
+      "env": {
+        "EXPO_PUBLIC_API_URL": "https://lyriqa.tibeblabs.com/api/v1"
+      }
     }
   },
   "submit": {

@@ -9,7 +9,8 @@
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.tibeblabs.lyriqa"
+      "bundleIdentifier": "com.tibeblabs.lyriqa",
+      "infoPlist": {}
     },
     "android": {
       "package": "com.tibeblabs.lyriqa",
@@ -40,6 +41,23 @@
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "owner": "kalkidanbekalu",
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "de400bc6-6d95-4cb1-908a-7249ebc89e32"
+      }
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/de400bc6-6d95-4cb1-908a-7249ebc89e32"
     }
   }
 }
