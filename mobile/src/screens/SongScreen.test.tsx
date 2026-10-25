@@ -61,11 +61,11 @@ describe("SongScreen", () => {
     expect(useRecents.getState().items[0]?.slug).toBe(songDetail.slug);
   });
 
-  it("opens the web song page for corrections", async () => {
+  it("opens the web contribute form pre-filled for this song", async () => {
     getSong.mockResolvedValue(songDetail);
     await renderWithProviders(<SongScreen />);
     await fireEvent.press(await screen.findByText(appEn.song.suggestCorrection));
-    expect(openURL).toHaveBeenCalledWith(`https://lyriqa.tibeblabs.com/songs/${songDetail.slug}`);
+    expect(openURL).toHaveBeenCalledWith(`https://lyriqa.tibeblabs.com/contribute?song=${songDetail.slug}`);
   });
 
   it("opens YouTube from the footer", async () => {

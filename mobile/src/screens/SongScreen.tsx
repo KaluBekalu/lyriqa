@@ -13,7 +13,7 @@ import { LyricsView } from "@/components/LyricsView";
 import { ReaderToolbar } from "@/components/ReaderToolbar";
 import { Rule } from "@/components/Rule";
 import { useSong } from "@/hooks/useSong";
-import { hostOf, songWebUrl } from "@/lib/links";
+import { correctionWebUrl, hostOf } from "@/lib/links";
 import { useRecents } from "@/store/recents";
 import { useSettings } from "@/store/settings";
 import { space, useTheme } from "@/theme/styles";
@@ -96,7 +96,7 @@ function SongBody({ song }: { song: SongDetail }) {
         {song.sourceUrl ? (
           <FooterLink label={`${tr("song.source")}: ${hostOf(song.sourceUrl)}`} onPress={() => Linking.openURL(song.sourceUrl!)} />
         ) : null}
-        <FooterLink label={tr("song.suggestCorrection")} onPress={() => Linking.openURL(songWebUrl(song.slug))} />
+        <FooterLink label={tr("song.suggestCorrection")} onPress={() => Linking.openURL(correctionWebUrl(song.slug))} />
       </View>
     </ScrollView>
   );
