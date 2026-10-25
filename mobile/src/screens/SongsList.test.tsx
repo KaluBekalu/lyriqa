@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react-native";
 
 import * as catalog from "@/api/catalog";
 import { categoryGroups, secondSongSummary, songSummary, stats } from "@/api/fixtures";
@@ -12,6 +12,7 @@ jest.mock("@/api/catalog", () => ({
   listLanguages: jest.fn(),
   listCategoryGroups: jest.fn(),
   getStats: jest.fn(),
+  search: jest.fn(),
 }));
 jest.mock("expo-localization", () => ({
   getLocales: () => [{ languageCode: "en", languageTag: "en-US" }],
@@ -59,6 +60,31 @@ describe("SongsList", () => {
     await waitFor(() =>
       expect(listSongs).toHaveBeenLastCalledWith(expect.not.objectContaining({ language: "om" })),
     );
+  });
+
+  it("the filter box narrows locally for one character and uses API search from two", async () => {
+    jest.useFakeTimers();
+    const search = jest.mocked(catalog.search);
+    search.mockResolvedValue({ songs: [secondSongSummary], artists: [], albums: [] });
+    await renderWithProviders(<SongsList title={webEn.songs.heading} filters={{}} showFilters />);
+    await screen.findByText(songSummary.title);
+    const box = screen.getByPlaceholderText(webEn.songs.searchPlaceholder);
+
+    await fireEvent.changeText(box, "አ"); // in አምላኬ ነህ, not in እዩልኝ
+    await act(async () => {
+      jest.advanceTimersByTime(300);
+    });
+    expect(screen.queryByText(songSummary.title)).toBeNull();
+    expect(screen.getByText(secondSongSummary.title)).toBeTruthy();
+    expect(search).not.toHaveBeenCalled();
+
+    await fireEvent.changeText(box, "aml");
+    await act(async () => {
+      jest.advanceTimersByTime(300);
+    });
+    await waitFor(() => expect(search).toHaveBeenCalledWith("aml"));
+    expect(await screen.findByText(secondSongSummary.title)).toBeTruthy();
+    jest.useRealTimers();
   });
 
   it("opens a song on tap", async () => {
