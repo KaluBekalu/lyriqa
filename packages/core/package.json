@@ -1,0 +1,14 @@
+{
+  "name": "@lyriqa/core",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Lyriqa shared logic: lyrics parser, transliteration, section display, API types. Zero runtime dependencies.",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "main": "./src/index.ts",
+  "types": "./src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "files": ["src"]
+}
