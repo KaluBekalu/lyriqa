@@ -1,24 +1,8 @@
-import { StyleSheet, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 
-import { colors, fontFamilies, space, type } from "@/theme/tokens";
+import { Screen } from "@/components/Screen";
 
 export default function SearchTab() {
-  return (
-    <View style={styles.container}>
-      <Text style={styles.title}>ሊሪቃ</Text>
-      <Text style={styles.sub}>Lyriqa</Text>
-    </View>
-  );
+  const { t } = useTranslation();
+  return <Screen title={t("tabs.search")} testID="search-screen" />;
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: colors.paper,
-    padding: space.lg,
-  },
-  title: { fontSize: type.display, color: colors.ink, fontFamily: fontFamilies.menbere },
-  sub: { fontSize: type.body, color: colors.muted, marginTop: space.sm, fontFamily: fontFamilies.ui },
-});

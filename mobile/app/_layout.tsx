@@ -3,6 +3,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 
+import { AppProviders } from "@/providers/AppProviders";
 import { useAppFonts } from "@/theme/fonts";
 import { colors } from "@/theme/tokens";
 
@@ -24,7 +25,7 @@ export default function RootLayout() {
   if (!fontsLoaded) return null;
 
   return (
-    <>
+    <AppProviders>
       <StatusBar style="dark" />
       <Stack
         screenOptions={{
@@ -33,7 +34,11 @@ export default function RootLayout() {
         }}
       >
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="songs/[slug]" />
+        <Stack.Screen name="artists/[slug]" />
+        <Stack.Screen name="albums/[slug]" />
+        <Stack.Screen name="categories/[slug]" />
       </Stack>
-    </>
+    </AppProviders>
   );
 }
