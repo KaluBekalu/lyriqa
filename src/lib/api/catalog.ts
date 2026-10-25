@@ -1,6 +1,7 @@
 // Catalog service layer. All API data access lives here; routes parse the
 // request, call one function, and wrap the result. Runs on the
 // least-privilege lyriqa_api_ro role.
+import type { ArtistDetail, ArtistSummary, ArtistType, CategoryGroup, Stats } from "@lyriqa/core";
 import { apiPrisma as prisma } from "@/lib/api/db";
 import { normalizeForSearch, skeleton } from "@/lib/translit";
 import { SEARCH_RESULT_LIMIT } from "./constants";
@@ -16,10 +17,12 @@ import {
   SONG_DETAIL_SELECT,
   SONG_SUMMARY_SELECT,
   type SongSummary,
+  artistSummaryDto,
+  categoryGroupDto,
   songDetailDto,
   songSummaryDto,
 } from "./dto";
-import { type Cursor, encodeCursor } from "./params";
+import { type ArtistSort, type Cursor, encodeCursor } from "./params";
 
 export type Paged<T> = { items: T[]; nextCursor: string | null };
 
@@ -99,18 +102,34 @@ export async function getSong(slug: string) {
   return song ? songDetailDto(song) : null;
 }
 
-export async function listArtists(p: PageParams) {
+export type ListArtistsParams = PageParams & { type?: ArtistType; sort?: ArtistSort };
+
+export async function listArtists(p: ListArtistsParams): Promise<Paged<ArtistSummary>> {
+  const where = { ...PUBLIC_ARTIST_WHERE, ...(p.type ? { type: p.type } : {}) };
+
+  if (p.sort === "songs") {
+    // "Most songs" is a top-N view for the home page; it is not cursor-paged
+    // (keyset over an aggregate is not worth the complexity at this size).
+    const rows = await prisma.artist.findMany({
+      where,
+      orderBy: [{ songs: { _count: "desc" } }, { name: "asc" }],
+      take: p.limit,
+      select: ARTIST_SELECT,
+    });
+    return { items: rows.map(artistSummaryDto), nextCursor: null };
+  }
+
   const rows = await prisma.artist.findMany({
-    where: { ...PUBLIC_ARTIST_WHERE, ...afterAsc("name", p.cursor) },
+    where: { ...where, ...afterAsc("name", p.cursor) },
     orderBy: [{ name: "asc" }, { id: "asc" }],
     take: p.limit + 1,
     select: { ...ARTIST_SELECT, id: true },
   });
   const { page, nextCursor } = pageOf(rows, p.limit, (r) => r.name);
-  return { items: page.map(({ id: _id, ...rest }) => rest), nextCursor };
+  return { items: page.map(artistSummaryDto), nextCursor };
 }
 
-export async function getArtist(slug: string) {
+export async function getArtist(slug: string): Promise<ArtistDetail | null> {
   const artist = await prisma.artist.findFirst({
     where: { slug, ...PUBLIC_ARTIST_WHERE },
     select: ARTIST_DETAIL_SELECT,
@@ -121,7 +140,21 @@ export async function getArtist(slug: string) {
     orderBy: { title: "asc" },
     select: SONG_SUMMARY_SELECT,
   });
-  return { ...artist, songs: songs.map(songSummaryDto) };
+  return {
+    ...artistSummaryDto(artist),
+    bio: artist.bio,
+    albums: artist.albums,
+    songs: songs.map(songSummaryDto),
+  };
+}
+
+export async function getStats(): Promise<Stats> {
+  const [songs, artists, albums] = await Promise.all([
+    prisma.song.count({ where: PUBLIC_SONG_WHERE }),
+    prisma.artist.count({ where: PUBLIC_ARTIST_WHERE }),
+    prisma.album.count({ where: PUBLIC_ALBUM_WHERE }),
+  ]);
+  return { songs, artists, albums };
 }
 
 export async function listAlbums(p: PageParams) {
@@ -149,11 +182,12 @@ export async function getAlbum(slug: string) {
   return { ...album, songs: songs.map(songSummaryDto) };
 }
 
-export async function listCategoryGroups() {
-  return prisma.categoryGroup.findMany({
+export async function listCategoryGroups(): Promise<CategoryGroup[]> {
+  const groups = await prisma.categoryGroup.findMany({
     orderBy: { name: "asc" },
     select: CATEGORY_GROUP_SELECT,
   });
+  return groups.map(categoryGroupDto);
 }
 
 export async function listLanguages() {
@@ -205,7 +239,7 @@ export async function searchCatalog(q: string) {
     return out;
   }
 
-  const [songs, artists, albums] = await Promise.all([
+  const [songs, artistRows, albums] = await Promise.all([
     searchSongs(),
     prisma.artist.findMany({
       where: {
@@ -231,5 +265,5 @@ export async function searchCatalog(q: string) {
     }),
   ]);
 
-  return { songs, artists, albums };
+  return { songs, artists: artistRows.map(artistSummaryDto), albums };
 }

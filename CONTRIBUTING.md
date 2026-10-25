@@ -77,8 +77,10 @@ A check on every PR enforces this.
 ```
 src/app/            Next.js App Router pages and route handlers
 src/components/     Shared UI (admin components under admin/)
-src/lib/            Domain logic: transliteration, lyrics parsing, validation, review
+src/lib/            Domain logic: validation, review, API service layer (+ re-exports of core)
 src/lib/actions/    Server actions (CRUD, submission review, contribute)
+packages/core/      @lyriqa/core — lyrics parser, transliteration, section display, API types (shared with mobile/)
+mobile/             Expo (React Native) app — separate npm project, see mobile/README.md
 messages/           am.json / en.json translation catalogs
 prisma/             Schema, migrations, seed data
 e2e/                Playwright tests

@@ -1,5 +1,34 @@
 import { describe, expect, it } from "vitest";
-import { songDetailDto, songSummaryDto } from "./dto";
+import { artistSummaryDto, categoryGroupDto, songDetailDto, songSummaryDto } from "./dto";
+
+describe("artist and category DTOs", () => {
+  it("artistSummaryDto flattens the filtered song count and drops _count/id", () => {
+    const dto = artistSummaryDto({
+      slug: "a",
+      name: "ሀ",
+      nameLatin: "Ha",
+      type: "SINGER",
+      imageUrl: null,
+      _count: { songs: 7, albums: 2 },
+      id: "POISON_INTERNAL_ID",
+    } as never);
+    expect(dto).toEqual({ slug: "a", name: "ሀ", nameLatin: "Ha", type: "SINGER", imageUrl: null, songCount: 7, albumCount: 2 });
+    expect(JSON.stringify(dto)).not.toContain("POISON");
+    expect("_count" in dto).toBe(false);
+  });
+
+  it("categoryGroupDto adds songCount to each category", () => {
+    const dto = categoryGroupDto({
+      slug: "theme",
+      name: "ጭብጥ",
+      nameLatin: "Theme",
+      singleChoice: false,
+      categories: [{ slug: "praise", name: "ምስጋና", nameLatin: "Praise", _count: { songs: 42 } }],
+    });
+    expect(dto.categories[0]).toEqual({ slug: "praise", name: "ምስጋና", nameLatin: "Praise", songCount: 42 });
+    expect(JSON.stringify(dto)).not.toContain("_count");
+  });
+});
 
 // Fixture rows poisoned with values that must never leave the API. The row
 // types don't carry these fields, but a regression (e.g. switching a select

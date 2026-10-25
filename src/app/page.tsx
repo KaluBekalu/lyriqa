@@ -38,7 +38,8 @@ export default async function HomePage() {
         <h1 className="mt-4 font-serif text-5xl font-bold leading-tight sm:text-7xl">
           {t("heroTitle1")} <span className="text-accent">{t("heroTitleAccent")}</span>
         </h1>
-        <p className="mx-auto mt-5 font-serif text-lg text-muted text-nowrap! w-max">
+        {/* Wraps on phones; one line from `sm` up. A forced single line overflowed the viewport on mobile. */}
+        <p className="mx-auto mt-5 max-w-xl px-4 font-serif text-lg text-muted sm:max-w-none sm:text-nowrap">
           {t("heroSubtitle")}
         </p>
         <div className="mx-auto mt-10 max-w-xl">

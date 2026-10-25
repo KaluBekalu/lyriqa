@@ -1,0 +1,72 @@
+{
+  "tabs": {
+    "search": "Search",
+    "browse": "Browse",
+    "library": "Library",
+    "settings": "Settings"
+  },
+  "search": {
+    "placeholder": "Search songs, singers, albums…",
+    "empty": "Nothing found. Try Ge'ez or Latin spelling.",
+    "busy": "Lyriqa is busy, try again in a moment.",
+    "offline": "You're offline. Saved songs still open from the Library.",
+    "recent": "Recent",
+    "favorites": "Favorites",
+    "seeAll": "See all"
+  },
+  "song": {
+    "lyricsUnavailable": "Lyrics aren't available in Lyriqa yet.",
+    "watchOnYouTube": "Watch on YouTube",
+    "source": "Source",
+    "suggestCorrection": "Suggest a correction on lyriqa.tibeblabs.com",
+    "share": "Share"
+  },
+  "reader": {
+    "textSize": "Text size",
+    "smaller": "Smaller text",
+    "larger": "Larger text",
+    "font": "Typeface",
+    "keepAwake": "Keep screen awake",
+    "favorite": "Save to favorites",
+    "unfavorite": "Remove from favorites"
+  },
+  "browse": {
+    "singers": "Singers",
+    "choirs": "Choirs",
+    "albums": "Albums",
+    "categories": "Categories",
+    "allSongs": "All songs",
+    "byLanguage": "By language",
+    "filter": "Filter…",
+    "tracks": "Tracks",
+    "allThemes": "All themes →"
+  },
+  "library": {
+    "favorites": "Favorites",
+    "recents": "Recent",
+    "empty": "Songs you save or open will appear here."
+  },
+  "settings": {
+    "language": "App language",
+    "system": "System",
+    "font": "Lyrics typeface",
+    "textSize": "Lyrics text size",
+    "keepAwake": "Keep screen awake while reading",
+    "clearCache": "Clear cached songs",
+    "clearCacheDone": "Cache cleared. Favorites are kept.",
+    "about": "About",
+    "version": "Version {version}",
+    "website": "lyriqa.tibeblabs.com",
+    "license": "Lyriqa is open source (AGPL-3.0). Fonts: Menbere, Sadiss, Brana (SIL OFL).",
+    "theme": "Appearance",
+    "themeLight": "Light",
+    "themeDark": "Dark"
+  },
+  "common": {
+    "retry": "Try again",
+    "notFound": "Not found",
+    "loading": "Loading…",
+    "back": "Back",
+    "error": "Something went wrong."
+  }
+}

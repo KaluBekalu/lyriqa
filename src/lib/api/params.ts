@@ -1,6 +1,7 @@
 // PROTOTYPE — request parsing: pagination, cursors, slug validation.
 // Cursors are opaque {key, id} pairs; `key` is the sort value (ISO date for
 // songs, name/title for alphabetical lists).
+import type { ArtistType } from "@lyriqa/core";
 import { PAGE_DEFAULT, PAGE_MAX, SLUG_PATTERN } from "./constants";
 import { apiError, ERROR_CODES, invalidRequest } from "./errors";
 
@@ -16,6 +17,26 @@ export function parseLimit(sp: URLSearchParams): number {
 
 export function parseSlug(value: string): string {
   if (!SLUG_PATTERN.test(value)) throw invalidRequest();
+  return value;
+}
+
+const ARTIST_TYPES: readonly ArtistType[] = ["SINGER", "CHOIR"];
+
+/** Optional ?type= filter for artist lists. Exact enum values only. */
+export function artistTypeFilter(sp: URLSearchParams): ArtistType | undefined {
+  const value = sp.get("type");
+  if (value === null) return undefined;
+  if (!(ARTIST_TYPES as readonly string[]).includes(value)) throw invalidRequest();
+  return value as ArtistType;
+}
+
+export type ArtistSort = "name" | "songs";
+
+/** ?sort= for artist lists: alphabetical (default) or by public song count. */
+export function artistSortParam(sp: URLSearchParams): ArtistSort {
+  const value = sp.get("sort");
+  if (value === null) return "name";
+  if (value !== "name" && value !== "songs") throw invalidRequest();
   return value;
 }
 
