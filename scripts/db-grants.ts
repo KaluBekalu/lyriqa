@@ -20,11 +20,21 @@ const sqlPath = join(dirname(fileURLToPath(import.meta.url)), "db-grants.sql");
 const sql = readFileSync(sqlPath, "utf8").replaceAll("__API_PASSWORD__", password);
 
 async function main() {
+  const target = new URL(ownerUrl!);
+  console.log(
+    `db-grants: connecting to host=${target.hostname} db=${target.pathname.slice(1)} user=${target.username}`,
+  );
   const client = new Client({ connectionString: ownerUrl });
   await client.connect();
   try {
     await client.query(sql);
-    console.log("db-grants: lyriqa_api_ro role and grants applied.");
+    const check = await client.query(
+      "SELECT rolname FROM pg_roles WHERE rolname = 'lyriqa_api_ro'",
+    );
+    if (check.rowCount !== 1) {
+      throw new Error("grants ran but lyriqa_api_ro is missing afterwards — this should not happen.");
+    }
+    console.log("db-grants: lyriqa_api_ro role and grants applied (verified in pg_roles).");
   } finally {
     await client.end();
   }
