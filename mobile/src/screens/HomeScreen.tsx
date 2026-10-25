@@ -31,9 +31,9 @@ export function HomeScreen() {
   const searching = searchOpen || text.trim().length > 0;
   const search = useSearch(q);
 
-  const onChangeText = (v: string) => {
-    setText(v);
-    if (v === "") setSearchOpen(false);
+  const closeSearch = () => {
+    setText("");
+    setSearchOpen(false);
   };
 
   return (
@@ -41,7 +41,14 @@ export function HomeScreen() {
       <BrandHeader onSearch={() => setSearchOpen(true)} />
       {searching ? (
         <View style={styles.searchOnly}>
-          <SearchField value={text} onChangeText={onChangeText} placeholder={t("web:search.placeholder")} autoFocus />
+          <View style={styles.searchBar}>
+            <View style={styles.searchFieldWrap}>
+              <SearchField value={text} onChangeText={setText} placeholder={t("web:search.placeholder")} autoFocus />
+            </View>
+            <Pressable onPress={closeSearch} accessibilityRole="button" accessibilityLabel={t("common.back")} hitSlop={8} style={styles.cancel}>
+              <Text style={styles.cancelText}>{t("web:common.cancel")}</Text>
+            </Pressable>
+          </View>
           <SearchResults
             data={search.isEnabled ? search.data : undefined}
             error={search.error}
@@ -51,7 +58,7 @@ export function HomeScreen() {
         </View>
       ) : (
         <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>
-          <Hero text={text} setText={onChangeText} />
+          <Hero />
           <BrowseSections />
         </ScrollView>
       )}
@@ -59,7 +66,7 @@ export function HomeScreen() {
   );
 }
 
-function Hero({ text, setText }: { text: string; setText: (v: string) => void }) {
+function Hero() {
   const { t } = useTranslation();
   const stats = useQuery({ queryKey: qk.stats(), queryFn: getStats });
   return (
@@ -69,9 +76,6 @@ function Hero({ text, setText }: { text: string; setText: (v: string) => void })
         {t("web:home.heroTitle1")} <Text style={styles.titleAccent}>{t("web:home.heroTitleAccent")}</Text>
       </Text>
       <Text style={styles.subtitle}>{t("web:home.heroSubtitle")}</Text>
-      <View style={styles.searchWrap}>
-        <SearchField value={text} onChangeText={setText} placeholder={t("web:search.placeholder")} />
-      </View>
       {stats.data ? <StatsRow stats={stats.data} /> : null}
     </View>
   );
@@ -149,13 +153,16 @@ function BrowseSections() {
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.paper },
   scroll: { paddingBottom: space.xxl * 2 },
-  searchOnly: { flex: 1, paddingTop: space.md, gap: space.sm, paddingHorizontal: 0 },
+  searchOnly: { flex: 1, paddingTop: space.md, gap: space.sm },
+  searchBar: { flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: space.lg },
+  searchFieldWrap: { flex: 1 },
+  cancel: { paddingVertical: space.sm },
+  cancelText: { fontFamily: fontFamilies.uiMedium, fontSize: 15, color: colors.accent },
   hero: { paddingHorizontal: space.lg, paddingTop: space.xl, paddingBottom: space.lg },
   ornament: { fontFamily: fontFamilies.menbere, color: colors.accent, textAlign: "center", fontSize: 14 },
   title: { fontFamily: fontFamilies.menbereBold, fontSize: 44, lineHeight: 56, color: colors.ink, textAlign: "center", marginTop: space.sm },
   titleAccent: { color: colors.accent },
   subtitle: { fontFamily: fontFamilies.menbere, fontSize: 15, lineHeight: 22, color: colors.muted, textAlign: "center", marginTop: space.sm, marginHorizontal: space.md },
-  searchWrap: { marginTop: space.xl },
   sections: { gap: space.xxl, paddingTop: space.md },
   entryRow: { flexDirection: "row", flexWrap: "wrap", gap: space.sm, paddingHorizontal: space.lg, marginTop: space.md },
   chips: { flexDirection: "row", flexWrap: "wrap", gap: space.sm, paddingHorizontal: space.lg },

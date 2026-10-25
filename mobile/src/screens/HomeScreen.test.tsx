@@ -58,6 +58,9 @@ beforeEach(() => {
 afterEach(() => jest.useRealTimers());
 
 async function typeQuery(q: string) {
+  if (!screen.queryByPlaceholderText(webEn.search.placeholder)) {
+    await fireEvent.press(screen.getByTestId("masthead-search"));
+  }
   await fireEvent.changeText(screen.getByPlaceholderText(webEn.search.placeholder), q);
   await act(async () => {
     jest.advanceTimersByTime(300);
@@ -118,15 +121,17 @@ describe("HomeScreen (browse)", () => {
     expect(mockPush).toHaveBeenCalledWith(`/categories/${categoryGroups[0].categories[1].slug}`);
   });
 
-  it("typing replaces the page with grouped search results, then clearing restores it", async () => {
+  it("the home page has no search box; the masthead opens search mode and Cancel returns home", async () => {
     search.mockResolvedValue(searchResult);
     await renderWithProviders(<HomeScreen />);
+    expect(screen.queryByPlaceholderText(webEn.search.placeholder)).toBeNull();
     await typeQuery("eyu");
     await waitFor(() => expect(search).toHaveBeenCalledWith("eyu"));
     expect(await screen.findByText(webEn.search.headingArtists)).toBeTruthy();
     expect(screen.queryByText(webEn.home.recentTitle)).toBeNull();
-    await typeQuery("");
+    await fireEvent.press(screen.getByText(webEn.common.cancel));
     expect(await screen.findByText(webEn.home.recentTitle)).toBeTruthy();
+    expect(screen.queryByPlaceholderText(webEn.search.placeholder)).toBeNull();
   });
 
   it("does not search for a single character", async () => {
