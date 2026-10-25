@@ -98,7 +98,7 @@ Rationale: no accounts, no analytics or ads SDKs. Favorites, recents, settings a
 
 - No sign-in required. All content is reachable from the first screen.
 - Lyrics are user-contributed and public-domain hymn texts; rights requests are handled at https://lyriqa.tibeblabs.com/rights.
-- Contact: kalubekalu1@gmail.com
+- Contact: support@tibeblabs.com
 
 ## Screenshots needed
 

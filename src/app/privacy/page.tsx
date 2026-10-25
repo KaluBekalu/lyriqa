@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
-const CONTACT = "kalubekalu1@gmail.com";
+const CONTACT = "support@tibeblabs.com";
 const UPDATED = "2026-10-25";
 
 export async function generateMetadata() {
