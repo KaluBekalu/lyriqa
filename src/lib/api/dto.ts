@@ -1,4 +1,8 @@
 // PROTOTYPE — explicit selects and mappers; the only shapes that leave the API.
+import type { SongDetail, SongSummary } from "@lyriqa/core";
+
+export type { SongSummary } from "@lyriqa/core";
+
 export const PUBLIC_SONG_WHERE = { language: { approved: true } } as const;
 
 // Artists/albums are public only when they carry at least one public song,
@@ -122,7 +126,7 @@ type SongDetailRow = SongSummaryRow & {
 
 // ---------- mappers ----------
 
-export function songSummaryDto(s: SongSummaryRow) {
+export function songSummaryDto(s: SongSummaryRow): SongSummary {
   return {
     slug: s.slug,
     title: s.title,
@@ -135,7 +139,7 @@ export function songSummaryDto(s: SongSummaryRow) {
   };
 }
 
-export function songDetailDto(s: SongDetailRow) {
+export function songDetailDto(s: SongDetailRow): SongDetail {
   return {
     ...songSummaryDto(s),
     // Hidden lyrics never leave the server: key absent, not blanked.
@@ -153,5 +157,3 @@ export function songDetailDto(s: SongDetailRow) {
     updatedAt: s.updatedAt.toISOString(),
   };
 }
-
-export type SongSummary = ReturnType<typeof songSummaryDto>;

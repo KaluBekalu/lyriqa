@@ -16,3 +16,4 @@ export {
   type ColorToken,
   type SectionDisplay,
 } from "./section-types";
+export type * from "./api-types";
