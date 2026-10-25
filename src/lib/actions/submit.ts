@@ -7,10 +7,10 @@ import { prisma } from "@/lib/db";
 import { getApprovedLanguages } from "@/lib/languages";
 import type { NewAlbumPayload } from "@/lib/review";
 import {
+  type SubmissionFields,
   validateAlbumCorrection,
   validateAlbumSubmission,
   validateSubmission,
-  type SubmissionFields,
 } from "@/lib/validate";
 
 // Shared 5/hour-per-IP budget with POST /api/v1/submissions: one bucket

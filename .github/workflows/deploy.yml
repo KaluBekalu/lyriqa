@@ -43,5 +43,12 @@ jobs:
         run: npx prisma migrate deploy
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL_UNPOOLED }}
+      - name: Apply API role grants
+        # New tables default to no access for lyriqa_api_ro (fail closed), so
+        # re-apply grants after every migration to keep the role current.
+        run: npm run db:grants
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL_UNPOOLED }}
+          LYRIQA_API_DB_PASSWORD: ${{ secrets.LYRIQA_API_DB_PASSWORD }}
       - name: Deploy to Vercel
         run: npx vercel deploy --prebuilt --prod --token=${{ secrets.VERCEL_TOKEN }}
