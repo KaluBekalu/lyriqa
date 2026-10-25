@@ -1,4 +1,5 @@
 import type { SongDetail } from "@lyriqa/core";
+import { useKeepAwake } from "expo-keep-awake";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
@@ -9,6 +10,7 @@ import { BackRow } from "@/components/BackRow";
 import { Chip } from "@/components/Chip";
 import { ErrorState } from "@/components/ErrorState";
 import { LyricsView } from "@/components/LyricsView";
+import { ReaderToolbar } from "@/components/ReaderToolbar";
 import { Rule } from "@/components/Rule";
 import { useSong } from "@/hooks/useSong";
 import { hostOf, songWebUrl } from "@/lib/links";
@@ -28,9 +30,12 @@ export function SongScreen() {
     if (data) pushRecent(data);
   }, [data, pushRecent]);
 
+  const keepAwake = useSettings((s) => s.keepAwake);
+
   return (
     <View style={styles.root} testID="song-screen">
-      <BackRow />
+      {keepAwake && data ? <KeepAwake /> : null}
+      <BackRow right={data ? <ReaderToolbar song={data} /> : undefined} />
       {isPending ? (
         <ActivityIndicator color={colors.accent} style={styles.spinner} />
       ) : error && !data ? (
@@ -44,6 +49,12 @@ export function SongScreen() {
       ) : null}
     </View>
   );
+}
+
+/** Hooks can't be conditional; mount this only while the user wants the screen on. */
+function KeepAwake() {
+  useKeepAwake();
+  return null;
 }
 
 function SongBody({ song, font, textScale }: { song: SongDetail; font: ReturnType<typeof useSettings.getState>["font"]; textScale: number }) {
