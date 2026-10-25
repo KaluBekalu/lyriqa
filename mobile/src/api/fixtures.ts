@@ -2,10 +2,12 @@
 import type {
   AlbumDetail,
   ArtistDetail,
+  ArtistSummary,
   CategoryGroup,
   SearchResult,
   SongDetail,
   SongSummary,
+  Stats,
 } from "@lyriqa/core";
 
 export const artistRef = { slug: "dawit-getachew", name: "ዳዊት ጌታቸው", nameLatin: "Dawit Getachew" };
@@ -50,18 +52,30 @@ export const secondSongSummary: SongSummary = {
   trackNo: 2,
 };
 
+export const artistSummary: ArtistSummary = { ...artistRef, type: "SINGER", imageUrl: null, songCount: 13, albumCount: 2 };
+
+export const choirSummary: ArtistSummary = {
+  slug: "fares-choir",
+  name: "ፋሬስ መዘምራን",
+  nameLatin: "Fares Choir",
+  type: "CHOIR",
+  imageUrl: null,
+  songCount: 4,
+  albumCount: 1,
+};
+
+export const stats: Stats = { songs: 3099, artists: 191, albums: 410 };
+
 export const searchResult: SearchResult = {
   songs: [songSummary, { ...songSummary, slug: "hidden-song", title: "የተሰወረ መዝሙር", titleLatin: "Hidden Song", lyricsVisible: false }],
-  artists: [{ ...artistRef, type: "SINGER", imageUrl: null }],
+  artists: [artistSummary],
   albums: [
     { slug: "mezmur-vol-1", title: "መዝሙር ቅጽ 1", titleLatin: "Mezmur Vol. 1", year: 2019, coverUrl: null, artist: artistRef },
   ],
 };
 
 export const artistDetail: ArtistDetail = {
-  ...artistRef,
-  type: "SINGER",
-  imageUrl: null,
+  ...artistSummary,
   bio: "ዘማሪ ዳዊት ጌታቸው",
   albums: [
     { slug: "mezmur-vol-1", title: "መዝሙር ቅጽ 1", titleLatin: "Mezmur Vol. 1", year: 2019, coverUrl: null },
@@ -87,8 +101,8 @@ export const categoryGroups: CategoryGroup[] = [
     nameLatin: "Theme",
     singleChoice: false,
     categories: [
-      { slug: "praise", name: "ምስጋና", nameLatin: "Praise" },
-      { slug: "prayer", name: "ጸሎት", nameLatin: "Prayer" },
+      { slug: "praise", name: "ምስጋና", nameLatin: "Praise", songCount: 8 },
+      { slug: "prayer", name: "ጸሎት", nameLatin: "Prayer", songCount: 5 },
     ],
   },
   {
@@ -96,6 +110,6 @@ export const categoryGroups: CategoryGroup[] = [
     name: "ወቅት",
     nameLatin: "Season",
     singleChoice: true,
-    categories: [{ slug: "christmas", name: "ገና", nameLatin: "Christmas" }],
+    categories: [{ slug: "christmas", name: "ገና", nameLatin: "Christmas", songCount: 2 }],
   },
 ];

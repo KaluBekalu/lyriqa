@@ -1,12 +1,18 @@
-import { fireEvent, screen } from "@testing-library/react-native";
+import { fireEvent, screen, waitFor } from "@testing-library/react-native";
 
 import * as catalog from "@/api/catalog";
-import { secondSongSummary, songSummary } from "@/api/fixtures";
+import { categoryGroups, secondSongSummary, songSummary, stats } from "@/api/fixtures";
+import webEn from "@/i18n/web/en.json";
 import { renderWithProviders } from "@/test-utils";
 
 import { SongsList } from "./SongsList";
 
-jest.mock("@/api/catalog", () => ({ listSongs: jest.fn() }));
+jest.mock("@/api/catalog", () => ({
+  listSongs: jest.fn(),
+  listLanguages: jest.fn(),
+  listCategoryGroups: jest.fn(),
+  getStats: jest.fn(),
+}));
 jest.mock("expo-localization", () => ({
   getLocales: () => [{ languageCode: "en", languageTag: "en-US" }],
 }));
@@ -16,9 +22,18 @@ jest.mock("expo-router", () => ({
 }));
 
 const listSongs = jest.mocked(catalog.listSongs);
+const listLanguages = jest.mocked(catalog.listLanguages);
+const listCategoryGroups = jest.mocked(catalog.listCategoryGroups);
+const getStats = jest.mocked(catalog.getStats);
 
 beforeEach(() => {
   listSongs.mockResolvedValue({ items: [songSummary, secondSongSummary], nextCursor: null });
+  listLanguages.mockResolvedValue([
+    { code: "am", name: "አማርኛ", nameLatin: "Amharic" },
+    { code: "om", name: "Afaan Oromoo", nameLatin: "Afaan Oromoo" },
+  ]);
+  listCategoryGroups.mockResolvedValue(categoryGroups);
+  getStats.mockResolvedValue(stats);
   mockPush.mockReset();
 });
 
@@ -28,6 +43,22 @@ describe("SongsList", () => {
     expect(await screen.findByText(songSummary.title)).toBeTruthy();
     expect(screen.getByText("ምስጋና")).toBeTruthy();
     expect(listSongs).toHaveBeenCalledWith(expect.objectContaining({ category: "praise" }));
+  });
+
+  it("the all-songs view shows the total and language/theme chips that filter the list", async () => {
+    await renderWithProviders(<SongsList title={webEn.songs.heading} filters={{}} showFilters />);
+    expect(await screen.findByText("3099 songs")).toBeTruthy();
+    expect(await screen.findByText("Afaan Oromoo")).toBeTruthy();
+    await fireEvent.press(screen.getByText("Afaan Oromoo"));
+    await waitFor(() => expect(listSongs).toHaveBeenCalledWith(expect.objectContaining({ language: "om" })));
+    await fireEvent.press(await screen.findByText(categoryGroups[0].categories[0].name));
+    await waitFor(() =>
+      expect(listSongs).toHaveBeenCalledWith(expect.objectContaining({ category: "praise", language: "om" })),
+    );
+    await fireEvent.press(screen.getAllByText(webEn.songs.filterAll)[0]); // language row's "All"
+    await waitFor(() =>
+      expect(listSongs).toHaveBeenLastCalledWith(expect.not.objectContaining({ language: "om" })),
+    );
   });
 
   it("opens a song on tap", async () => {

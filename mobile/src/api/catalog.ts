@@ -9,6 +9,7 @@ import type {
   SearchResult,
   SongDetail,
   SongSummary,
+  Stats,
 } from "@lyriqa/core";
 
 import { apiGet } from "./client";
@@ -36,8 +37,12 @@ export type ListSongsParams = {
 
 export const listSongs = (p: ListSongsParams = {}) => page<SongSummary>("/songs", p);
 
-export const listArtists = (p: { cursor?: string; type?: ArtistType } = {}) =>
+export type ArtistSort = "name" | "songs";
+
+export const listArtists = (p: { cursor?: string; type?: ArtistType; sort?: ArtistSort; limit?: number } = {}) =>
   page<ArtistSummary>("/artists", p);
+
+export const getStats = () => apiGet<Stats>("/stats").then((r) => r.data);
 
 export const getArtist = (slug: string) =>
   apiGet<ArtistDetail>(`/artists/${encodeURIComponent(slug)}`).then((r) => r.data);

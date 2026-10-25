@@ -1,23 +1,26 @@
-import Ionicons from "@expo/vector-icons/Ionicons";
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { listCategoryGroups, listLanguages, listSongs } from "@/api/catalog";
+import { getStats, listArtists, listCategoryGroups, listLanguages, listSongs } from "@/api/catalog";
 import { qk } from "@/api/keys";
+import { ArtistRow } from "@/components/ArtistRow";
+import { BrandHeader } from "@/components/BrandHeader";
 import { Chip } from "@/components/Chip";
 import { Rule } from "@/components/Rule";
-import { Screen } from "@/components/Screen";
 import { SearchField } from "@/components/SearchField";
 import { SearchResults } from "@/components/SearchResults";
+import { SectionHeading } from "@/components/SectionHeading";
 import { SongRow } from "@/components/SongRow";
+import { StatsRow } from "@/components/StatsRow";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useSearch } from "@/hooks/useSearch";
-import { colors, fontFamilies, space, type } from "@/theme/tokens";
+import { colors, fontFamilies, space } from "@/theme/tokens";
 
 const RECENT_LIMIT = 10;
+const TOP_ARTISTS = 6;
 
 /** The browse home: the website's front page, phone-sized. */
 export function HomeScreen() {
@@ -28,51 +31,43 @@ export function HomeScreen() {
   const search = useSearch(q);
 
   return (
-    <Screen testID="home-screen">
-      <View style={styles.hero}>
-        {!searching ? (
-          <>
-            <Text style={styles.ornament}>፨ ፨ ፨</Text>
-            <Text style={styles.title} maxFontSizeMultiplier={1.3}>
-              {t("web:home.heroTitle1")} <Text style={styles.titleAccent}>{t("web:home.heroTitleAccent")}</Text>
-            </Text>
-            <Text style={styles.subtitle}>{t("web:home.heroSubtitle")}</Text>
-          </>
-        ) : null}
-        <View style={styles.searchWrap}>
-          <SearchField value={text} onChangeText={setText} placeholder={t("search.placeholder")} />
-        </View>
-      </View>
+    <View style={styles.root} testID="home-screen">
+      <BrandHeader />
       {searching ? (
-        <SearchResults
-          data={search.isEnabled ? search.data : undefined}
-          error={search.error}
-          isFetching={search.isFetching}
-          onRetry={() => search.refetch()}
-        />
+        <View style={styles.searchOnly}>
+          <SearchField value={text} onChangeText={setText} placeholder={t("web:search.placeholder")} autoFocus />
+          <SearchResults
+            data={search.isEnabled ? search.data : undefined}
+            error={search.error}
+            isFetching={search.isFetching}
+            onRetry={() => search.refetch()}
+          />
+        </View>
       ) : (
-        <BrowseSections />
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.scroll}>
+          <Hero text={text} setText={setText} />
+          <BrowseSections />
+        </ScrollView>
       )}
-    </Screen>
-  );
-}
-
-function SectionHeading({ title, sub }: { title: string; sub?: string }) {
-  return (
-    <View style={styles.heading}>
-      <Text style={styles.headingTitle}>{title}</Text>
-      {sub ? <Text style={styles.headingSub}>{sub}</Text> : null}
     </View>
   );
 }
 
-function EntryRow({ icon, label, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void }) {
+function Hero({ text, setText }: { text: string; setText: (v: string) => void }) {
+  const { t } = useTranslation();
+  const stats = useQuery({ queryKey: qk.stats(), queryFn: getStats });
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" style={({ pressed }) => [styles.entry, pressed && styles.pressed]}>
-      <Ionicons name={icon} size={20} color={colors.accent} />
-      <Text style={styles.entryLabel}>{label}</Text>
-      <Ionicons name="chevron-forward" size={18} color={colors.muted} />
-    </Pressable>
+    <View style={styles.hero}>
+      <Text style={styles.ornament}>፨ ፨ ፨</Text>
+      <Text style={styles.title} maxFontSizeMultiplier={1.3} testID="hero-title">
+        {t("web:home.heroTitle1")} <Text style={styles.titleAccent}>{t("web:home.heroTitleAccent")}</Text>
+      </Text>
+      <Text style={styles.subtitle}>{t("web:home.heroSubtitle")}</Text>
+      <View style={styles.searchWrap}>
+        <SearchField value={text} onChangeText={setText} placeholder={t("web:search.placeholder")} />
+      </View>
+      {stats.data ? <StatsRow stats={stats.data} /> : null}
+    </View>
   );
 }
 
@@ -87,38 +82,50 @@ function LinkButton({ label, onPress }: { label: string; onPress: () => void }) 
 function BrowseSections() {
   const { t } = useTranslation();
   const recent = useQuery({ queryKey: qk.songs({ limit: RECENT_LIMIT }), queryFn: () => listSongs({ limit: RECENT_LIMIT }) });
+  const artists = useQuery({
+    queryKey: qk.artists(undefined, "songs"),
+    queryFn: () => listArtists({ sort: "songs", limit: TOP_ARTISTS }),
+  });
   const groups = useQuery({ queryKey: qk.categories(), queryFn: listCategoryGroups });
   const languages = useQuery({ queryKey: qk.languages(), queryFn: listLanguages });
 
   return (
-    <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={styles.sections}>
-      <View>
-        <EntryRow icon="person-outline" label={t("browse.singers")} onPress={() => router.push("/browse/artists?type=SINGER")} />
-        <Rule />
-        <EntryRow icon="people-outline" label={t("browse.choirs")} onPress={() => router.push("/browse/artists?type=CHOIR")} />
-        <Rule />
-        <EntryRow icon="disc-outline" label={t("browse.albums")} onPress={() => router.push("/browse/albums")} />
-        <Rule />
-      </View>
-
+    <View style={styles.sections}>
       <View>
         <SectionHeading title={t("web:home.recentTitle")} sub={t("web:home.recentSub")} />
         {(recent.data?.items ?? []).map((song, i) => (
           <View key={song.slug}>
             {i > 0 ? <Rule /> : null}
-            <SongRow song={song} onPress={(s) => router.push(`/songs/${s.slug}`)} />
+            <SongRow song={song} index={i + 1} onPress={(s) => router.push(`/songs/${s.slug}`)} />
           </View>
         ))}
         <LinkButton label={t("web:home.viewAllSongs")} onPress={() => router.push("/browse/songs")} />
       </View>
 
       <View>
+        <SectionHeading title={t("web:home.artistsTitle")} sub={t("web:home.artistsSub")} />
+        {(artists.data?.items ?? []).map((a, i) => (
+          <View key={a.slug}>
+            {i > 0 ? <Rule /> : null}
+            <ArtistRow artist={a} tile onPress={(x) => router.push(`/artists/${x.slug}`)} />
+          </View>
+        ))}
+        <View style={styles.entryRow}>
+          <LinkButton label={t("web:home.viewAllArtists")} onPress={() => router.push("/browse/artists")} />
+          <LinkButton label={t("browse.singers")} onPress={() => router.push("/browse/artists?type=SINGER")} />
+          <LinkButton label={t("browse.choirs")} onPress={() => router.push("/browse/artists?type=CHOIR")} />
+          <LinkButton label={t("browse.albums")} onPress={() => router.push("/browse/albums")} />
+        </View>
+      </View>
+
+      <View>
         <SectionHeading title={t("web:home.categoriesTitle")} sub={t("web:home.categoriesSub")} />
         <View style={styles.chips}>
           {(groups.data ?? []).flatMap((g) => g.categories).map((c) => (
-            <Chip key={c.slug} label={c.name} onPress={() => router.push(`/categories/${c.slug}`)} />
+            <Chip key={c.slug} label={c.name} count={c.songCount} onPress={() => router.push(`/categories/${c.slug}`)} />
           ))}
         </View>
+        <LinkButton label={t("browse.allThemes")} onPress={() => router.push("/browse/categories")} />
       </View>
 
       <View>
@@ -129,51 +136,23 @@ function BrowseSections() {
           ))}
         </View>
       </View>
-    </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  hero: { paddingHorizontal: space.lg, paddingBottom: space.md },
-  ornament: { fontFamily: fontFamilies.menbere, color: colors.accent, textAlign: "center", fontSize: 14, marginTop: space.sm },
-  title: {
-    fontFamily: fontFamilies.menbereBold,
-    fontSize: 40,
-    lineHeight: 50,
-    color: colors.ink,
-    textAlign: "center",
-    marginTop: space.sm,
-  },
+  root: { flex: 1, backgroundColor: colors.paper },
+  scroll: { paddingBottom: space.xxl * 2 },
+  searchOnly: { flex: 1, paddingTop: space.md, gap: space.sm, paddingHorizontal: 0 },
+  hero: { paddingHorizontal: space.lg, paddingTop: space.xl, paddingBottom: space.lg },
+  ornament: { fontFamily: fontFamilies.menbere, color: colors.accent, textAlign: "center", fontSize: 14 },
+  title: { fontFamily: fontFamilies.menbereBold, fontSize: 44, lineHeight: 56, color: colors.ink, textAlign: "center", marginTop: space.sm },
   titleAccent: { color: colors.accent },
-  subtitle: {
-    fontFamily: fontFamilies.menbere,
-    fontSize: 15,
-    lineHeight: 22,
-    color: colors.muted,
-    textAlign: "center",
-    marginTop: space.sm,
-    marginHorizontal: space.md,
-  },
-  searchWrap: { marginTop: space.lg },
-  sections: { gap: space.xl, paddingBottom: space.xxl * 2, paddingTop: space.sm },
-  heading: {
-    flexDirection: "row",
-    alignItems: "baseline",
-    gap: space.sm,
-    paddingHorizontal: space.lg,
-    paddingBottom: space.sm,
-    borderBottomWidth: 1.5,
-    borderBottomColor: colors.ink,
-    marginHorizontal: space.lg,
-    paddingLeft: 0,
-    marginBottom: space.xs,
-  },
-  headingTitle: { fontFamily: fontFamilies.menbereBold, fontSize: type.title, color: colors.ink },
-  headingSub: { fontFamily: fontFamilies.ui, fontSize: 11, letterSpacing: 2, textTransform: "uppercase", color: colors.muted },
-  entry: { flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.md },
-  pressed: { backgroundColor: colors.paperDeep },
-  entryLabel: { flex: 1, fontFamily: fontFamilies.uiMedium, fontSize: type.body, color: colors.ink },
-  chips: { flexDirection: "row", flexWrap: "wrap", gap: space.sm, paddingHorizontal: space.lg, paddingTop: space.sm },
+  subtitle: { fontFamily: fontFamilies.menbere, fontSize: 15, lineHeight: 22, color: colors.muted, textAlign: "center", marginTop: space.sm, marginHorizontal: space.md },
+  searchWrap: { marginTop: space.xl },
+  sections: { gap: space.xxl, paddingTop: space.md },
+  entryRow: { flexDirection: "row", flexWrap: "wrap", gap: space.sm, paddingHorizontal: space.lg, marginTop: space.md },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: space.sm, paddingHorizontal: space.lg },
   linkBtn: { alignSelf: "flex-start", marginHorizontal: space.lg, marginTop: space.md, borderWidth: 1.5, borderColor: colors.ink, paddingHorizontal: space.md, paddingVertical: space.sm },
   linkBtnText: { fontFamily: fontFamilies.uiMedium, fontSize: 13, color: colors.ink },
 });

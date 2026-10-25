@@ -38,7 +38,8 @@
     "allSongs": "All songs",
     "byLanguage": "By language",
     "filter": "Filter…",
-    "tracks": "Tracks"
+    "tracks": "Tracks",
+    "allThemes": "All themes →"
   },
   "library": {
     "favorites": "Favorites",

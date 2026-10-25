@@ -6,5 +6,5 @@ import { SongsList } from "@/screens/SongsList";
 export default function SongsRoute() {
   const { t } = useTranslation();
   const { language, artist, album } = useLocalSearchParams<{ language?: string; artist?: string; album?: string }>();
-  return <SongsList title={t("web:songs.heading")} filters={{ language, artist, album }} />;
+  return <SongsList title={t("web:songs.heading")} filters={{ language, artist, album }} showFilters={!artist && !album} />;
 }
