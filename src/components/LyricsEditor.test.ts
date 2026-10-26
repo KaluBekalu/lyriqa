@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { bodyToSections, sectionsToBody } from "./LyricsEditor";
+import { bodyToSections, duplicateSection, sectionsToBody } from "./LyricsEditor";
 import type { SectionTypeInfo } from "@/lib/lyrics";
 
 const TYPES: SectionTypeInfo[] = [
@@ -77,5 +77,29 @@ describe("grammar round-trip", () => {
     const sections = bodyToSections("ሀ (10x)", TYPES);
     expect(sections[0].repeat).toBe(10);
     expect(sections[0].text).toBe("ሀ");
+  });
+});
+
+describe("duplicateSection", () => {
+  const base = () => [
+    { id: 101, type: "verse", label: "", text: "አንድ", repeat: 1 },
+    { id: 102, type: "chorus", label: "", text: "ሃሌ", repeat: 2 },
+  ];
+
+  it("inserts a copy after the original with a fresh id", () => {
+    const out = duplicateSection(base(), 102);
+    expect(out.map((s) => s.text)).toEqual(["አንድ", "ሃሌ", "ሃሌ"]);
+    expect(out[2].id).not.toBe(102);
+    expect(out[2].id).toBeDefined();
+    expect(out[2].repeat).toBe(2);
+  });
+
+  it("never couples copies: every id stays unique across repeated duplicates", () => {
+    let ss = duplicateSection(base(), 101);
+    ss = duplicateSection(ss, ss[1].id);
+    ss = duplicateSection(ss, ss[2].id);
+    const ids = ss.map((s) => s.id);
+    expect(ids.every((id) => typeof id === "number")).toBe(true);
+    expect(new Set(ids).size).toBe(ids.length);
   });
 });

@@ -22,6 +22,7 @@ export default async function AdminLanguagesPage() {
     nameLatin: l.nameLatin,
     approved: l.approved,
     builtin: l.builtin,
+    ethiopic: l.ethiopic,
     songCount: l._count.songs,
   }));
 

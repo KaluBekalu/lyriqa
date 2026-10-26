@@ -1,10 +1,13 @@
 "use client";
 
 import { useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { setTrackNo, removeSongFromAlbum, addSongToAlbum } from "@/lib/actions/albums";
 import type { CrudResult } from "@/lib/actions/crud";
+import { planTrackPlacement, type TrackPlan } from "@/lib/tracks";
+import { TrackConflictDialog } from "@/components/TrackConflict";
 
 const inputCls =
   "border border-rule bg-white/60 px-3 py-2 text-sm focus:border-accent focus:outline-none";
@@ -13,10 +16,12 @@ type TrackSong = { id: string; title: string; trackNo: number | null };
 
 export function TracklistPanel({
   albumId,
+  languageId,
   songs,
   candidates,
 }: {
   albumId: string;
+  languageId?: string | null;
   songs: TrackSong[];
   candidates: { id: string; title: string }[];
 }) {
@@ -26,6 +31,20 @@ export function TracklistPanel({
   const [error, setError] = useState("");
   const [addSongId, setAddSongId] = useState("");
   const [addTrackNo, setAddTrackNo] = useState("");
+  // a renumbering that moves other tracks, waiting for confirmation
+  const [pendingMove, setPendingMove] = useState<{
+    plan: TrackPlan;
+    n: number;
+    commit: () => void;
+    revert: () => void;
+  } | null>(null);
+
+  /** Run `commit` now, or ask first when `n` would move other tracks. */
+  function guarded(songId: string | null, n: number | null, commit: () => void, revert = () => {}) {
+    const plan = planTrackPlacement(songs, songId, n);
+    if (n != null && plan.kind !== "free") setPendingMove({ plan, n, commit, revert });
+    else commit();
+  }
 
   function run(fn: () => Promise<CrudResult>, onOk?: () => void) {
     start(async () => {
@@ -41,7 +60,16 @@ export function TracklistPanel({
 
   return (
     <section className="max-w-xl">
-      <h2 className="font-serif text-xl font-bold">{t("tracklist")}</h2>
+      <div className="flex items-baseline justify-between gap-4">
+        <h2 className="font-serif text-xl font-bold">{t("tracklist")}</h2>
+        <Link
+          href={`/admin/songs/new?album=${albumId}${languageId ? `&lang=${languageId}` : ""}`}
+          className="btn btn-primary text-sm"
+        >
+          {t("addNewSong")}
+        </Link>
+      </div>
+      <p className="mt-2 text-xs text-muted">{t("trackNoHint")}</p>
       {error && (
         <p className="mt-3 border border-accent/50 bg-accent/5 px-4 py-3 text-sm text-accent">
           {error}
@@ -61,9 +89,18 @@ export function TracklistPanel({
                 defaultValue={s.trackNo ?? ""}
                 disabled={pending}
                 onBlur={(e) => {
-                  const v = e.target.value.trim();
+                  const input = e.currentTarget;
+                  const v = input.value.trim();
                   if (v === String(s.trackNo ?? "")) return;
-                  run(() => setTrackNo(s.id, v === "" ? null : Number(v)));
+                  const n = v === "" ? null : Number(v);
+                  guarded(
+                    s.id,
+                    n,
+                    () => run(() => setTrackNo(s.id, n)),
+                    () => {
+                      input.value = String(s.trackNo ?? "");
+                    }
+                  );
                 }}
                 className={`${inputCls} w-20`}
               />
@@ -81,7 +118,7 @@ export function TracklistPanel({
         </ul>
       )}
 
-      <h3 className="mt-6 text-sm font-medium">{t("addSong")}</h3>
+      <h3 className="mt-6 text-sm font-medium">{t("addExistingSong")}</h3>
       {candidates.length === 0 ? (
         <p className="mt-2 text-sm text-muted">{t("noOtherSongs")}</p>
       ) : (
@@ -112,12 +149,14 @@ export function TracklistPanel({
             type="button"
             disabled={pending || !addSongId || !addTrackNo}
             onClick={() =>
-              run(
-                () => addSongToAlbum(addSongId, albumId, Number(addTrackNo)),
-                () => {
-                  setAddSongId("");
-                  setAddTrackNo("");
-                }
+              guarded(addSongId, Number(addTrackNo), () =>
+                run(
+                  () => addSongToAlbum(addSongId, albumId, Number(addTrackNo)),
+                  () => {
+                    setAddSongId("");
+                    setAddTrackNo("");
+                  }
+                )
               )
             }
             className="btn btn-primary disabled:opacity-50"
@@ -126,6 +165,20 @@ export function TracklistPanel({
           </button>
         </div>
       )}
+      <TrackConflictDialog
+        plan={pendingMove?.plan ?? null}
+        n={pendingMove?.n ?? null}
+        open={pendingMove !== null}
+        onCancel={() => {
+          pendingMove?.revert();
+          setPendingMove(null);
+        }}
+        onConfirm={() => {
+          const move = pendingMove!;
+          setPendingMove(null);
+          move.commit();
+        }}
+      />
     </section>
   );
 }

@@ -22,7 +22,8 @@ function getByPath(obj: Record<string, unknown>, path: string): unknown {
 
 function placeholders(value: string): string[] {
   const names = new Set<string>();
-  for (const m of value.matchAll(/\{(\w+)\}/g)) names.add(`{${m[1]}}`);
+  // Skip ICU plural branch bodies (`one {Song}`): they are text, not arguments.
+  for (const m of value.matchAll(/(?<!(?:zero|one|two|few|many|other|=\d+)\s*)\{(\w+)\}/g)) names.add(`{${m[1]}}`);
   for (const m of value.matchAll(/<(\w+)>/g)) names.add(`<${m[1]}>`);
   return [...names].sort();
 }

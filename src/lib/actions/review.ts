@@ -16,6 +16,7 @@ import {
   slugify,
   type NewSongPayload,
   type NewAlbumPayload,
+  type ArtistRefPayload,
   type CorrectionPayload,
   type AlbumCorrectionPayload,
 } from "@/lib/review";
@@ -118,6 +119,25 @@ async function resolveLanguageId(
   return { id: lang.id };
 }
 
+/** The submission's artist: by slug (picked in the form, or derived from the
+ * name), else created with the singer/choir type the contributor chose. */
+async function resolveArtist(
+  tx: Prisma.TransactionClient,
+  slug: string,
+  p: ArtistRefPayload,
+) {
+  const found = await tx.artist.findUnique({ where: { slug } });
+  if (found) return found;
+  return tx.artist.create({
+    data: {
+      slug,
+      name: p.artistName.trim(),
+      nameLatin: slug.replace(/-/g, " "),
+      type: p.artistType === "CHOIR" ? "CHOIR" : "SINGER",
+    },
+  });
+}
+
 /** Thrown inside a transaction to roll it back and surface a user-facing error. */
 class LanguageResolveError extends Error {}
 
@@ -148,18 +168,7 @@ export async function approveSubmission(
           throw new LanguageResolveError(langResult.error);
         const languageId = langResult.id;
 
-        let artist = await tx.artist.findUnique({
-          where: { slug: d.artistSlug },
-        });
-        if (!artist) {
-          artist = await tx.artist.create({
-            data: {
-              slug: d.artistSlug,
-              name: p.artistName.trim(),
-              nameLatin: d.artistSlug.replace(/-/g, " "),
-            },
-          });
-        }
+        const artist = await resolveArtist(tx, d.artistSlug, p);
 
         let albumId: string | null = null;
         if (d.albumSlug && p.albumTitle) {
@@ -205,21 +214,11 @@ export async function approveSubmission(
           throw new LanguageResolveError(langResult.error);
         const languageId = langResult.id;
 
-        let artist = await tx.artist.findUnique({
-          where: { slug: d.artistSlug },
-        });
-        if (!artist) {
-          artist = await tx.artist.create({
-            data: {
-              slug: d.artistSlug,
-              name: p.artistName.trim(),
-              nameLatin: d.artistSlug.replace(/-/g, " "),
-            },
-          });
-        }
+        const artist = await resolveArtist(tx, d.artistSlug, p);
 
         const album = await findOrCreateAlbum(tx, {
           title: p.albumTitle.trim(),
+          titleLatin: p.albumTitleLatin?.trim() || null,
           artistId: artist.id,
           year: p.year ?? null,
         });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useMemo } from "react";
+import { useEffect, useRef, useState, useMemo } from "react";
 import { useTranslations } from "next-intl";
 import { parseLyrics, numberVerses, type SectionTypeInfo } from "@/lib/lyrics";
 
@@ -14,8 +14,19 @@ export type EditorSection = {
 };
 
 let nextId = 1;
-function makeSection(partial?: Partial<EditorSection>): EditorSection {
-  return { id: nextId++, type: "verse", label: "", text: "", repeat: 1, ...partial };
+function makeSection(partial?: Partial<Omit<EditorSection, "id">>): EditorSection {
+  // id goes last so a spread partial can never carry one in
+  return { type: "verse", label: "", text: "", repeat: 1, ...partial, id: nextId++ };
+}
+
+/** Insert a copy of section `id` right after it. The copy gets its own id, so
+ * editing, moving or deleting one never touches the other. */
+export function duplicateSection(sections: EditorSection[], id: number): EditorSection[] {
+  const i = sections.findIndex((s) => s.id === id);
+  if (i < 0) return sections;
+  const { id: _drop, ...rest } = sections[i];
+  void _drop;
+  return [...sections.slice(0, i + 1), makeSection(rest), ...sections.slice(i + 1)];
 }
 
 const REPEAT_RE = /\s*\((\d+|[፩-፱])\s*[xX×]\)\s*$/;
@@ -80,11 +91,14 @@ export function LyricsEditor({
   initialBody = "",
   error,
   types,
+  onChange,
 }: {
   name: string; // hidden form field name carrying the compiled body
   initialBody?: string;
   error?: string;
   types: SectionTypeInfo[];
+  /** Compiled body on every edit, for forms that keep their own state. */
+  onChange?: (body: string) => void;
 }) {
   const t = useTranslations("song");
   const [sections, setSections] = useState<EditorSection[]>(() =>
@@ -94,6 +108,12 @@ export function LyricsEditor({
   const [dragOver, setDragOver] = useState<number | null>(null);
 
   const compiled = useMemo(() => sectionsToBody(sections), [sections]);
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
+  useEffect(() => {
+    onChangeRef.current?.(compiled);
+  }, [compiled]);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   function update(id: number, patch: Partial<EditorSection>) {
     setSections((ss) => ss.map((s) => (s.id === id ? { ...s, ...patch } : s)));
@@ -105,11 +125,7 @@ export function LyricsEditor({
     setSections((ss) => [...ss, makeSection({ type, ...(type === "custom" ? { label: "ክፍል" } : {}) })]);
   }
   function duplicate(id: number) {
-    setSections((ss) => {
-      const i = ss.findIndex((s) => s.id === id);
-      const copy = makeSection({ ...ss[i], id: undefined as never });
-      return [...ss.slice(0, i + 1), copy, ...ss.slice(i + 1)];
-    });
+    setSections((ss) => duplicateSection(ss, id));
   }
   function move(from: number, to: number) {
     setSections((ss) => {
@@ -121,10 +137,6 @@ export function LyricsEditor({
     });
   }
 
-  // verse/chorus have dedicated add buttons; the rest go in the "+" menu
-  const extraTypes = types.filter(
-    (t) => t.slug !== "verse" && t.slug !== "chorus"
-  );
 
   // display numbers for verses — delegate to numberVerses for single source of truth
   const verseNumbers = useMemo(() => {
@@ -144,16 +156,27 @@ export function LyricsEditor({
 
   return (
     <div>
-      {/* clear writing instructions */}
-      <div className="mb-4 border-l-2 border-gold bg-paper-deep/40 p-4 text-sm leading-6">
-        <p className="font-medium">{t("howToHeading")}</p>
-        <ul className="mt-1 list-inside list-disc text-muted">
+      {/* writing instructions, folded away until wanted */}
+      <details className="group mb-4 border-l-2 border-gold bg-paper-deep/40 text-sm leading-6">
+        <summary className="flex cursor-pointer list-none items-center gap-2.5 px-4 py-2.5 font-medium [&::-webkit-details-marker]:hidden">
+          {/* help mark: a drawn circle-question, not an emoji, so it matches the ink */}
+          <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-gold" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="9.5" />
+            <path d="M9.4 9.2a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.4-2.6 4" />
+            <circle cx="12" cy="17.3" r="0.6" fill="currentColor" stroke="none" />
+          </svg>
+          <span className="flex-1">{t("howToHeading")}</span>
+          <svg aria-hidden viewBox="0 0 24 24" className="h-6 w-6 shrink-0 text-muted transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </summary>
+        <ul className="list-inside list-disc px-4 pb-4 text-muted">
           <li>{t("howTo1")}</li>
           <li>{t("howTo2")}</li>
           <li>{t("howTo3")}</li>
           <li>{t("howTo4")}</li>
         </ul>
-      </div>
+      </details>
 
       <input type="hidden" name={name} value={compiled} />
 
@@ -269,29 +292,47 @@ export function LyricsEditor({
 
       {error && <p className="mt-2 text-xs text-accent">{error}</p>}
 
-      <div className="mt-3 flex flex-wrap gap-2">
-        <button type="button" onClick={() => add("verse")} className="btn text-sm">
-          {t("addVerse")}
-        </button>
-        <button type="button" onClick={() => add("chorus")} className="btn text-sm">
-          {t("addChorus")}
-        </button>
-        <select
-          value=""
-          onChange={(e) => {
-            if (e.target.value) add(e.target.value);
-          }}
-          className="btn cursor-pointer text-sm"
-          aria-label="Add another section type"
+      {/* one "+ Add section" button; the type is picked from its menu */}
+      <div
+        className="relative mt-3 w-fit"
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setMenuOpen(false);
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") setMenuOpen(false);
+        }}
+      >
+        <button
+          type="button"
+          onClick={() => setMenuOpen((o) => !o)}
+          aria-haspopup="menu"
+          aria-expanded={menuOpen}
+          className="btn text-sm"
         >
-          <option value="">{t("addSection")}</option>
-          {extraTypes.map((tp) => (
-            <option key={tp.slug} value={tp.slug}>
-              {tp.name} · {tp.nameLatin}
-            </option>
-          ))}
-          <option value="custom">{t("customOption")}</option>
-        </select>
+          {t("addSection")}
+        </button>
+        {menuOpen && (
+          <div
+            role="menu"
+            className="absolute left-0 z-20 mt-2 min-w-56 border-[1.5px] border-ink bg-paper py-1 shadow-[3px_3px_0_var(--ink)]"
+          >
+            {[...types.map((tp) => ({ slug: tp.slug, label: `${tp.name} · ${tp.nameLatin}` })),
+              { slug: "custom", label: t("customOption") }].map((opt) => (
+              <button
+                key={opt.slug}
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  add(opt.slug);
+                  setMenuOpen(false);
+                }}
+                className="block w-full px-4 py-2 text-left text-sm hover:bg-paper-deep"
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

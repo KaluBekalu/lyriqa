@@ -110,9 +110,23 @@ describe("buildNewAlbumData", () => {
     expect(d.tracks[1].searchText).toBe(buildSearchText("Second", "Misgana", ""));
   });
 
+  it("prefers a picked artist's slug and the Latin title for slugs", () => {
+    const d2 = buildNewAlbumData({
+      albumTitle: "አልበም",
+      artistName: "ዘማሪ",
+      artistSlug: "existing-singer",
+      language: "am",
+      tracks: [{ title: "ሰላም", titleLatin: "Selam Lehulu", trackNo: 1, body: "", youtubeUrl: null }],
+    });
+    expect(d2.artistSlug).toBe("existing-singer");
+    expect(d2.tracks[0].songSlug).toBe("selam-lehulu");
+    expect(d2.tracks[0].song.titleLatin).toBe("Selam Lehulu");
+  });
+
   it("normalizes song fields", () => {
     expect(d.tracks[1].song).toEqual({
       title: "Second",
+      titleLatin: null,
       body: "",
       youtubeUrl: "https://youtu.be/x",
       trackNo: null,

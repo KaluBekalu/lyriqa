@@ -1,9 +1,17 @@
 import { normalizeForSearch, translit, buildSearchText } from "@/lib/translit";
 import { stripSectionHeaders } from "@/lib/lyrics";
 
-export type NewSongPayload = {
-  title: string;
+/** Who a submission is by. `artistSlug` pins an existing artist picked in the
+ * form; otherwise `artistName` is matched by slug or created as `artistType`. */
+export type ArtistRefPayload = {
   artistName: string;
+  artistSlug?: string | null;
+  artistType?: "SINGER" | "CHOIR" | null;
+};
+
+export type NewSongPayload = ArtistRefPayload & {
+  title: string;
+  titleLatin?: string | null;
   albumTitle?: string | null;
   /** Code like "am" / "ti" / "om", or "__new__" for a proposed new language. */
   language: string;
@@ -51,13 +59,15 @@ export async function uniqueSlug(
  * artist and album records from the returned name fields.
  * Note: `languageId` must be resolved by the caller and set on song.create. */
 export function buildNewSongData(p: NewSongPayload) {
+  const titleLatin = p.titleLatin?.trim() || null;
   return {
-    songSlug: slugify(p.title),
-    artistSlug: slugify(p.artistName),
+    songSlug: slugify(titleLatin ?? p.title),
+    artistSlug: p.artistSlug || slugify(p.artistName),
     albumSlug: p.albumTitle ? slugify(p.albumTitle) : null,
-    searchText: buildSearchText(p.title, p.artistName, stripSectionHeaders(p.body)),
+    searchText: buildSearchText(p.title, titleLatin, p.artistName, stripSectionHeaders(p.body)),
     song: {
       title: p.title.trim(),
+      titleLatin,
       body: p.body.trim(),
       youtubeUrl: p.youtubeUrl?.trim() || null,
     },
@@ -96,15 +106,16 @@ export function mergeCorrection(
   };
 }
 
-export type NewAlbumPayload = {
+export type NewAlbumPayload = ArtistRefPayload & {
   albumTitle: string;
-  artistName: string;
+  albumTitleLatin?: string | null;
   year?: number | null;
   /** Code like "am", or "__new__" for a proposed new language. */
   language: string;
   newLanguage?: string | null;
   tracks: {
     title: string;
+    titleLatin?: string | null;
     trackNo: number | null;
     body: string;
     youtubeUrl: string | null;
@@ -124,16 +135,18 @@ export function buildNewAlbumData(p: NewAlbumPayload) {
   const artistName = p.artistName.trim();
   return {
     albumSlug: slugify(p.albumTitle),
-    artistSlug: slugify(artistName),
+    artistSlug: p.artistSlug || slugify(artistName),
     tracks: p.tracks.map((t) => {
       const title = t.title.trim();
+      const titleLatin = t.titleLatin?.trim() || null;
       const body = t.body.trim();
       return {
-        songSlug: slugify(title),
+        songSlug: slugify(titleLatin ?? title),
         trackNo: t.trackNo,
-        searchText: buildSearchText(title, artistName, stripSectionHeaders(body)),
+        searchText: buildSearchText(title, titleLatin, artistName, stripSectionHeaders(body)),
         song: {
           title,
+          titleLatin,
           body,
           youtubeUrl: t.youtubeUrl?.trim() || null,
           trackNo: t.trackNo,
