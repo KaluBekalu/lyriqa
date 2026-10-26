@@ -136,6 +136,9 @@ UPDATE "Album" SET "titleLatin" = 'Singles' WHERE slug = 'sofia-shibabaw-netela-
 -- Yohannes Belay: ነጠላ መዝሙሮች · Latin: Singles
 UPDATE "Album" SET "titleLatin" = 'Singles' WHERE slug = 'yohannes-belay-netela-mezmuroch' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
+-- Bejemer Ayqerm → በጅምር አይቀርም · Latin: Bejemer Ayqerm
+UPDATE "Album" SET title = 'በጅምር አይቀርም', "titleLatin" = 'Bejemer Ayqerm' WHERE slug = 'asfaw-melese-bejemer-ayqerm' AND title IS NOT DISTINCT FROM 'Bejemer Ayqerm' AND "titleLatin" IS NOT DISTINCT FROM NULL;
+
 -- Bereket Lemma: Yaboken Seshager → ያቦቅን ስሻገር · Latin: Yaboken Seshager
 UPDATE "Album" SET title = 'ያቦቅን ስሻገር', "titleLatin" = 'Yaboken Seshager' WHERE slug = 'bereket-lemma-yaboken-seshager' AND title IS NOT DISTINCT FROM 'Yaboken Seshager' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
@@ -157,8 +160,8 @@ UPDATE "Album" SET title = 'Egziabher zenbel sil', "titleLatin" = 'Egziabher zen
 -- Hamlet Beljun: Yelehubetm → የለሁበትም · Latin: Yelehubetm
 UPDATE "Album" SET title = 'የለሁበትም', "titleLatin" = 'Yelehubetm' WHERE slug = 'hamlet-beljun-yelehubetm' AND title IS NOT DISTINCT FROM 'Yelehubetm' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
--- Harar Amanuel Menfesawi Maheber/Egziabher Beqi Neh → Egziabher Beqi Neh
-UPDATE "Album" SET title = 'Egziabher Beqi Neh', "titleLatin" = 'Egziabher Beqi Neh' WHERE slug = 'harar-amanuel-menfesawi-maheber-harar-amanuel-menfesawi-maheberegziabher-beqi-neh' AND title IS NOT DISTINCT FROM 'Harar Amanuel Menfesawi Maheber/Egziabher Beqi Neh' AND "titleLatin" IS NOT DISTINCT FROM NULL;
+-- Harar Amanuel Menfesawi Maheber/Egziabher Beqi Neh → እግዚአብሔር በቂ ነህ · Latin: Egziabher Beqi Neh
+UPDATE "Album" SET title = 'እግዚአብሔር በቂ ነህ', "titleLatin" = 'Egziabher Beqi Neh' WHERE slug = 'harar-amanuel-menfesawi-maheber-harar-amanuel-menfesawi-maheberegziabher-beqi-neh' AND title IS NOT DISTINCT FROM 'Harar Amanuel Menfesawi Maheber/Egziabher Beqi Neh' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
 -- Hillina Kassahun/Linurilih → Linurilih
 UPDATE "Album" SET title = 'Linurilih', "titleLatin" = 'Linurilih' WHERE slug = 'hillina-kassahun-hillina-kassahunlinurilih' AND title IS NOT DISTINCT FROM 'Hillina Kassahun/Linurilih' AND "titleLatin" IS NOT DISTINCT FROM NULL;
@@ -196,8 +199,8 @@ UPDATE "Album" SET title = 'እየሱስ ዋናዬ ነህ', "titleLatin" = 'Eyes
 -- Samuel Tesfamichael/Melhike → Melhike
 UPDATE "Album" SET title = 'Melhike', "titleLatin" = 'Melhike' WHERE slug = 'samuel-tesfamichael-samuel-tesfamichaelmelhike' AND title IS NOT DISTINCT FROM 'Samuel Tesfamichael/Melhike' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
--- Sofia Shibabaw/Amelake Kiberilign → Amelake Kiberilign
-UPDATE "Album" SET title = 'Amelake Kiberilign', "titleLatin" = 'Amelake Kiberilign' WHERE slug = 'sofia-shibabaw-sofia-shibabawamelake-kiberiliny' AND title IS NOT DISTINCT FROM 'Sofia Shibabaw/Amelake Kiberilign' AND "titleLatin" IS NOT DISTINCT FROM NULL;
+-- Sofia Shibabaw/Amelake Kiberilign → አምላኬ ክበርልኝ · Latin: Amelake Kiberilign
+UPDATE "Album" SET title = 'አምላኬ ክበርልኝ', "titleLatin" = 'Amelake Kiberilign' WHERE slug = 'sofia-shibabaw-sofia-shibabawamelake-kiberiliny' AND title IS NOT DISTINCT FROM 'Sofia Shibabaw/Amelake Kiberilign' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
 -- Sofia Shibabaw: Sofia Shibabaw/Sema Belew → ስማ በለው · Latin: Sema Belew
 UPDATE "Album" SET title = 'ስማ በለው', "titleLatin" = 'Sema Belew' WHERE slug = 'sofia-shibabaw-sofia-shibabawsema-belew' AND title IS NOT DISTINCT FROM 'Sofia Shibabaw/Sema Belew' AND "titleLatin" IS NOT DISTINCT FROM NULL;
@@ -219,6 +222,9 @@ UPDATE "Album" SET title = 'Asgeramuni', "titleLatin" = 'Asgeramuni' WHERE slug 
 
 -- Yohannes Girma/እረኛዬ → እረኛዬ
 UPDATE "Album" SET title = 'እረኛዬ', "titleLatin" = NULL WHERE slug = 'yohannes-girma-yohannes-girmaerenyaye' AND title IS NOT DISTINCT FROM 'Yohannes Girma/እረኛዬ' AND "titleLatin" IS NOT DISTINCT FROM NULL;
+
+-- Tensefsife → ተንሰፍስፌ · Latin: Tensefsife
+UPDATE "Album" SET title = 'ተንሰፍስፌ', "titleLatin" = 'Tensefsife' WHERE slug = 'yosef-aschalew-tensefsife' AND title IS NOT DISTINCT FROM 'Tensefsife' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
 -- ምን ይላል/ምን ይላል → ምን ይላል
 UPDATE "Album" SET title = 'ምን ይላል', "titleLatin" = NULL WHERE slug = 'mn-ylal-mn-ylalmn-ylal' AND title IS NOT DISTINCT FROM 'ምን ይላል/ምን ይላል' AND "titleLatin" IS NOT DISTINCT FROM NULL;
@@ -862,11 +868,11 @@ UPDATE "Song" SET "languageId" = (SELECT id FROM "Language" WHERE code = 'om'), 
 -- Oromo: Taliilee Fiqruu / ቃበዱ → Qaabadhu
 UPDATE "Song" SET "languageId" = (SELECT id FROM "Language" WHERE code = 'om'), title = 'Qaabadhu' WHERE slug = 'qaabadhu-taliilee-fiqruu' AND title = 'ቃበዱ' AND "languageId" = (SELECT id FROM "Language" WHERE code = 'am');
 
--- Addisu Worku/Yemesqelu Feqer/Tez Yelegnal → Tez Yelegnal
-UPDATE "Song" SET title = 'Tez Yelegnal', "titleLatin" = 'Tez Yelegnal' WHERE slug = 'addisu-workuyemesqelu-feqertez-yelenyal-addisu-worku' AND title IS NOT DISTINCT FROM 'Addisu Worku/Yemesqelu Feqer/Tez Yelegnal' AND "titleLatin" IS NOT DISTINCT FROM NULL;
+-- Addisu Worku/Yemesqelu Feqer/Tez Yelegnal → ትዝ ይለኛል · Latin: Tez Yelegnal
+UPDATE "Song" SET title = 'ትዝ ይለኛል', "titleLatin" = 'Tez Yelegnal' WHERE slug = 'addisu-workuyemesqelu-feqertez-yelenyal-addisu-worku' AND title IS NOT DISTINCT FROM 'Addisu Worku/Yemesqelu Feqer/Tez Yelegnal' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
--- Daniel Amdemichael/Selam/Ersu New → Ersu New
-UPDATE "Song" SET title = 'Ersu New', "titleLatin" = 'Ersu New' WHERE slug = 'daniel-amdemichaelselamersu-new-daniel-amdemichael' AND title IS NOT DISTINCT FROM 'Daniel Amdemichael/Selam/Ersu New' AND "titleLatin" IS NOT DISTINCT FROM NULL;
+-- Daniel Amdemichael/Selam/Ersu New → እርሱ ነው · Latin: Ersu New
+UPDATE "Song" SET title = 'እርሱ ነው', "titleLatin" = 'Ersu New' WHERE slug = 'daniel-amdemichaelselamersu-new-daniel-amdemichael' AND title IS NOT DISTINCT FROM 'Daniel Amdemichael/Selam/Ersu New' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
 -- Azeb Hailu/Ashenafi Negn/Mulu Sewenet → Mulu Sewenet
 UPDATE "Song" SET title = 'Mulu Sewenet', "titleLatin" = 'Mulu Sewenet' WHERE slug = 'azeb-hailuashenafi-nenymulu-sewenet-azeb-hailu' AND title IS NOT DISTINCT FROM 'Azeb Hailu/Ashenafi Negn/Mulu Sewenet' AND "titleLatin" IS NOT DISTINCT FROM NULL;
@@ -874,62 +880,59 @@ UPDATE "Song" SET title = 'Mulu Sewenet', "titleLatin" = 'Mulu Sewenet' WHERE sl
 -- Holy Ghost Fireማ → Holy Ghost Fire (stray letter)
 UPDATE "Song" SET title = 'Holy Ghost Fire' WHERE slug = 'holy-ghost-fire-bereket-tesfaye' AND title IS NOT DISTINCT FROM 'Holy Ghost Fireማ';
 
--- Tesfaye Chala/Bamare Qenie/Fiteh Endetsehay Yaberal → Fiteh Endetsehay Yaberal
-UPDATE "Song" SET title = 'Fiteh Endetsehay Yaberal', "titleLatin" = 'Fiteh Endetsehay Yaberal' WHERE slug = 'tesfaye-chalabamare-qeniefiteh-endetsehay-yaberal-tesfaye-chala' AND title IS NOT DISTINCT FROM 'Tesfaye Chala/Bamare Qenie/Fiteh Endetsehay Yaberal' AND "titleLatin" IS NOT DISTINCT FROM NULL;
+-- Tesfaye Chala/Bamare Qenie/Fiteh Endetsehay Yaberal → ፊትህ እንደ ፀሐይ ያበራል · Latin: Fiteh Endetsehay Yaberal
+UPDATE "Song" SET title = 'ፊትህ እንደ ፀሐይ ያበራል', "titleLatin" = 'Fiteh Endetsehay Yaberal' WHERE slug = 'tesfaye-chalabamare-qeniefiteh-endetsehay-yaberal-tesfaye-chala' AND title IS NOT DISTINCT FROM 'Tesfaye Chala/Bamare Qenie/Fiteh Endetsehay Yaberal' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
--- Agegnehu Yideg/Haylegna Endante Yelem/Weletaw → Weletaw
-UPDATE "Song" SET title = 'Weletaw', "titleLatin" = 'Weletaw' WHERE slug = 'agenyehu-yideghaylenya-endante-yelemweletaw-agenyehu-yideg' AND title IS NOT DISTINCT FROM 'Agegnehu Yideg/Haylegna Endante Yelem/Weletaw' AND "titleLatin" IS NOT DISTINCT FROM NULL;
+-- Agegnehu Yideg/Haylegna Endante Yelem/Weletaw → ውለታው · Latin: Weletaw
+UPDATE "Song" SET title = 'ውለታው', "titleLatin" = 'Weletaw' WHERE slug = 'agenyehu-yideghaylenya-endante-yelemweletaw-agenyehu-yideg' AND title IS NOT DISTINCT FROM 'Agegnehu Yideg/Haylegna Endante Yelem/Weletaw' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
--- Daniel Amdemichael/Yehonal/Yehonegn Tela → Yehonegn Tela
-UPDATE "Song" SET title = 'Yehonegn Tela', "titleLatin" = 'Yehonegn Tela' WHERE slug = 'daniel-amdemichaelyehonalyehoneny-tela-daniel-amdemichael' AND title IS NOT DISTINCT FROM 'Daniel Amdemichael/Yehonal/Yehonegn Tela' AND "titleLatin" IS NOT DISTINCT FROM NULL;
+-- Daniel Amdemichael/Yehonal/Yehonegn Tela → የሆነኝ ጥላ · Latin: Yehonegn Tela
+UPDATE "Song" SET title = 'የሆነኝ ጥላ', "titleLatin" = 'Yehonegn Tela' WHERE slug = 'daniel-amdemichaelyehonalyehoneny-tela-daniel-amdemichael' AND title IS NOT DISTINCT FROM 'Daniel Amdemichael/Yehonal/Yehonegn Tela' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
--- Kalkidan Tilahun/Chelemayen Geta Eyabera/Misgana Tewedalehena → Misgana Tewedalehena
-UPDATE "Song" SET title = 'Misgana Tewedalehena', "titleLatin" = 'Misgana Tewedalehena' WHERE slug = 'kalkidan-tilahunchelemayen-geta-eyaberamisgana-tewedalehena-kalkidan-tilahun' AND title IS NOT DISTINCT FROM 'Kalkidan Tilahun/Chelemayen Geta Eyabera/Misgana Tewedalehena' AND "titleLatin" IS NOT DISTINCT FROM NULL;
+-- Kalkidan Tilahun/Chelemayen Geta Eyabera/Misgana Tewedalehena → ምስጋና ትወዳለህና · Latin: Misgana Tewedalehena
+UPDATE "Song" SET title = 'ምስጋና ትወዳለህና', "titleLatin" = 'Misgana Tewedalehena' WHERE slug = 'kalkidan-tilahunchelemayen-geta-eyaberamisgana-tewedalehena-kalkidan-tilahun' AND title IS NOT DISTINCT FROM 'Kalkidan Tilahun/Chelemayen Geta Eyabera/Misgana Tewedalehena' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
--- Mesfin Gutu/Teshager Yalew/Ante Yenie → Ante Yenie
-UPDATE "Song" SET title = 'Ante Yenie', "titleLatin" = 'Ante Yenie' WHERE slug = 'mesfin-gututeshager-yalewante-yenie-mesfin-gutu' AND title IS NOT DISTINCT FROM 'Mesfin Gutu/Teshager Yalew/Ante Yenie' AND "titleLatin" IS NOT DISTINCT FROM NULL;
+-- Mesfin Gutu/Teshager Yalew/Ante Yenie → አንተ የኔ · Latin: Ante Yenie
+UPDATE "Song" SET title = 'አንተ የኔ', "titleLatin" = 'Ante Yenie' WHERE slug = 'mesfin-gututeshager-yalewante-yenie-mesfin-gutu' AND title IS NOT DISTINCT FROM 'Mesfin Gutu/Teshager Yalew/Ante Yenie' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
 -- ፬) አንድ ጊዜ አስበኝ ብዬ → አንድ ጊዜ አስበኝ ብዬ
 UPDATE "Song" SET title = 'አንድ ጊዜ አስበኝ ብዬ' WHERE slug = 'track-4-samuel-borsamo' AND title IS NOT DISTINCT FROM '፬) አንድ ጊዜ አስበኝ ብዬ';
 
--- Tesfaye Gabisso/Yenazretu Eyesus/Egziabhier Sireda → Egziabhier Sireda
-UPDATE "Song" SET title = 'Egziabhier Sireda', "titleLatin" = 'Egziabhier Sireda' WHERE slug = 'tesfaye-gabissoyenazretu-eyesusegziabhier-sireda-tesfaye-gabisso' AND title IS NOT DISTINCT FROM 'Tesfaye Gabisso/Yenazretu Eyesus/Egziabhier Sireda' AND "titleLatin" IS NOT DISTINCT FROM NULL;
+-- Tesfaye Gabisso/Yenazretu Eyesus/Egziabhier Sireda → እግዚአብሔር ሲረዳ · Latin: Egziabhier Sireda
+UPDATE "Song" SET title = 'እግዚአብሔር ሲረዳ', "titleLatin" = 'Egziabhier Sireda' WHERE slug = 'tesfaye-gabissoyenazretu-eyesusegziabhier-sireda-tesfaye-gabisso' AND title IS NOT DISTINCT FROM 'Tesfaye Gabisso/Yenazretu Eyesus/Egziabhier Sireda' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
--- Addisu Worku/Yemesqelu Feqer/Kebur Kebur → Kebur Kebur
-UPDATE "Song" SET title = 'Kebur Kebur', "titleLatin" = 'Kebur Kebur' WHERE slug = 'addisu-workuyemesqelu-feqerkebur-kebur-addisu-worku' AND title IS NOT DISTINCT FROM 'Addisu Worku/Yemesqelu Feqer/Kebur Kebur' AND "titleLatin" IS NOT DISTINCT FROM NULL;
+-- Addisu Worku/Yemesqelu Feqer/Kebur Kebur → ክቡር ክቡር · Latin: Kebur Kebur
+UPDATE "Song" SET title = 'ክቡር ክቡር', "titleLatin" = 'Kebur Kebur' WHERE slug = 'addisu-workuyemesqelu-feqerkebur-kebur-addisu-worku' AND title IS NOT DISTINCT FROM 'Addisu Worku/Yemesqelu Feqer/Kebur Kebur' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
--- Kalkidan Tilahun/Beyet Hager New Egziabhier/Ante Melkam Neh → Ante Melkam Neh
-UPDATE "Song" SET title = 'Ante Melkam Neh', "titleLatin" = 'Ante Melkam Neh' WHERE slug = 'kalkidan-tilahunbeyet-hager-new-egziabhierante-melkam-neh-kalkidan-tilahun' AND title IS NOT DISTINCT FROM 'Kalkidan Tilahun/Beyet Hager New Egziabhier/Ante Melkam Neh' AND "titleLatin" IS NOT DISTINCT FROM NULL;
+-- Kalkidan Tilahun/Beyet Hager New Egziabhier/Ante Melkam Neh → አንተ መልካም ነህ · Latin: Ante Melkam Neh
+UPDATE "Song" SET title = 'አንተ መልካም ነህ', "titleLatin" = 'Ante Melkam Neh' WHERE slug = 'kalkidan-tilahunbeyet-hager-new-egziabhierante-melkam-neh-kalkidan-tilahun' AND title IS NOT DISTINCT FROM 'Kalkidan Tilahun/Beyet Hager New Egziabhier/Ante Melkam Neh' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
 -- Awtaru Kebede/Lelitu Nega/Feqreh Tekus New → Feqreh Tekus New
 UPDATE "Song" SET title = 'Feqreh Tekus New', "titleLatin" = 'Feqreh Tekus New' WHERE slug = 'awtaru-kebedelelitu-negafeqreh-tekus-new-awtaru-kebede' AND title IS NOT DISTINCT FROM 'Awtaru Kebede/Lelitu Nega/Feqreh Tekus New' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
--- Tamrat Haile/Akiel Dama/Temesgen Enji Men Lebel → Temesgen Enji Men Lebel
-UPDATE "Song" SET title = 'Temesgen Enji Men Lebel', "titleLatin" = 'Temesgen Enji Men Lebel' WHERE slug = 'tamrat-haileakiel-damatemesgen-enji-men-lebel-tamrat-haile' AND title IS NOT DISTINCT FROM 'Tamrat Haile/Akiel Dama/Temesgen Enji Men Lebel' AND "titleLatin" IS NOT DISTINCT FROM NULL;
+-- Yosef Bekele/Baleweletayie Gieta/Weletaw Bezabegn → ውለታው በዛብኝ · Latin: Weletaw Bezabegn
+UPDATE "Song" SET title = 'ውለታው በዛብኝ', "titleLatin" = 'Weletaw Bezabegn' WHERE slug = 'yosef-bekelebaleweletayie-gietaweletaw-bezabeny-yosef-bekele' AND title IS NOT DISTINCT FROM 'Yosef Bekele/Baleweletayie Gieta/Weletaw Bezabegn' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
--- Yosef Bekele/Baleweletayie Gieta/Weletaw Bezabegn → Weletaw Bezabegn
-UPDATE "Song" SET title = 'Weletaw Bezabegn', "titleLatin" = 'Weletaw Bezabegn' WHERE slug = 'yosef-bekelebaleweletayie-gietaweletaw-bezabeny-yosef-bekele' AND title IS NOT DISTINCT FROM 'Yosef Bekele/Baleweletayie Gieta/Weletaw Bezabegn' AND "titleLatin" IS NOT DISTINCT FROM NULL;
+-- Bethlehem Wolde/Cher Neh/Balewuletayie → ባለውለታዬ · Latin: Balewuletayie
+UPDATE "Song" SET title = 'ባለውለታዬ', "titleLatin" = 'Balewuletayie' WHERE slug = 'bethlehem-woldecher-nehbalewuletayie-bethlehem-wolde' AND title IS NOT DISTINCT FROM 'Bethlehem Wolde/Cher Neh/Balewuletayie' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
--- Bethlehem Wolde/Cher Neh/Balewuletayie → Balewuletayie
-UPDATE "Song" SET title = 'Balewuletayie', "titleLatin" = 'Balewuletayie' WHERE slug = 'bethlehem-woldecher-nehbalewuletayie-bethlehem-wolde' AND title IS NOT DISTINCT FROM 'Bethlehem Wolde/Cher Neh/Balewuletayie' AND "titleLatin" IS NOT DISTINCT FROM NULL;
+-- Daniel Amdemichael/Yehonal/Oho Yeredagnen → ኦሆ የረዳኝን · Latin: Oho Yeredagnen
+UPDATE "Song" SET title = 'ኦሆ የረዳኝን', "titleLatin" = 'Oho Yeredagnen' WHERE slug = 'daniel-amdemichaelyehonaloho-yeredanyen-daniel-amdemichael' AND title IS NOT DISTINCT FROM 'Daniel Amdemichael/Yehonal/Oho Yeredagnen' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
--- Daniel Amdemichael/Yehonal/Oho Yeredagnen → Oho Yeredagnen
-UPDATE "Song" SET title = 'Oho Yeredagnen', "titleLatin" = 'Oho Yeredagnen' WHERE slug = 'daniel-amdemichaelyehonaloho-yeredanyen-daniel-amdemichael' AND title IS NOT DISTINCT FROM 'Daniel Amdemichael/Yehonal/Oho Yeredagnen' AND "titleLatin" IS NOT DISTINCT FROM NULL;
+-- Kalkidan Tilahun/Atelewawetem/Gera Alegabam → ግራ አልጋባም · Latin: Gera Alegabam
+UPDATE "Song" SET title = 'ግራ አልጋባም', "titleLatin" = 'Gera Alegabam' WHERE slug = 'kalkidan-tilahunatelewawetemgera-alegabam-kalkidan-tilahun' AND title IS NOT DISTINCT FROM 'Kalkidan Tilahun/Atelewawetem/Gera Alegabam' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
--- Kalkidan Tilahun/Atelewawetem/Gera Alegabam → Gera Alegabam
-UPDATE "Song" SET title = 'Gera Alegabam', "titleLatin" = 'Gera Alegabam' WHERE slug = 'kalkidan-tilahunatelewawetemgera-alegabam-kalkidan-tilahun' AND title IS NOT DISTINCT FROM 'Kalkidan Tilahun/Atelewawetem/Gera Alegabam' AND "titleLatin" IS NOT DISTINCT FROM NULL;
+-- Agegnehu Yideg/Haylegna Endante Yelem/Haylegna Endante Yelem → ኃይለኛ እንዳንተ የለም · Latin: Haylegna Endante Yelem
+UPDATE "Song" SET title = 'ኃይለኛ እንዳንተ የለም', "titleLatin" = 'Haylegna Endante Yelem' WHERE slug = 'agenyehu-yideghaylenya-endante-yelemhaylenya-endante-yelem-agenyehu-yideg' AND title IS NOT DISTINCT FROM 'Agegnehu Yideg/Haylegna Endante Yelem/Haylegna Endante Yelem' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
--- Agegnehu Yideg/Haylegna Endante Yelem/Haylegna Endante Yelem → Haylegna Endante Yelem
-UPDATE "Song" SET title = 'Haylegna Endante Yelem', "titleLatin" = 'Haylegna Endante Yelem' WHERE slug = 'agenyehu-yideghaylenya-endante-yelemhaylenya-endante-yelem-agenyehu-yideg' AND title IS NOT DISTINCT FROM 'Agegnehu Yideg/Haylegna Endante Yelem/Haylegna Endante Yelem' AND "titleLatin" IS NOT DISTINCT FROM NULL;
+-- Addisu Worku/Yemesqelu Feqer/Demun Lenie Afeso → ደሙን ለእኔ አፍሶ · Latin: Demun Lenie Afeso
+UPDATE "Song" SET title = 'ደሙን ለእኔ አፍሶ', "titleLatin" = 'Demun Lenie Afeso' WHERE slug = 'addisu-workuyemesqelu-feqerdemun-lenie-afeso-addisu-worku' AND title IS NOT DISTINCT FROM 'Addisu Worku/Yemesqelu Feqer/Demun Lenie Afeso' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
--- Addisu Worku/Yemesqelu Feqer/Demun Lenie Afeso → Demun Lenie Afeso
-UPDATE "Song" SET title = 'Demun Lenie Afeso', "titleLatin" = 'Demun Lenie Afeso' WHERE slug = 'addisu-workuyemesqelu-feqerdemun-lenie-afeso-addisu-worku' AND title IS NOT DISTINCT FROM 'Addisu Worku/Yemesqelu Feqer/Demun Lenie Afeso' AND "titleLatin" IS NOT DISTINCT FROM NULL;
+-- Azeb Hailu/Embi/Melas Hulu → ምላስ ሁሉ · Latin: Melas Hulu
+UPDATE "Song" SET title = 'ምላስ ሁሉ', "titleLatin" = 'Melas Hulu' WHERE slug = 'azeb-hailuembimelas-hulu-azeb-hailu' AND title IS NOT DISTINCT FROM 'Azeb Hailu/Embi/Melas Hulu' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
--- Azeb Hailu/Embi/Melas Hulu → Melas Hulu
-UPDATE "Song" SET title = 'Melas Hulu', "titleLatin" = 'Melas Hulu' WHERE slug = 'azeb-hailuembimelas-hulu-azeb-hailu' AND title IS NOT DISTINCT FROM 'Azeb Hailu/Embi/Melas Hulu' AND "titleLatin" IS NOT DISTINCT FROM NULL;
-
--- Mesfin Gutu/Endihu Bewaza/Tesfayie → Tesfayie
-UPDATE "Song" SET title = 'Tesfayie', "titleLatin" = 'Tesfayie' WHERE slug = 'mesfin-gutuendihu-bewazatesfayie-mesfin-gutu' AND title IS NOT DISTINCT FROM 'Mesfin Gutu/Endihu Bewaza/Tesfayie' AND "titleLatin" IS NOT DISTINCT FROM NULL;
+-- Mesfin Gutu/Endihu Bewaza/Tesfayie → ተስፋዬ · Latin: Tesfayie
+UPDATE "Song" SET title = 'ተስፋዬ', "titleLatin" = 'Tesfayie' WHERE slug = 'mesfin-gutuendihu-bewazatesfayie-mesfin-gutu' AND title IS NOT DISTINCT FROM 'Mesfin Gutu/Endihu Bewaza/Tesfayie' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
 -- Dereje Kebede/Adagnie Yesus/Ahadu Elalehugn → Ahadu Elalehugn
 UPDATE "Song" SET title = 'Ahadu Elalehugn', "titleLatin" = 'Ahadu Elalehugn' WHERE slug = 'dereje-kebedeadanyie-yesusahadu-elalehuny-dereje-kebede' AND title IS NOT DISTINCT FROM 'Dereje Kebede/Adagnie Yesus/Ahadu Elalehugn' AND "titleLatin" IS NOT DISTINCT FROM NULL;
@@ -937,26 +940,26 @@ UPDATE "Song" SET title = 'Ahadu Elalehugn', "titleLatin" = 'Ahadu Elalehugn' WH
 -- Lealem Tilahun/Hailenem Yemiyastateqegn/Hailenem Yemiyastateqegn → Hailenem Yemiyastateqegn
 UPDATE "Song" SET title = 'Hailenem Yemiyastateqegn', "titleLatin" = 'Hailenem Yemiyastateqegn' WHERE slug = 'lealem-tilahunhailenem-yemiyastateqenyhailenem-yemiyastateqeny-lealem-tilahun' AND title IS NOT DISTINCT FROM 'Lealem Tilahun/Hailenem Yemiyastateqegn/Hailenem Yemiyastateqegn' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
--- Meserete Kristos Choir/Mesgana Melkam New/Mesgana Melkam New → Mesgana Melkam New
-UPDATE "Song" SET title = 'Mesgana Melkam New', "titleLatin" = 'Mesgana Melkam New' WHERE slug = 'meserete-kristos-choirmesgana-melkam-newmesgana-melkam-new-meserete-kristos-choi' AND title IS NOT DISTINCT FROM 'Meserete Kristos Choir/Mesgana Melkam New/Mesgana Melkam New' AND "titleLatin" IS NOT DISTINCT FROM NULL;
+-- Meserete Kristos Choir/Mesgana Melkam New/Mesgana Melkam New → ምሥጋና መልካም ነው · Latin: Mesgana Melkam New
+UPDATE "Song" SET title = 'ምሥጋና መልካም ነው', "titleLatin" = 'Mesgana Melkam New' WHERE slug = 'meserete-kristos-choirmesgana-melkam-newmesgana-melkam-new-meserete-kristos-choi' AND title IS NOT DISTINCT FROM 'Meserete Kristos Choir/Mesgana Melkam New/Mesgana Melkam New' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
--- Tamrat Haile/Egziabhier Terarayien Anagerew/Yajebe Sibeten → Yajebe Sibeten
-UPDATE "Song" SET title = 'Yajebe Sibeten', "titleLatin" = 'Yajebe Sibeten' WHERE slug = 'tamrat-haileegziabhier-terarayien-anagerewyajebe-sibeten-tamrat-haile' AND title IS NOT DISTINCT FROM 'Tamrat Haile/Egziabhier Terarayien Anagerew/Yajebe Sibeten' AND "titleLatin" IS NOT DISTINCT FROM NULL;
+-- Tamrat Haile/Egziabhier Terarayien Anagerew/Yajebe Sibeten → ያጀበ ሲበተን · Latin: Yajebe Sibeten
+UPDATE "Song" SET title = 'ያጀበ ሲበተን', "titleLatin" = 'Yajebe Sibeten' WHERE slug = 'tamrat-haileegziabhier-terarayien-anagerewyajebe-sibeten-tamrat-haile' AND title IS NOT DISTINCT FROM 'Tamrat Haile/Egziabhier Terarayien Anagerew/Yajebe Sibeten' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
--- Teodros Tadesse/Wa/Adegedegalew → Adegedegalew
-UPDATE "Song" SET title = 'Adegedegalew', "titleLatin" = 'Adegedegalew' WHERE slug = 'teodros-tadessewaadegedegalew-teodros-tadesse' AND title IS NOT DISTINCT FROM 'Teodros Tadesse/Wa/Adegedegalew' AND "titleLatin" IS NOT DISTINCT FROM NULL;
+-- Teodros Tadesse/Wa/Adegedegalew → አደገድጋለዉ · Latin: Adegedegalew
+UPDATE "Song" SET title = 'አደገድጋለዉ', "titleLatin" = 'Adegedegalew' WHERE slug = 'teodros-tadessewaadegedegalew-teodros-tadesse' AND title IS NOT DISTINCT FROM 'Teodros Tadesse/Wa/Adegedegalew' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
--- Tesfaye Chala/Lebarkew Gietayien Lebarkew/Ewedehalehu Gieta → Ewedehalehu Gieta
-UPDATE "Song" SET title = 'Ewedehalehu Gieta', "titleLatin" = 'Ewedehalehu Gieta' WHERE slug = 'tesfaye-chalalebarkew-gietayien-lebarkewewedehalehu-gieta-tesfaye-chala' AND title IS NOT DISTINCT FROM 'Tesfaye Chala/Lebarkew Gietayien Lebarkew/Ewedehalehu Gieta' AND "titleLatin" IS NOT DISTINCT FROM NULL;
+-- Tesfaye Chala/Lebarkew Gietayien Lebarkew/Ewedehalehu Gieta → እወድሃለሁ ጌታ · Latin: Ewedehalehu Gieta
+UPDATE "Song" SET title = 'እወድሃለሁ ጌታ', "titleLatin" = 'Ewedehalehu Gieta' WHERE slug = 'tesfaye-chalalebarkew-gietayien-lebarkewewedehalehu-gieta-tesfaye-chala' AND title IS NOT DISTINCT FROM 'Tesfaye Chala/Lebarkew Gietayien Lebarkew/Ewedehalehu Gieta' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
--- Tesfaye Chala/Yebelay Neh Gieta/Aderegelegn Teamer → Aderegelegn Teamer
-UPDATE "Song" SET title = 'Aderegelegn Teamer', "titleLatin" = 'Aderegelegn Teamer' WHERE slug = 'tesfaye-chalayebelay-neh-gietaaderegeleny-teamer-tesfaye-chala' AND title IS NOT DISTINCT FROM 'Tesfaye Chala/Yebelay Neh Gieta/Aderegelegn Teamer' AND "titleLatin" IS NOT DISTINCT FROM NULL;
+-- Tesfaye Chala/Yebelay Neh Gieta/Aderegelegn Teamer → አደረገልኝ ተአምር · Latin: Aderegelegn Teamer
+UPDATE "Song" SET title = 'አደረገልኝ ተአምር', "titleLatin" = 'Aderegelegn Teamer' WHERE slug = 'tesfaye-chalayebelay-neh-gietaaderegeleny-teamer-tesfaye-chala' AND title IS NOT DISTINCT FROM 'Tesfaye Chala/Yebelay Neh Gieta/Aderegelegn Teamer' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
 -- Tesfaye Gabisso/Yenazretu Eyesus/Selewededkegn Wedehalew → Selewededkegn Wedehalew
 UPDATE "Song" SET title = 'Selewededkegn Wedehalew', "titleLatin" = 'Selewededkegn Wedehalew' WHERE slug = 'tesfaye-gabissoyenazretu-eyesusselewededkeny-wedehalew-tesfaye-gabisso' AND title IS NOT DISTINCT FROM 'Tesfaye Gabisso/Yenazretu Eyesus/Selewededkegn Wedehalew' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
--- Yohannes Girma/Amlakie Destayie/Kemegegneteh Wediet Ehiedalehu → Kemegegneteh Wediet Ehiedalehu
-UPDATE "Song" SET title = 'Kemegegneteh Wediet Ehiedalehu', "titleLatin" = 'Kemegegneteh Wediet Ehiedalehu' WHERE slug = 'yohannes-girmaamlakie-destayiekemegenyeteh-wediet-ehiedalehu-yohannes-girma' AND title IS NOT DISTINCT FROM 'Yohannes Girma/Amlakie Destayie/Kemegegneteh Wediet Ehiedalehu' AND "titleLatin" IS NOT DISTINCT FROM NULL;
+-- Yohannes Girma/Amlakie Destayie/Kemegegneteh Wediet Ehiedalehu → ከመገኘትህ ወዴት እሄዳለሁ · Latin: Kemegegneteh Wediet Ehiedalehu
+UPDATE "Song" SET title = 'ከመገኘትህ ወዴት እሄዳለሁ', "titleLatin" = 'Kemegegneteh Wediet Ehiedalehu' WHERE slug = 'yohannes-girmaamlakie-destayiekemegenyeteh-wediet-ehiedalehu-yohannes-girma' AND title IS NOT DISTINCT FROM 'Yohannes Girma/Amlakie Destayie/Kemegegneteh Wediet Ehiedalehu' AND "titleLatin" IS NOT DISTINCT FROM NULL;
 
 -- እግዚአብሔር ረዳቴ: Track 2 Adane Asnake Mamo → (none)
 UPDATE "Song" SET "titleLatin" = NULL WHERE slug = 'track-2-adane-asnake-mamo-adane-asnake-mamo' AND "titleLatin" IS NOT DISTINCT FROM 'Track 2 Adane Asnake Mamo';
@@ -1011,6 +1014,12 @@ UPDATE "Song" SET "titleLatin" = NULL WHERE slug = 'track-13-adane-asnake-mamo-a
 
 -- የነፍሴ እረፍቷ: Track 14 Adane Asnake Mamo → (none)
 UPDATE "Song" SET "titleLatin" = NULL WHERE slug = 'track-14-adane-asnake-mamo-adane-asnake-mamo' AND "titleLatin" IS NOT DISTINCT FROM 'Track 14 Adane Asnake Mamo';
+
+-- Tensefsife → ተንሰፍስፌ
+UPDATE "Song" SET title = 'ተንሰፍስፌ', "titleLatin" = 'Tensefsife' WHERE slug = 'tensefsife-yosef-aschalew' AND title IS NOT DISTINCT FROM 'Tensefsife' AND "titleLatin" IS NOT DISTINCT FROM 'Tensefsife';
+
+-- Man Yiredal → ማን ይረዳል
+UPDATE "Song" SET title = 'ማን ይረዳል', "titleLatin" = 'Man Yiredal' WHERE slug = 'man-yiredal-mesfin-gutu' AND title IS NOT DISTINCT FROM 'Man Yiredal' AND "titleLatin" IS NOT DISTINCT FROM 'Man Yiredal';
 
 -- Wikipedia footnote markers like [1], then any other encoded brackets, then stray tags
 UPDATE "Song" SET body = regexp_replace(body, '\s*&#91;\d+&#93;', '', 'g') WHERE body ~ '&#91;\d+&#93;';
