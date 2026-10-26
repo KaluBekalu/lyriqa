@@ -3,13 +3,12 @@ import { useKeepAwake } from "expo-keep-awake";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
-import { ActivityIndicator, Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { ApiError } from "@/api/client";
 import { BackRow } from "@/components/BackRow";
 import { Chip } from "@/components/Chip";
-import { ErrorState } from "@/components/ErrorState";
 import { LyricsView } from "@/components/LyricsView";
+import { QueryState } from "@/components/QueryState";
 import { ReaderToolbar } from "@/components/ReaderToolbar";
 import { Rule } from "@/components/Rule";
 import { ScriptText } from "@/components/ScriptText";
@@ -22,8 +21,8 @@ import { space, useTheme } from "@/theme/styles";
 export function SongScreen() {
   const t = useTheme();
   const { slug } = useLocalSearchParams<{ slug: string }>();
-  const { t: tr } = useTranslation();
-  const { data, error, isPending, refetch } = useSong(slug);
+  const query = useSong(slug);
+  const { data } = query;
   const keepAwake = useSettings((s) => s.keepAwake);
   const pushRecent = useRecents((s) => s.push);
 
@@ -35,17 +34,7 @@ export function SongScreen() {
     <View style={t.layout.screen} testID="song-screen">
       {keepAwake && data ? <KeepAwake /> : null}
       <BackRow right={data ? <ReaderToolbar song={data} /> : undefined} />
-      {isPending ? (
-        <ActivityIndicator color={t.colors.accent} style={local.spinner} />
-      ) : error && !data ? (
-        error instanceof ApiError && error.status === 404 ? (
-          <ScriptText kind="serifBold" style={[t.text.pageTitle, local.notFound]}>{tr("common.notFound")}</ScriptText>
-        ) : (
-          <ErrorState error={error} onRetry={() => refetch()} />
-        )
-      ) : data ? (
-        <SongBody song={data} />
-      ) : null}
+      <QueryState query={query}>{(song) => <SongBody song={song} />}</QueryState>
     </View>
   );
 }
@@ -113,8 +102,6 @@ function FooterLink({ label, onPress }: { label: string; onPress: () => void }) 
 }
 
 const local = StyleSheet.create({
-  spinner: { marginTop: space.xxl },
-  notFound: { textAlign: "center", marginTop: space.xxl },
   content: { paddingHorizontal: space.lg, paddingBottom: space.xxl * 2 },
   metaRow: { marginTop: space.md },
   chips: { paddingHorizontal: 0, marginTop: space.md, marginBottom: space.lg },

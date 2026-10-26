@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { InstantSearch } from "@/components/InstantSearch";
 import { SectionHeading } from "@/components/SectionHeading";
 import { SongRow } from "@/components/SongRow";
+import { StatStrip } from "@/components/StatStrip";
 import { coverColors } from "@/lib/cover";
 import { prisma } from "@/lib/db";
 
@@ -46,23 +47,14 @@ export default async function HomePage() {
           <InstantSearch />
         </div>
 
-        <div className="mx-auto mt-12 flex max-w-lg items-stretch justify-center">
-          {[
-            [songCount, t("statsSongs")],
-            [artistCount, t("statsArtists")],
-            [albumCount, t("statsAlbums")],
-          ].map(([n, label], i) => (
-            <div
-              key={String(label)}
-              className={`flex-1 px-6 py-3 ${i > 0 ? "border-l-[1.5px] border-ink/20" : ""}`}
-            >
-              <p className="font-serif text-3xl font-bold text-accent">{n}</p>
-              <p className="mt-0.5 text-xs uppercase tracking-[0.2em] text-muted">
-                {label}
-              </p>
-            </div>
-          ))}
-        </div>
+        <StatStrip
+          className="mx-auto mt-12 max-w-lg"
+          items={[
+            { value: songCount, label: t("statsSongs") },
+            { value: artistCount, label: t("statsArtists") },
+            { value: albumCount, label: t("statsAlbums") },
+          ]}
+        />
       </section>
 
       <div className="grid gap-14 pb-10 sm:grid-cols-5">

@@ -164,11 +164,17 @@
     "singer": "ዘማሪ · Singer",
     "choir": "መዘምራን · Choir",
     "singlesSub": "Singles",
-    "singlesTitle": "ነጠላ መዝሙሮች"
+    "singlesTitle": "ነጠላ መዝሙሮች",
+    "albumsTitle": "አልበሞች",
+    "albumsSub": "Albums",
+    "openAlbum": "አልበሙን ክፈት"
   },
   "albumPage": {
     "label": "አልበም · Album",
-    "suggestCorrection": "እርማት ጠቁም"
+    "suggestCorrection": "እርማት ጠቁም",
+    "tracksTitle": "መዝሙሮች",
+    "tracksSub": "Tracklist",
+    "moreFrom": "ሌሎች የ{name} አልበሞች"
   },
   "categoriesPage": {
     "heading": "ምድቦች",
@@ -703,5 +709,15 @@
     "submit": "{count, plural, other {አልበሙን ከ# መዝሙር ጋር ላክ}}",
     "anotherAlbum": "ሌላ አልበም ጨምር",
     "singleSong": "ነጠላ መዝሙር ጨምር"
+  },
+  "stats": {
+    "songs": "{count, plural, one {መዝሙር} other {መዝሙሮች}}",
+    "albums": "{count, plural, one {አልበም} other {አልበሞች}}",
+    "videos": "{count, plural, one {ቪዲዮ} other {ቪዲዮዎች}}",
+    "length": "ርዝመት",
+    "songCount": "{count, plural, other {# መዝሙር}}"
+  },
+  "trackList": {
+    "hasVideo": "ቪዲዮ አለው"
   }
 }

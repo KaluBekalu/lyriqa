@@ -8,20 +8,21 @@ export function formatCount(n: number): string {
   return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 }
 
-/** The three big red numbers under the web hero. */
-export function StatsRow({ stats }: { stats: Stats }) {
+/** Big red numbers divided by hairlines. `start` packs them left (artist and album heads). */
+export function StatStrip({ cells, align = "center" }: { cells: { value: number; label: string }[]; align?: "center" | "start" }) {
   const t = useTheme();
-  const { t: tr } = useTranslation();
-  const cells = [
-    [stats.songs, tr("web:home.statsSongs")],
-    [stats.artists, tr("web:home.statsArtists")],
-    [stats.albums, tr("web:home.statsAlbums")],
-  ] as const;
+  const centered = align === "center";
   return (
     <View style={local.row}>
-      {cells.map(([n, label], i) => (
-        <View key={label} style={[local.cell, i > 0 && { borderLeftWidth: 1.5, borderLeftColor: t.colors.rule }]}>
-          <Text style={t.text.stat}>{formatCount(n)}</Text>
+      {cells.map(({ value, label }, i) => (
+        <View
+          key={label}
+          style={[
+            centered ? local.cell : i === 0 ? local.cellFirst : local.cellStart,
+            i > 0 && { borderLeftWidth: 1.5, borderLeftColor: t.colors.rule },
+          ]}
+        >
+          <Text style={t.text.stat}>{formatCount(value)}</Text>
           <Text style={t.text.kickerSmall}>{label}</Text>
         </View>
       ))}
@@ -29,7 +30,23 @@ export function StatsRow({ stats }: { stats: Stats }) {
   );
 }
 
+/** The three big red numbers under the web hero. */
+export function StatsRow({ stats }: { stats: Stats }) {
+  const { t: tr } = useTranslation();
+  return (
+    <StatStrip
+      cells={[
+        { value: stats.songs, label: tr("web:home.statsSongs") },
+        { value: stats.artists, label: tr("web:home.statsArtists") },
+        { value: stats.albums, label: tr("web:home.statsAlbums") },
+      ]}
+    />
+  );
+}
+
 const local = StyleSheet.create({
   row: { flexDirection: "row", marginHorizontal: space.lg, marginTop: space.xl },
   cell: { flex: 1, alignItems: "center", paddingVertical: space.sm, gap: 2 },
+  cellFirst: { paddingRight: space.lg, paddingVertical: space.sm, gap: 2 },
+  cellStart: { paddingHorizontal: space.lg, paddingVertical: space.sm, gap: 2 },
 });

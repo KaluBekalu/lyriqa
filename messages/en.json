@@ -163,12 +163,18 @@
   "artistPage": {
     "singer": "Singer",
     "choir": "Choir",
-    "singlesSub": "Singles",
-    "singlesTitle": "Singles"
+    "singlesSub": "No album",
+    "singlesTitle": "Singles",
+    "albumsTitle": "Albums",
+    "albumsSub": "Discography",
+    "openAlbum": "Open album"
   },
   "albumPage": {
     "label": "Album",
-    "suggestCorrection": "Suggest a correction"
+    "suggestCorrection": "Suggest a correction",
+    "tracksTitle": "Songs",
+    "tracksSub": "Tracklist",
+    "moreFrom": "More from {name}"
   },
   "categoriesPage": {
     "heading": "Themes",
@@ -703,5 +709,15 @@
     "submit": "{count, plural, one {Send album with # song} other {Send album with # songs}}",
     "anotherAlbum": "Add another album",
     "singleSong": "Add a single song"
+  },
+  "stats": {
+    "songs": "{count, plural, one {Song} other {Songs}}",
+    "albums": "{count, plural, one {Album} other {Albums}}",
+    "videos": "{count, plural, one {Video} other {Videos}}",
+    "length": "Length",
+    "songCount": "{count, plural, one {# song} other {# songs}}"
+  },
+  "trackList": {
+    "hasVideo": "Has a video"
   }
 }

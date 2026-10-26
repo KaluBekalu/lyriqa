@@ -29,7 +29,8 @@
     "subtitle": "A community mezmur lyrics library",
     "contribute": "Contribute",
     "about": "About",
-    "rights": "Rights"
+    "rights": "Rights",
+    "privacy": "Privacy"
   },
   "pager": {
     "prev": "Prev",
@@ -97,9 +98,7 @@
     "versePlaceholder": "Verse lines…",
     "chorusPlaceholder": "Chorus lines…",
     "sectionPlaceholder": "Section lines…",
-    "addVerse": "+ Add verse",
-    "addChorus": "+ Add chorus",
-    "addSection": "+ Add section…",
+    "addSection": "+ Add section",
     "customOption": "Other… · Custom",
     "sectionNamePlaceholder": "Section name",
     "sectionNameAria": "Section name"
@@ -164,12 +163,18 @@
   "artistPage": {
     "singer": "Singer",
     "choir": "Choir",
-    "singlesSub": "Singles",
-    "singlesTitle": "Singles"
+    "singlesSub": "No album",
+    "singlesTitle": "Singles",
+    "albumsTitle": "Albums",
+    "albumsSub": "Discography",
+    "openAlbum": "Open album"
   },
   "albumPage": {
     "label": "Album",
-    "suggestCorrection": "Suggest a correction"
+    "suggestCorrection": "Suggest a correction",
+    "tracksTitle": "Songs",
+    "tracksSub": "Tracklist",
+    "moreFrom": "More from {name}"
   },
   "categoriesPage": {
     "heading": "Themes",
@@ -210,6 +215,29 @@
     "collectionsEmpty": "Create collections from your favorites — for choir practice, programs…",
     "defaultSharedName": "Shared list"
   },
+  "privacyPage": {
+    "heading": "Privacy",
+    "updated": "Last updated {date}",
+    "intro": "Lyriqa is a free, community mezmur lyrics library. This page explains what data the Lyriqa website and the Lyriqa mobile app handle. The short version: there are no accounts, no advertising, and no analytics or tracking tools.",
+    "collectTitle": "What we do not collect",
+    "collectBody": "You do not need an account to use Lyriqa. We do not ask for your name, email, phone number, contacts, location, or photos, and we do not use advertising or analytics services in the app or on the website.",
+    "deviceTitle": "Data stored on your device",
+    "deviceBody": "The app keeps your favorites, recently viewed songs, display settings (language, theme, typeface, text size) and a cache of lyrics on your device so it works offline. This data never leaves your phone. Deleting the app removes it, and the app's Settings screen can clear the cache.",
+    "serverTitle": "What our servers see",
+    "serverBody": "When the app or website loads songs, your device sends a normal web request to our servers. Like any web server, ours briefly sees your IP address and basic request details. We use this only to serve the content and to limit abusive traffic; we do not build profiles from it or share it.",
+    "contributeTitle": "Contributions",
+    "contributeBody": "If you submit lyrics or a correction through the contribute form, we store what you type, including the optional name and email you choose to provide, so we can review the submission and follow up if needed. Your name may be shown as a credit if the lyrics are published. Email addresses are never published.",
+    "thirdPartyTitle": "Third parties",
+    "thirdPartyBody": "The app is built with Expo and may check Expo's update service for new versions of the app code; that check includes the app version and platform but no personal data. Links to YouTube or the share sheet open outside Lyriqa and are governed by those services' own policies.",
+    "childrenTitle": "Children",
+    "childrenBody": "Lyriqa does not knowingly collect personal information from anyone, including children. Since there are no accounts or tracking, the app can be used by any age.",
+    "changesTitle": "Changes",
+    "changesBody": "If this policy changes, we will update this page and the date above.",
+    "contactTitle": "Questions",
+    "contactBody": "For anything about privacy or your data, write to",
+    "rightsNote": "For copyright and lyrics ownership requests, see",
+    "rightsLink": "Rights"
+  },
   "aboutPage": {
     "heading": "About Lyriqa",
     "p1": "Lyriqa is a community archive of mezmur lyrics — built to make it easy to find, read, and share lyrics of songs sung in Amharic, Tigrinya, and Afaan Oromoo.",
@@ -219,16 +247,32 @@
     "p3": "Search works in both Ge'ez and Latin script — try \"እዩልኝ\" or \"eyulign\"."
   },
   "rightsPage": {
-    "heading": "Rights & Takedown",
-    "p1": "Lyriqa is a non-commercial community archive. The copyright of each song's lyrics belongs to its author/artist. We display lyrics that are in the public domain, have been licensed, or were contributed by the community.",
-    "ownerTitle": "Are you a rights holder?",
-    "ownerBody": "If you want your song removed from here — or conversely want to grant permission for it to appear — write to us:",
-    "ownerNote": "Takedown requests are honored within 48 hours. When you grant permission, your name will be credited on the song page.",
-    "englishNote": "Lyriqa is a non-commercial community archive. Lyrics are the copyright of their authors. If you are a rights holder and want your work removed (or want to grant permission for it to appear), email us — takedown requests are honored within 48 hours.",
-    "wikiCredit": "For transcribed lyrics, our source is the",
-    "wikiLink": "WikiMezmur",
-    "wikiCreditEnd": "community — we are grateful.",
-    "aboutLink": "About →"
+    "heading": "Copyright & Takedown Policy",
+    "updated": "Last updated {date}",
+    "intro": "Lyriqa is a non-commercial, community-maintained archive of mezmur lyrics. It is operated by Tibeb Labs for the purpose of preserving and sharing sacred songs for worship, study and reference. No lyrics are sold, and no advertising is shown.",
+    "ownershipTitle": "Ownership of lyrics",
+    "ownershipBody": "All lyrics remain the property of their respective authors, composers, performers and publishers. Lyriqa claims no copyright in any song text. We publish lyrics that are in the public domain, that have been contributed by their rights holders or with their permission, or that the community has transcribed in good faith for non-commercial use.",
+    "sourcesTitle": "Sources and credit",
+    "sourcesBody": "Where a source is known, it is credited on the song page. Many transcriptions originate with the",
+    "sourcesBodyEnd": " community, whose work we gratefully acknowledge.",
+    "removalTitle": "Requesting removal",
+    "removalBody": "If you are a rights holder, or are authorized to act for one, and believe a song on Lyriqa infringes your rights, send a removal request to",
+    "removalInclude": "Please include the following so we can act quickly:",
+    "removalItem_work": "Identification of the work you own (song title, artist, album or year if known).",
+    "removalItem_location": "The Lyriqa link(s) where the lyrics appear.",
+    "removalItem_ownership": "A statement that you are the rights holder or are authorized to act on their behalf.",
+    "removalItem_contact": "Your name and a way to reach you (email is sufficient).",
+    "removalItem_goodFaith": "A statement that the information in your request is accurate and made in good faith.",
+    "removalTimeline": "Valid requests are honored within 48 hours of receipt. We will confirm by email once the lyrics are taken down and will not republish them without your written consent.",
+    "permissionTitle": "Granting permission",
+    "permissionBody": "If you are a rights holder and would like your lyrics to appear on Lyriqa, or to remain here with your blessing, write to the same address. We will mark the song as published with permission and credit you on the song page in the form you prefer.",
+    "contributorsTitle": "Contributors",
+    "contributorsBody": "By submitting lyrics or corrections, contributors confirm that the text is in the public domain, that they hold the rights, or that they are transcribing a published work for non-commercial reference. Contributors grant Lyriqa a non-exclusive right to display and correct the submitted text. Submissions that misrepresent ownership are removed.",
+    "trademarkTitle": "Trademarks and other material",
+    "trademarkBody": "Artist and choir names, album titles and cover art belong to their owners and are used only to identify the works. The Lyriqa name, the ሊ mark and the site design are the property of Tibeb Labs.",
+    "privacyNote": "See also:",
+    "privacyLink": "Privacy",
+    "aboutLink": "About"
   },
   "notFound": {
     "heading": "Page not found",
@@ -296,18 +340,10 @@
     "modeAria": "What are you contributing?",
     "headingNewAlbum": "Contribute an album",
     "subtitleNewAlbum": "Share a whole album at once. Everything you submit will be reviewed by an admin before it goes live. No account needed.",
-    "albumFormHint": "Only album title, artist, and at least one track title are required. Lyrics are optional per track.",
-    "albumTitleFieldLabel": "Album title",
-    "artistFieldLabel": "Singer / Choir",
-    "tracksHeading": "Tracks",
-    "trackLabel": "Track {n}",
-    "trackNoLabel": "No.",
-    "trackTitleLabel": "Track title",
-    "trackLyricsLabel": "Lyrics (optional)",
-    "trackYoutubeLabel": "YouTube link (optional)",
-    "addTrack": "+ Add track",
-    "removeTrack": "Remove track",
-    "submitAlbum": "Submit album"
+    "singerPanelHeading": "Who you're adding to",
+    "addAnother": "Add another song",
+    "addAnotherBy": "Add another song by {name}",
+    "addAlbumInstead": "Add a whole album"
   },
   "admin": {
     "nav": {
@@ -349,7 +385,8 @@
       "searchPlaceholder": "Search by title…",
       "lyricsHidden": "Lyrics hidden",
       "newTitle": "New Song",
-      "editTitle": "Edit · {title}"
+      "editTitle": "Edit · {title}",
+      "newInAlbum": "New song in “{album}”"
     },
     "artists": {
       "heading": "Artists",
@@ -473,7 +510,8 @@
       "artistNotFound": "Artist not found.",
       "nameRequired": "Name and Latin name are required.",
       "artistHasSongs": "Artist has {count} songs — move or delete them first.",
-      "categoryNameRequired": "Ge'ez and Latin names are required."
+      "categoryNameRequired": "Ge'ez and Latin names are required.",
+      "saveAndNext": "Save and add next song"
     },
     "duplicates": {
       "songsTitle": "Possible duplicate songs",
@@ -533,7 +571,13 @@
       "mergeConfirmTitle": "Merge albums?",
       "mergeConfirmMessage": "All songs will move to the target album and this album will be deleted. This cannot be undone.",
       "mergeConfirm": "Yes, merge",
-      "noMergeTargets": "No other albums by this artist."
+      "noMergeTargets": "No other albums by this artist.",
+      "step1": "Album",
+      "step2": "Songs",
+      "createAndAddSongs": "Create album and add songs",
+      "addNewSong": "+ Add a new song",
+      "addExistingSong": "Move an existing song here",
+      "trackNoHint": "Typing a number that's taken swaps the two tracks."
     },
     "languages": {
       "proposedTitle": "New language proposed",
@@ -566,7 +610,10 @@
       "emptyLanguages": "No languages yet.",
       "deleteTitle": "Delete language?",
       "deleteMessage": "«{name}» will be removed. It has {count} songs — delete or reassign them first.",
-      "deleteConfirm": "Yes, delete"
+      "deleteConfirm": "Yes, delete",
+      "ethiopicLabel": "Ge'ez script",
+      "ethiopicHint": "Titles get a Ge'ez field plus a Latin one. Turn off for languages written in Latin letters, like Afaan Oromoo.",
+      "latinScriptBadge": "Latin script"
     }
   },
   "meta": {
@@ -582,8 +629,10 @@
     "favoritesDesc": "Saved songs and collections",
     "aboutTitle": "About",
     "aboutDesc": "About Lyriqa — community mezmur lyrics library",
-    "rightsTitle": "Rights",
-    "rightsDesc": "Rights requests and licensing",
+    "rightsTitle": "Copyright",
+    "rightsDesc": "Copyright, takedown requests and permissions",
+    "privacyTitle": "Privacy",
+    "privacyDesc": "How Lyriqa and the Lyriqa app handle your data",
     "contributeTitle": "Contribute",
     "contributeDesc": "Submit a song or suggest an edit",
     "notFoundTitle": "Page not found",
@@ -591,5 +640,84 @@
     "albumDesc": "Album \"{title}\" by {artist}",
     "artistDesc": "{name} — all songs and albums",
     "categoryDesc": "{count, plural, =0 {No songs yet} one {# song} other {# songs}} in the {name} theme ({group}) — mezmur lyrics on Lyriqa"
+  },
+  "songFields": {
+    "artist": "Singer / Choir",
+    "language": "Language",
+    "albumLanguage": "Language",
+    "newLanguageOption": "Other language…",
+    "newLanguage": "New language",
+    "newLanguagePlaceholder": "e.g. Gurage",
+    "title": "Title",
+    "titleGeez": "Title (Ge'ez)",
+    "titleLatin": "Title in Latin letters",
+    "titleLatinPlaceholder": "Optional, e.g. Eyulign",
+    "albumTitle": "Album title",
+    "albumTitleGeez": "Album title (Ge'ez)",
+    "year": "Year",
+    "trackNo": "Track",
+    "lyrics": "Lyrics",
+    "youtube": "YouTube link",
+    "invalidYoutube": "That doesn't look like a YouTube link.",
+    "trackSwap": "Track {n} is already “{title}”. Saving swaps them: “{title}” becomes track {m}.",
+    "trackInsert": "Track {n} is already “{title}”. Saving puts this song at {n} and moves {count, plural, one {that track} other {# tracks}} down one.",
+    "trackTakenTitle": "That track number is taken",
+    "trackConfirmTitle": "Reorder the album?",
+    "trackConfirmOk": "Yes, reorder",
+    "trackConfirmCancel": "Go back"
+  },
+  "picker": {
+    "typeAria": "Singer or choir",
+    "singer": "Singer",
+    "choir": "Choir",
+    "searchSinger": "Search singers by name, Ge'ez or Latin…",
+    "searchChoir": "Search choirs by name, Ge'ez or Latin…",
+    "startTyping": "Start typing a name.",
+    "noMatchCreate": "No one by that name yet.",
+    "noMatchAdmin": "Not found. Add them on the Artists page first.",
+    "foundInOtherTab": "“{name}” is listed under {tab}. Switch tabs to pick them.",
+    "createSinger": "+ Add “{name}” as a new singer",
+    "createChoir": "+ Add “{name}” as a new choir",
+    "newBadge": "New. Added when this is approved.",
+    "change": "Change",
+    "panelEmpty": "Pick a singer or choir to see who you're adding to.",
+    "panelNew": "Not in Lyriqa yet. They'll be added when an editor approves this.",
+    "loading": "Loading…",
+    "counts": "{songs, plural, one {# song} other {# songs}} · {albums, plural, one {# album} other {# albums}}",
+    "trackCount": "{count, plural, one {# track} other {# tracks}}",
+    "moreAlbums": "+ {count} more"
+  },
+  "albumWizard": {
+    "stepsAria": "Steps",
+    "step1": "Album",
+    "step2": "Songs",
+    "step1Hint": "Start with the album. Next you'll add its songs one at a time.",
+    "next": "Next: add songs →",
+    "albumLabel": "Album",
+    "editAlbum": "Edit",
+    "tracksHeading": "Songs ({count})",
+    "noTracksYet": "No songs yet. Fill in the first one below.",
+    "noLyrics": "no lyrics",
+    "editTrack": "Edit",
+    "removeTrack": "Remove “{title}”",
+    "newTrack": "Song {n}",
+    "editingTrack": "Editing “{title}”",
+    "saveAndNext": "Save and add next song",
+    "saveChanges": "Save changes",
+    "cancelEdit": "Cancel",
+    "currentIncluded": "The song in the editor goes in too.",
+    "submit": "{count, plural, one {Send album with # song} other {Send album with # songs}}",
+    "anotherAlbum": "Add another album",
+    "singleSong": "Add a single song"
+  },
+  "stats": {
+    "songs": "{count, plural, one {Song} other {Songs}}",
+    "albums": "{count, plural, one {Album} other {Albums}}",
+    "videos": "{count, plural, one {Video} other {Videos}}",
+    "length": "Length",
+    "songCount": "{count, plural, one {# song} other {# songs}}"
+  },
+  "trackList": {
+    "hasVideo": "Has a video"
   }
 }
