@@ -41,7 +41,7 @@ frame() {
 frame 1-reader-light "#f6efe0" "#241c12" "#6b5a43" "ግጥሙን በግዕዝ ፊደል ያንብቡ" "Lyrics in a typeface made for Ethiopic"
 frame 2-reader-dark  "#120d0a" "#f8f1e2" "#cdbfa6" "ለሌሊት የጨለማ ገጽታ" "Dark mode for evening worship"
 frame 3-search       "#f6efe0" "#241c12" "#6b5a43" "በርዕስ ወይም በስንኝ ይፈልጉ" "Search by title, artist, or a line you remember"
-frame 4-browse       "#f6efe0" "#241c12" "#6b5a43" "ከ3,000 በላይ መዝሙሮች" "Over 3,000 mezmur, 188 artists, 398 albums"
+frame 4-browse       "#f6efe0" "#241c12" "#6b5a43" "ከ3,000 በላይ መዝሙሮች" "Over 3,000 mezmur, 188 artists, 397 albums"
 frame 5-library      "#f6efe0" "#241c12" "#6b5a43" "የተመረጡ እና በቅርብ ያዩዋቸው" "Favorites and recents, readable offline"
 frame 6-settings     "#f6efe0" "#241c12" "#6b5a43" "ሦስት የፊደል ቅርጾች" "Three typefaces, Amharic or English interface"
 

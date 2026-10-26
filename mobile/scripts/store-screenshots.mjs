@@ -43,6 +43,24 @@ async function context(browser, { theme = "light", locale = "en" } = {}) {
     const res = await route.fetch();
     return route.fulfill({ response: res, headers: { ...res.headers(), ...cors } });
   });
+  // Home's "Recent Songs" (/songs?limit=10) is often one album that was just imported.
+  // For the store shot, show the newest song per artist instead, across two pages.
+  await ctx.route(/\/api\/v1\/songs\?limit=10$/, async (route) => {
+    const url = new URL(route.request().url());
+    const items = [];
+    let cursor = null;
+    for (let i = 0; i < 4 && items.length < 10; i++) {
+      url.searchParams.set("limit", "50");
+      if (cursor) url.searchParams.set("cursor", cursor);
+      const body = await (await route.fetch({ url: url.toString() })).json();
+      for (const song of body.data) {
+        if (items.length < 10 && !items.some((s) => s.artist.slug === song.artist.slug)) items.push(song);
+      }
+      cursor = body.meta?.nextCursor;
+      if (!cursor) break;
+    }
+    return route.fulfill({ json: { data: items, meta: {} }, headers: cors });
+  });
   await ctx.addInitScript(
     ([t, l]) => {
       localStorage.setItem(
