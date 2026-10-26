@@ -1,4 +1,6 @@
 /* eslint-disable import/no-named-as-default-member -- i18next's documented API is the default instance */
+import "./polyfills";
+
 import { getLocales } from "expo-localization";
 import i18n from "i18next";
 import ICU from "i18next-icu";
