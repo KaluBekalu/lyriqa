@@ -241,13 +241,18 @@ test("category groups: create, assign, move, remove", async ({ page }) => {
 test("contribute → admin approve → published", async ({ page }) => {
   // 1. Public submission
   await page.goto("/contribute");
-  await page.getByLabel(/የመዝሙሩ ርዕስ/).fill(TITLE);
+  // singer search: a name that isn't found is offered as a new singer
   await page.getByLabel(/ዘማሪ \/ መዘምራን/).fill(ARTIST);
+  await page.getByRole("option", { name: /እንደ አዲስ ዘማሪ ጨምር/ }).click();
+  // a Ge'ez-script language asks for the Ge'ez title (plus an optional Latin one)
+  await page.getByLabel(/^ቋንቋ/).selectOption({ label: "አማርኛ" });
+  await page.getByLabel(/ርዕስ \(ግዕዝ\)/).fill(TITLE);
   await page
     .getByPlaceholder(/የቁጥሩ መስመሮች/)
     .first()
     .fill("የመጀመሪያ መስመር\nሁለተኛ መስመር");
-  await page.getByRole("button", { name: "+ አዝማች ጨምር" }).click();
+  await page.getByRole("button", { name: /ክፍል ጨምር/ }).click();
+  await page.getByRole("menuitem", { name: /^አዝማች ·/ }).click();
   await page.getByPlaceholder(/የአዝማቹ መስመሮች/).fill("አዝማች መስመር");
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: /መዝሙሩን ላክ/ }).click();
