@@ -386,7 +386,23 @@
       "lyricsHidden": "ግጥም ተደብቋል",
       "newTitle": "አዲስ መዝሙር",
       "editTitle": "አርትዕ · {title}",
-      "newInAlbum": "አዲስ መዝሙር በ«{album}»"
+      "newInAlbum": "አዲስ መዝሙር በ«{album}»",
+      "colTitle": "ርዕስ",
+      "colArtist": "ዘማሪ",
+      "colAlbum": "አልበም",
+      "colLanguage": "ቋንቋ",
+      "colUpdated": "የተሻሻለ",
+      "filterLanguage": "ቋንቋ",
+      "filterLyrics": "ግጥም",
+      "lyricsShown": "የሚታይ",
+      "filterVideo": "ቪዲዮ",
+      "videoYes": "ቪዲዮ ያለው",
+      "videoNo": "ቪዲዮ የሌለው",
+      "filterAlbum": "አልበም",
+      "albumAny": "በአልበም ውስጥ",
+      "albumNone": "ነጠላ",
+      "hasVideo": "ቪዲዮ አለው",
+      "track": "#{n}"
     },
     "artists": {
       "heading": "ዘማርያን",
@@ -397,7 +413,16 @@
       "newTitle": "አዲስ ዘማሪ",
       "editTitle": "አርትዕ · {name}",
       "searchPlaceholder": "በስም ይፈልጉ (ግዕዝ ወይም ላቲን)…",
-      "albumCount": "{n} አልበም"
+      "albumCount": "{n} አልበም",
+      "colName": "ስም",
+      "colType": "ዓይነት",
+      "colSongs": "መዝሙሮች",
+      "colAlbums": "አልበሞች",
+      "colAdded": "የተጨመረ",
+      "filterType": "ዓይነት",
+      "filterSongs": "መዝሙሮች",
+      "songsNone": "መዝሙር የሌለው",
+      "songsSome": "መዝሙር ያለው"
     },
     "categories": {
       "heading": "ምድቦች",
@@ -579,7 +604,18 @@
       "createAndAddSongs": "አልበሙን ፍጠርና መዝሙሮች ጨምር",
       "addNewSong": "+ አዲስ መዝሙር ጨምር",
       "addExistingSong": "ያለ መዝሙር ወደዚህ አዛውር",
-      "trackNoHint": "የተያዘ ቁጥር ሲጽፉ ሁለቱ ትራኮች ቦታ ይቀያየራሉ።"
+      "trackNoHint": "የተያዘ ቁጥር ሲጽፉ ሁለቱ ትራኮች ቦታ ይቀያየራሉ።",
+      "colTitle": "አልበም",
+      "colArtist": "ዘማሪ",
+      "colYear": "ዓመት",
+      "colSongs": "መዝሙሮች",
+      "filterCover": "ሽፋን",
+      "coverYes": "ሽፋን ያለው",
+      "coverNo": "ሽፋን የሌለው",
+      "filterYear": "ዓመት",
+      "yearNone": "ዓመት የሌለው",
+      "filterSongs": "መዝሙሮች",
+      "songsNone": "ባዶ"
     },
     "languages": {
       "proposedTitle": "አዲስ ቋንቋ ቀርቧል",
@@ -619,12 +655,17 @@
     },
     "list": {
       "clear": "ፍለጋውን አጽዳ",
-      "showing": "ከ{total} {shown} ይታያሉ",
-      "showingMatches": "«{q}»ን ከሚመስሉ {total} {shown} ይታያሉ",
+      "range": "ከ{total} ውስጥ {from}–{to}",
+      "rangeMatches": "«{q}»ን ከሚመስሉ {total} ውስጥ {from}–{to}",
       "noMatch": "«{q}»ን የሚመስል የለም።",
+      "noMatchFilters": "በእነዚህ ማጣሪያዎች የሚገኝ የለም።",
       "empty": "እስካሁን ምንም የለም።",
-      "showMore": "ተጨማሪ {n} አሳይ",
-      "remaining": "{n} ገና አልታዩም"
+      "reset": "ፍለጋና ማጣሪያዎችን አጽዳ",
+      "all": "ሁሉም",
+      "prev": "ቀዳሚ",
+      "next": "ቀጣይ",
+      "pages": "ገጾች",
+      "perPage": "በገጽ"
     }
   },
   "meta": {

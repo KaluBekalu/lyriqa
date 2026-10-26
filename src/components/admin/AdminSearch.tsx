@@ -1,22 +1,25 @@
 "use client";
 
 import { useEffect, useRef, useState, useTransition } from "react";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 /**
  * Search-as-you-type box for the admin lists. Updates `?q=` after a short
- * pause (and drops `?show=`, so a new search starts from the first page).
+ * pause, keeping filters, sort and page size but going back to page 1.
  */
 export function AdminSearch({ initial, placeholder, clearLabel }: { initial: string; placeholder: string; clearLabel: string }) {
   const router = useRouter();
   const pathname = usePathname();
+  const params = useSearchParams();
   const [value, setValue] = useState(initial);
   const [pending, start] = useTransition();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   function go(q: string) {
-    const p = new URLSearchParams();
+    const p = new URLSearchParams(params);
+    p.delete("page");
     if (q.trim()) p.set("q", q.trim());
+    else p.delete("q");
     start(() => router.replace(p.size ? `${pathname}?${p}` : pathname, { scroll: false }));
   }
 
