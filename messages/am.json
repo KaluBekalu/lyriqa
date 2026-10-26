@@ -485,7 +485,7 @@
       "kindNewAlbum": "አዲስ አልበም",
       "tracks": "ትራኮች",
       "trackNoLyrics": "ግጥም የለም",
-      "willAddToExisting": "ይህ አርቲስት \"{title}\" የተሰኘ አልበም አስቀድሞ አለው። አዲሶቹ ትራኮች ወደ እሱ ይጨመራሉ።",
+      "willAddToExisting": "ይህ ዘማሪ \"{title}\" የተሰኘ አልበም አስቀድሞ አለው። አዲሶቹ ትራኮች ወደ እሱ ይጨመራሉ።",
       "willSkip": "የተዘለሉ (አስቀድሞ በአልበሙ ላይ ያሉ): {titles}",
       "kindAlbumCorrection": "የአልበም እርማት",
       "albumDeleted": "(አልበሙ ተሰርዟል)",
@@ -541,10 +541,10 @@
       "saveAndNext": "አስቀምጥና ቀጣዩን ጨምር"
     },
     "duplicates": {
-      "songsTitle": "ሊደገሙ የሚችሉ ዘፈኖች",
+      "songsTitle": "ሊደገሙ የሚችሉ መዝሙሮች",
       "albumsTitle": "ሊደገሙ የሚችሉ አልበሞች",
       "match": "{percent}% ተመሳሳይ",
-      "songCount": "{count, plural, one {# ዘፈን} other {# ዘፈኖች}}",
+      "songCount": "{count, plural, one {# መዝሙር} other {# መዝሙሮች}}",
       "edit": "አርም"
     },
     "review": {
@@ -560,12 +560,12 @@
       "albumCreate": "አዲስ አልበም \"{title}\" ፍጠር"
     },
     "albums": {
-      "titleRequired": "የአልበም ርዕስ እና አርቲስት ያስፈልጋሉ",
+      "titleRequired": "የአልበም ርዕስ እና ዘማሪ ያስፈልጋሉ",
       "notFound": "አልበሙ አልተገኘም",
-      "songNotFound": "ዘፈኑ አልተገኘም",
+      "songNotFound": "መዝሙሩ አልተገኘም",
       "mergeSame": "አልበምን ከራሱ ጋር ማዋሃድ አይቻልም",
-      "mergeArtistMismatch": "ለመዋሃድ አልበሞቹ የአንድ አርቲስት መሆን አለባቸው",
-      "addSongArtistMismatch": "ዘፈኑ እና አልበሙ የአንድ አርቲስት መሆን አለባቸው",
+      "mergeArtistMismatch": "ለመዋሃድ አልበሞቹ የአንድ ዘማሪ መሆን አለባቸው",
+      "addSongArtistMismatch": "መዝሙሩ እና አልበሙ የአንድ ዘማሪ መሆን አለባቸው",
       "invalidTrackNo": "የትራክ ቁጥር ትክክለኛ ቁጥር መሆን አለበት",
       "slugConflict": "ይህ ስሉግ ያለው አልበም አስቀድሞ አለ",
       "heading": "አልበሞች",
