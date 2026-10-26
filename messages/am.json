@@ -376,7 +376,7 @@
     "songs": {
       "heading": "መዝሙሮች",
       "addNew": "+ አዲስ መዝሙር",
-      "searchPlaceholder": "በርዕስ ፈልግ…",
+      "searchPlaceholder": "በርዕስ ይፈልጉ (ግዕዝ ወይም ላቲን)…",
       "lyricsHidden": "ግጥም ተደብቋል",
       "newTitle": "አዲስ መዝሙር",
       "editTitle": "አርትዕ · {title}",
@@ -389,7 +389,9 @@
       "typeSinger": "ዘማሪ",
       "songCount": "{n} መዝሙር",
       "newTitle": "አዲስ ዘማሪ",
-      "editTitle": "አርትዕ · {name}"
+      "editTitle": "አርትዕ · {name}",
+      "searchPlaceholder": "በስም ይፈልጉ (ግዕዝ ወይም ላቲን)…",
+      "albumCount": "{n} አልበም"
     },
     "categories": {
       "heading": "ምድቦች",
@@ -537,7 +539,7 @@
       "slugConflict": "ይህ ስሉግ ያለው አልበም አስቀድሞ አለ",
       "heading": "አልበሞች",
       "addNew": "+ አዲስ አልበም",
-      "searchPlaceholder": "በርዕስ ይፈልጉ…",
+      "searchPlaceholder": "በአልበም ወይም በዘማሪ ይፈልጉ…",
       "songCount": "{n} መዝሙሮች",
       "newTitle": "አዲስ አልበም",
       "editTitle": "አርትዕ · {title}",
@@ -608,6 +610,15 @@
       "ethiopicLabel": "የግዕዝ ፊደል",
       "ethiopicHint": "ርዕሶች የግዕዝና የላቲን መስክ ያገኛሉ። በላቲን ፊደል ለሚጻፉ ቋንቋዎች (ለምሳሌ አፋን ኦሮሞ) ያጥፉት።",
       "latinScriptBadge": "የላቲን ፊደል"
+    },
+    "list": {
+      "clear": "ፍለጋውን አጽዳ",
+      "showing": "ከ{total} {shown} ይታያሉ",
+      "showingMatches": "«{q}»ን ከሚመስሉ {total} {shown} ይታያሉ",
+      "noMatch": "«{q}»ን የሚመስል የለም።",
+      "empty": "እስካሁን ምንም የለም።",
+      "showMore": "ተጨማሪ {n} አሳይ",
+      "remaining": "{n} ገና አልታዩም"
     }
   },
   "meta": {

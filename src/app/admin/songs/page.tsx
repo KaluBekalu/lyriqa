@@ -1,73 +1,85 @@
 export const dynamic = "force-dynamic";
 
-import Link from "next/link";
 import { prisma } from "@/lib/db";
 import { getTranslations } from "next-intl/server";
+import type { Prisma } from "@/generated/prisma/client";
+import { normalizeForSearch } from "@/lib/translit";
+import { listParams } from "@/lib/adminList";
+import { AdminList, AdminRow } from "@/components/admin/AdminList";
 
 export const metadata = { title: "Admin · Songs" };
 
 export default async function AdminSongsPage({
   searchParams,
 }: PageProps<"/admin/songs">) {
-  const sp = await searchParams;
-  const q = typeof sp.q === "string" ? sp.q.trim() : "";
+  const { q, show } = listParams(await searchParams);
   const t = await getTranslations("admin.songs");
 
-  const songs = await prisma.song.findMany({
-    where: q
-      ? {
-          OR: [
-            { title: { contains: q } },
-            { titleLatin: { contains: q, mode: "insensitive" } },
-          ],
-        }
-      : undefined,
-    orderBy: { updatedAt: "desc" },
-    take: 100,
-    include: { artist: { select: { name: true } } },
-  });
+  // Same normalized text the public search uses, so "eyulign" finds እዩልኝ.
+  const norm = normalizeForSearch(q);
+  const where: Prisma.SongWhereInput | undefined = q
+    ? {
+        OR: [
+          { title: { contains: q } },
+          { titleLatin: { contains: q, mode: "insensitive" } },
+          ...(norm ? [{ searchText: { contains: norm } }] : []),
+        ],
+      }
+    : undefined;
+
+  const [total, songs] = await Promise.all([
+    prisma.song.count({ where }),
+    prisma.song.findMany({
+      where,
+      orderBy: { updatedAt: "desc" },
+      take: show,
+      include: {
+        artist: { select: { name: true } },
+        album: { select: { title: true } },
+        language: { select: { name: true } },
+      },
+    }),
+  ]);
 
   return (
-    <div>
-      <div className="flex items-baseline justify-between">
-        <h1 className="font-serif text-3xl font-bold">{t("heading")}</h1>
-        <Link
-          href="/admin/songs/new"
-          className="btn btn-primary"
+    <AdminList
+      heading={t("heading")}
+      addHref="/admin/songs/new"
+      addLabel={t("addNew")}
+      searchPlaceholder={t("searchPlaceholder")}
+      path="/admin/songs"
+      q={q}
+      show={show}
+      total={total}
+      shownCount={songs.length}
+    >
+      {songs.map((s) => (
+        <AdminRow
+          key={s.id}
+          href={`/admin/songs/${s.id}`}
+          meta={
+            <>
+              <span className="block text-ink/80">{s.artist.name}</span>
+              {s.album && <span className="block">{s.album.title}</span>}
+            </>
+          }
         >
-          {t("addNew")}
-        </Link>
-      </div>
-
-      <form className="mt-6 max-w-sm">
-        <input
-          type="search"
-          name="q"
-          defaultValue={q}
-          placeholder={t("searchPlaceholder")}
-          className="w-full border border-rule bg-white/60 px-3 py-2 text-sm focus:border-accent focus:outline-none"
-        />
-      </form>
-
-      <div className="mt-4 max-w-3xl">
-        {songs.map((s) => (
-          <Link
-            key={s.id}
-            href={`/admin/songs/${s.id}`}
-            className="flex items-baseline justify-between gap-4 border-b border-rule py-2.5 hover:text-accent"
-          >
-            <span className="font-serif">
-              {s.title}
-              {!s.lyricsVisible && (
-                <span className="ml-2 border border-ink/40 px-1.5 py-0.5 text-[0.65rem] text-muted">
-                  {t("lyricsHidden")}
-                </span>
-              )}
+          <span className="font-serif text-[1.05rem]">{s.title}</span>
+          {s.titleLatin && s.titleLatin !== s.title && (
+            <span className="ml-2 text-xs text-muted">{s.titleLatin}</span>
+          )}
+          <span className="ml-2 inline-flex gap-1.5 align-middle">
+            <span className="border border-ink/25 px-1.5 py-0.5 text-[0.6rem] leading-none text-muted">
+              {s.language.name}
             </span>
-            <span className="shrink-0 text-xs text-muted">{s.artist.name}</span>
-          </Link>
-        ))}
-      </div>
-    </div>
+            {!s.lyricsVisible && (
+              <span className="border border-gold px-1.5 py-0.5 text-[0.6rem] leading-none text-gold">
+                {t("lyricsHidden")}
+              </span>
+            )}
+          </span>
+        </AdminRow>
+      ))}
+    </AdminList>
   );
 }
