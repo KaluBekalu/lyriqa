@@ -25,6 +25,12 @@
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "ios": {
+        "appName": "Lyriqa",
+        "sku": "lyriqa-ios",
+        "language": "en-US"
+      }
+    }
   }
 }
