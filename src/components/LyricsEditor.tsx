@@ -156,16 +156,19 @@ export function LyricsEditor({
 
   return (
     <div>
-      {/* clear writing instructions */}
-      <div className="mb-4 border-l-2 border-gold bg-paper-deep/40 p-4 text-sm leading-6">
-        <p className="font-medium">{t("howToHeading")}</p>
-        <ul className="mt-1 list-inside list-disc text-muted">
+      {/* writing instructions, folded away until wanted */}
+      <details className="group mb-4 border-l-2 border-gold bg-paper-deep/40 text-sm leading-6">
+        <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2.5 font-medium [&::-webkit-details-marker]:hidden">
+          <span aria-hidden className="text-gold transition-transform group-open:rotate-90">▸</span>
+          {t("howToHeading")}
+        </summary>
+        <ul className="list-inside list-disc px-4 pb-4 text-muted">
           <li>{t("howTo1")}</li>
           <li>{t("howTo2")}</li>
           <li>{t("howTo3")}</li>
           <li>{t("howTo4")}</li>
         </ul>
-      </div>
+      </details>
 
       <input type="hidden" name={name} value={compiled} />
 
