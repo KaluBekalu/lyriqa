@@ -29,7 +29,8 @@
     "subtitle": "የመዝሙር ግጥሞች ቤተ መዝገብ · a community mezmur lyrics library",
     "contribute": "አበርክት / Contribute",
     "about": "ስለ እኛ / About",
-    "rights": "የመብት ጥያቄ / Rights"
+    "rights": "የመብት ጥያቄ / Rights",
+    "privacy": "ግላዊነት / Privacy"
   },
   "pager": {
     "prev": "ቀዳሚ",
@@ -97,9 +98,7 @@
     "versePlaceholder": "የቁጥሩ መስመሮች…",
     "chorusPlaceholder": "የአዝማቹ መስመሮች…",
     "sectionPlaceholder": "የክፍሉ መስመሮች…",
-    "addVerse": "+ ቁጥር ጨምር",
-    "addChorus": "+ አዝማች ጨምር",
-    "addSection": "+ ሌላ ክፍል…",
+    "addSection": "+ ክፍል ጨምር",
     "customOption": "ሌላ… · Custom",
     "sectionNamePlaceholder": "የክፍሉ ስም",
     "sectionNameAria": "የክፍሉ ስም"
@@ -165,11 +164,17 @@
     "singer": "ዘማሪ · Singer",
     "choir": "መዘምራን · Choir",
     "singlesSub": "Singles",
-    "singlesTitle": "ነጠላ መዝሙሮች"
+    "singlesTitle": "ነጠላ መዝሙሮች",
+    "albumsTitle": "አልበሞች",
+    "albumsSub": "Albums",
+    "openAlbum": "አልበሙን ክፈት"
   },
   "albumPage": {
     "label": "አልበም · Album",
-    "suggestCorrection": "እርማት ጠቁም"
+    "suggestCorrection": "እርማት ጠቁም",
+    "tracksTitle": "መዝሙሮች",
+    "tracksSub": "Tracklist",
+    "moreFrom": "ሌሎች የ{name} አልበሞች"
   },
   "categoriesPage": {
     "heading": "ምድቦች",
@@ -210,6 +215,29 @@
     "collectionsEmpty": "ከተወዳጆችዎ ዝርዝር ፍጠሩ — ለመዘምራን ልምምድ፣ ለፕሮግራም…",
     "defaultSharedName": "የተጋራ ዝርዝር"
   },
+  "privacyPage": {
+    "heading": "ግላዊነት · Privacy",
+    "updated": "መጨረሻ የተሻሻለው {date}",
+    "intro": "ሊሪቃ ነፃ የማኅበረሰብ የመዝሙር ግጥሞች ቤተ መዝገብ ነው። ይህ ገጽ የሊሪቃ ድረ-ገጽ እና የሊሪቃ መተግበሪያ ምን መረጃ እንደሚይዙ ያብራራል። በአጭሩ፦ መለያ (account) የለም፣ ማስታወቂያ የለም፣ የተጠቃሚ ክትትል ወይም analytics መሣሪያ የለም።",
+    "collectTitle": "የማንሰበስበው",
+    "collectBody": "ሊሪቃን ለመጠቀም መለያ መክፈት አያስፈልግም። ስምዎን፣ ኢሜይልዎን፣ ስልክ ቁጥርዎን፣ አድራሻ ደብተርዎን፣ ቦታዎን ወይም ፎቶዎን አንጠይቅም፤ በመተግበሪያውም ሆነ በድረ-ገጹ የማስታወቂያ ወይም የanalytics አገልግሎት አንጠቀምም።",
+    "deviceTitle": "በስልክዎ ላይ የሚቀመጥ መረጃ",
+    "deviceBody": "መተግበሪያው የተመረጡ መዝሙሮችዎን፣ በቅርብ ያዩዋቸውን መዝሙሮች፣ የማሳያ ቅንብሮችዎን (ቋንቋ፣ ገጽታ፣ የፊደል ቅርጽ፣ የፊደል መጠን) እና ያለ ኢንተርኔት እንዲሠራ የግጥሞች ቅጂ በስልክዎ ላይ ያስቀምጣል። ይህ መረጃ ከስልክዎ አይወጣም። መተግበሪያውን ሲያጠፉ ይጠፋል፤ ከቅንብሮች ገጽም ማጽዳት ይቻላል።",
+    "serverTitle": "አገልጋዮቻችን የሚያዩት",
+    "serverBody": "መተግበሪያው ወይም ድረ-ገጹ መዝሙር ሲጭን ስልክዎ ወደ አገልጋዮቻችን የተለመደ የድር ጥያቄ ይልካል። እንደማንኛውም የድር አገልጋይ፣ የእኛም የIP አድራሻዎን እና መሠረታዊ የጥያቄ መረጃ ለአጭር ጊዜ ያያል። ይህን የምንጠቀመው ይዘቱን ለማቅረብ እና አላግባብ ትራፊክን ለመገደብ ብቻ ነው፤ ከዚህ መገለጫ አንሠራም፣ ለሌላ አካል አናጋራም።",
+    "contributeTitle": "አስተዋጽዎ",
+    "contributeBody": "በአበርክት ቅጽ ግጥም ወይም እርማት ሲልኩ፣ የጻፉትን ከነአማራጭ ስምዎ እና ኢሜይልዎ ጋር እናስቀምጣለን፤ ይህም አስተዋጽዎውን ለመገምገም እና አስፈላጊ ከሆነ ለመጠየቅ ነው። ግጥሙ ከታተመ ስምዎ እንደ ምስጋና ሊታይ ይችላል። ኢሜይል አድራሻ በፍጹም አይታተምም።",
+    "thirdPartyTitle": "የሶስተኛ ወገን አገልግሎቶች",
+    "thirdPartyBody": "መተግበሪያው በExpo የተሠራ ነው፤ አዲስ የመተግበሪያ ኮድ እንዳለ የExpo የዝማኔ አገልግሎትን ሊያረጋግጥ ይችላል። ይህ ማረጋገጫ የመተግበሪያውን ስሪት እና መድረክ ብቻ ያካትታል፤ የግል መረጃ የለውም። ወደ YouTube የሚወስዱ አገናኞች እና የማጋራት መስኮት ከሊሪቃ ውጭ ይከፈታሉ፤ የእነዚያ አገልግሎቶች ፖሊሲ ይተገበርባቸዋል።",
+    "childrenTitle": "ሕፃናት",
+    "childrenBody": "ሊሪቃ ከማንም፣ ሕፃናትን ጨምሮ፣ የግል መረጃ አውቆ አይሰበስብም። መለያም ሆነ ክትትል ስለሌለ መተግበሪያው በማንኛውም ዕድሜ ሊጠቀም ይችላል።",
+    "changesTitle": "ለውጦች",
+    "changesBody": "ይህ ፖሊሲ ከተቀየረ ይህን ገጽ እና ከላይ ያለውን ቀን እናሻሽላለን።",
+    "contactTitle": "ጥያቄ አለዎት?",
+    "contactBody": "ስለ ግላዊነት ወይም ስለ መረጃዎ ማንኛውም ጥያቄ ካለዎት ይጻፉልን፦",
+    "rightsNote": "ስለ መብት እና የግጥም ባለቤትነት ጥያቄ፦",
+    "rightsLink": "የመብት ጥያቄ"
+  },
   "aboutPage": {
     "heading": "ስለ ሊሪቃ · About Lyriqa",
     "p1": "ሊሪቃ (Lyriqa) የመዝሙር ግጥሞች ቤተ መዝገብ ነው — በአማርኛ፣ በትግርኛ እና በአፋን ኦሮሞ የተዘመሩ መዝሙሮችን ግጥም በቀላሉ ለማግኘት፣ ለማንበብ እና ለማጋራት የተሠራ።",
@@ -219,16 +247,32 @@
     "p3": "ፍለጋው በግዕዝም በላቲንም ፊደል ይሠራል — \"እዩልኝ\" ወይም \"eyulign\" ብለው ይፈልጉ።"
   },
   "rightsPage": {
-    "heading": "የመብት ጥያቄ · Rights",
-    "p1": "ሊሪቃ (Lyriqa) ያለ ትርፍ የሚሠራ የማኅበረሰብ ማህደር ነው። የእያንዳንዱ መዝሙር ግጥም መብት የደራሲው/የዘማሪው ነው። ግጥሞችን የምናሳየው ከሕዝብ ቅርስ የሆኑትን፣ ፈቃድ የተገኘላቸውን ወይም በማኅበረሰብ አስተዋጽዎ የመጡትን ነው።",
-    "ownerTitle": "የመብት ባለቤት ነዎት?",
-    "ownerBody": "መዝሙርዎ እዚህ እንዳይታይ ከፈለጉ — ወይም በተቃራኒው እንዲታይ ፈቃድ መስጠት ከፈለጉ — ይጻፉልን፦",
-    "ownerNote": "የማስወገድ ጥያቄዎችን በ48 ሰዓት ውስጥ እንፈጽማለን። ፈቃድ ሲሰጡን ስምዎ በመዝሙሩ ገጽ ላይ በምስጋና ይጠቀሳል።",
-    "englishNote": "Lyriqa is a non-commercial community archive. Lyrics are the copyright of their authors. If you are a rights holder and want your work removed (or want to grant permission for it to appear), email us — takedown requests are honored within 48 hours.",
-    "wikiCredit": "ለተገለበጡ ግጥሞች ምንጫችን የ",
-    "wikiLink": "WikiMezmur",
-    "wikiCreditEnd": "ማኅበረሰብ ሥራ ነው — እናመሰግናለን።",
-    "aboutLink": "ስለ እኛ →"
+    "heading": "የቅጂ መብት እና የማስወገድ ፖሊሲ · Copyright",
+    "updated": "መጨረሻ የተሻሻለው {date}",
+    "intro": "ሊሪቃ ያለ ትርፍ የሚሠራ፣ በማኅበረሰብ የሚጠበቅ የመዝሙር ግጥሞች ማህደር ነው። በትበብ ላብስ (Tibeb Labs) የሚተዳደረው መንፈሳዊ መዝሙሮችን ለአምልኮ፣ ለጥናት እና ለማጣቀሻ ለመጠበቅ እና ለማጋራት ነው። ምንም ግጥም አይሸጥም፤ ማስታወቂያም አይታይም።",
+    "ownershipTitle": "የግጥሞች ባለቤትነት",
+    "ownershipBody": "ሁሉም ግጥሞች የየራሳቸው ደራሲዎች፣ አቀናባሪዎች፣ ዘማሪዎች እና አሳታሚዎች ንብረት ናቸው። ሊሪቃ በማንኛውም የመዝሙር ጽሑፍ ላይ የቅጂ መብት የለኝም ይላል። የምናትመው የሕዝብ ቅርስ የሆኑትን፣ በመብት ባለቤቶቻቸው ወይም በፈቃዳቸው የተበረከቱትን፣ ወይም ማኅበረሰቡ ለንግድ ላልሆነ አገልግሎት በቅን ልቦና የገለበጣቸውን ግጥሞች ነው።",
+    "sourcesTitle": "ምንጮች እና ምስጋና",
+    "sourcesBody": "ምንጩ በሚታወቅበት ጊዜ በመዝሙሩ ገጽ ላይ ይጠቀሳል። ብዙ ግልባጮች ከ",
+    "sourcesBodyEnd": " ማኅበረሰብ የመጡ ናቸው፤ ለሥራቸው እናመሰግናለን።",
+    "removalTitle": "የማስወገድ ጥያቄ",
+    "removalBody": "የመብት ባለቤት ከሆኑ፣ ወይም በባለቤቱ ስም እንዲሠሩ ሥልጣን ካለዎት፣ እና በሊሪቃ ላይ ያለ መዝሙር መብትዎን እንደሚጥስ ካመኑ፣ የማስወገድ ጥያቄዎን ወደዚህ ይላኩ፦",
+    "removalInclude": "በፍጥነት እንድንሠራ እባክዎ የሚከተሉትን ያካትቱ፦",
+    "removalItem_work": "የባለቤትነት ሥራው መለያ (የመዝሙሩ ርዕስ፣ ዘማሪ፣ አልበም ወይም ዓመት ከታወቀ)።",
+    "removalItem_location": "ግጥሙ የሚታይበት የሊሪቃ አገናኝ (ሊንክ)።",
+    "removalItem_ownership": "የመብት ባለቤት መሆንዎን ወይም በባለቤቱ ስም እንዲሠሩ ሥልጣን እንዳለዎት የሚገልጽ መግለጫ።",
+    "removalItem_contact": "ስምዎ እና የምንደርስበት መንገድ (ኢሜይል በቂ ነው)።",
+    "removalItem_goodFaith": "በጥያቄዎ ውስጥ ያለው መረጃ ትክክል እና በቅን ልቦና የቀረበ መሆኑን የሚገልጽ መግለጫ።",
+    "removalTimeline": "ትክክለኛ ጥያቄዎች ከደረሱን በ48 ሰዓት ውስጥ ይፈጸማሉ። ግጥሙ ሲወገድ በኢሜይል እናረጋግጥልዎታለን፤ ያለ የጽሑፍ ፈቃድዎ እንደገና አናትመውም።",
+    "permissionTitle": "ፈቃድ መስጠት",
+    "permissionBody": "የመብት ባለቤት ከሆኑ እና ግጥምዎ በሊሪቃ ላይ እንዲታይ ወይም በፈቃድዎ እንዲቆይ ከፈለጉ፣ ወደዚሁ አድራሻ ይጻፉልን። መዝሙሩን በፈቃድ እንደታተመ እንጠቁማለን፤ በመዝሙሩ ገጽ ላይም በመረጡት መልኩ ስምዎን እንጠቅሳለን።",
+    "contributorsTitle": "አበርካቾች",
+    "contributorsBody": "ግጥም ወይም እርማት የሚልኩ አበርካቾች ጽሑፉ የሕዝብ ቅርስ መሆኑን፣ መብቱ የእነርሱ መሆኑን፣ ወይም የታተመ ሥራን ለንግድ ላልሆነ ማጣቀሻ እየገለበጡ መሆኑን ያረጋግጣሉ። አበርካቾች የላኩትን ጽሑፍ የማሳየት እና የማረም ልዩ ያልሆነ መብት ለሊሪቃ ይሰጣሉ። ባለቤትነትን በተሳሳተ መንገድ የሚያቀርቡ አስተዋጽዎዎች ይወገዳሉ።",
+    "trademarkTitle": "የንግድ ምልክቶች እና ሌሎች ይዘቶች",
+    "trademarkBody": "የዘማሪ እና የመዘምራን ስሞች፣ የአልበም ርዕሶች እና የሽፋን ምስሎች የባለቤቶቻቸው ናቸው፤ ሥራዎቹን ለመለየት ብቻ ይጠቀማሉ። የሊሪቃ ስም፣ የ«ሊ» ምልክት እና የድረ-ገጹ ንድፍ የትበብ ላብስ ንብረት ናቸው።",
+    "privacyNote": "ተጨማሪ፦",
+    "privacyLink": "ግላዊነት",
+    "aboutLink": "ስለ እኛ"
   },
   "notFound": {
     "heading": "ገጹ አልተገኘም",
@@ -296,18 +340,10 @@
     "modeAria": "ምን እያበረከቱ ነው?",
     "headingNewAlbum": "አልበም አበርክት",
     "subtitleNewAlbum": "አንድ ሙሉ አልበም በአንድ ጊዜ ያካፍሉ። የላኩት ሁሉ በአስተዳዳሪ ተገምግሞ ከጸደቀ በኋላ ይታያል። መለያ መክፈት አያስፈልግም።",
-    "albumFormHint": "የአልበም ርዕስ፣ ዘማሪ እና ቢያንስ የአንድ ትራክ ርዕስ ብቻ ያስፈልጋሉ። ግጥም ለእያንዳንዱ ትራክ አማራጭ ነው።",
-    "albumTitleFieldLabel": "የአልበም ርዕስ",
-    "artistFieldLabel": "ዘማሪ / ኳየር",
-    "tracksHeading": "ትራኮች",
-    "trackLabel": "ትራክ {n}",
-    "trackNoLabel": "ቁ.",
-    "trackTitleLabel": "የትራክ ርዕስ",
-    "trackLyricsLabel": "ግጥም (አማራጭ)",
-    "trackYoutubeLabel": "የYouTube ሊንክ (አማራጭ)",
-    "addTrack": "+ ትራክ ጨምር",
-    "removeTrack": "ትራኩን አስወግድ",
-    "submitAlbum": "አልበም ላክ"
+    "singerPanelHeading": "ለማን እየጨመሩ ነው",
+    "addAnother": "ሌላ መዝሙር ጨምር",
+    "addAnotherBy": "ሌላ የ{name} መዝሙር ጨምር",
+    "addAlbumInstead": "ሙሉ አልበም ጨምር"
   },
   "admin": {
     "nav": {
@@ -349,7 +385,8 @@
       "searchPlaceholder": "በርዕስ ፈልግ…",
       "lyricsHidden": "ግጥም ተደብቋል",
       "newTitle": "አዲስ መዝሙር",
-      "editTitle": "አርትዕ · {title}"
+      "editTitle": "አርትዕ · {title}",
+      "newInAlbum": "አዲስ መዝሙር በ«{album}»"
     },
     "artists": {
       "heading": "ዘማርያን",
@@ -473,7 +510,8 @@
       "artistNotFound": "ዘማሪ አልተገኘም።",
       "nameRequired": "ስም እና Latin ስም ያስፈልጋሉ።",
       "artistHasSongs": "ዘማሪው {count} መዝሙር አለው — አስቀድሞ ያዛውሩ ወይም ይሰርዙ።",
-      "categoryNameRequired": "ስም (ግዕዝ) እና Latin ስም ያስፈልጋሉ።"
+      "categoryNameRequired": "ስም (ግዕዝ) እና Latin ስም ያስፈልጋሉ።",
+      "saveAndNext": "አስቀምጥና ቀጣዩን ጨምር"
     },
     "duplicates": {
       "songsTitle": "ሊደገሙ የሚችሉ ዘፈኖች",
@@ -533,7 +571,13 @@
       "mergeConfirmTitle": "አልበሞች ይዋሃዱ?",
       "mergeConfirmMessage": "ሁሉም መዝሙሮች ወደ ዒላማው አልበም ይዛወራሉ፤ ይህ አልበም ይሰረዛል። ይህ ሊቀለበስ አይችልም።",
       "mergeConfirm": "አዎ፣ አዋህድ",
-      "noMergeTargets": "ሌላ የዚህ ዘማሪ አልበም የለም።"
+      "noMergeTargets": "ሌላ የዚህ ዘማሪ አልበም የለም።",
+      "step1": "አልበም",
+      "step2": "መዝሙሮች",
+      "createAndAddSongs": "አልበሙን ፍጠርና መዝሙሮች ጨምር",
+      "addNewSong": "+ አዲስ መዝሙር ጨምር",
+      "addExistingSong": "ያለ መዝሙር ወደዚህ አዛውር",
+      "trackNoHint": "የተያዘ ቁጥር ሲጽፉ ሁለቱ ትራኮች ቦታ ይቀያየራሉ።"
     },
     "languages": {
       "proposedTitle": "አዲስ ቋንቋ ቀርቧል",
@@ -566,7 +610,10 @@
       "emptyLanguages": "ገና ቋንቋ የለም።",
       "deleteTitle": "ቋንቋው ይሰረዝ?",
       "deleteMessage": "«{name}» ይወገዳል። {count} መዝሙሮች አሉት — አስቀድሞ ያዛውሩ ወይም ይሰርዙ።",
-      "deleteConfirm": "አዎ፣ ሰርዝ"
+      "deleteConfirm": "አዎ፣ ሰርዝ",
+      "ethiopicLabel": "የግዕዝ ፊደል",
+      "ethiopicHint": "ርዕሶች የግዕዝና የላቲን መስክ ያገኛሉ። በላቲን ፊደል ለሚጻፉ ቋንቋዎች (ለምሳሌ አፋን ኦሮሞ) ያጥፉት።",
+      "latinScriptBadge": "የላቲን ፊደል"
     }
   },
   "meta": {
@@ -582,8 +629,10 @@
     "favoritesDesc": "የተቀመጡ መዝሙሮች እና ዝርዝሮች",
     "aboutTitle": "ስለ እኛ",
     "aboutDesc": "ስለ ሊሪቃ — የመዝሙር ግጥሞች ቤተ መዝገብ",
-    "rightsTitle": "የመብት ጥያቄ",
-    "rightsDesc": "የመብት ጥያቄ እና ፈቃድ",
+    "rightsTitle": "የቅጂ መብት",
+    "rightsDesc": "የቅጂ መብት፣ የማስወገድ ጥያቄ እና ፈቃድ",
+    "privacyTitle": "ግላዊነት",
+    "privacyDesc": "ሊሪቃ እና የሊሪቃ መተግበሪያ መረጃዎን እንዴት እንደሚይዙ",
     "contributeTitle": "አበርክት",
     "contributeDesc": "መዝሙር ያበርክቱ ወይም እርማት ይጠቁሙ",
     "notFoundTitle": "ገጹ አልተገኘም",
@@ -591,5 +640,84 @@
     "albumDesc": "የ{artist} \"{title}\" አልበም",
     "artistDesc": "{name} — ሁሉም መዝሙሮች እና አልበሞች",
     "categoryDesc": "በ{name} ምድብ ({group}) {count, plural, =0 {እስካሁን መዝሙር የለም} one {# መዝሙር} other {# መዝሙሮች}} — የመዝሙር ግጥሞች በሊሪቃ"
+  },
+  "songFields": {
+    "artist": "ዘማሪ / መዘምራን",
+    "language": "ቋንቋ",
+    "albumLanguage": "ቋንቋ",
+    "newLanguageOption": "ሌላ ቋንቋ… · Other",
+    "newLanguage": "አዲስ ቋንቋ",
+    "newLanguagePlaceholder": "ለምሳሌ፦ ጉራጊኛ",
+    "title": "ርዕስ",
+    "titleGeez": "ርዕስ (ግዕዝ)",
+    "titleLatin": "ርዕስ በላቲን ፊደል",
+    "titleLatinPlaceholder": "አማራጭ፣ ለምሳሌ Eyulign",
+    "albumTitle": "የአልበም ርዕስ",
+    "albumTitleGeez": "የአልበም ርዕስ (ግዕዝ)",
+    "year": "ዓመት",
+    "trackNo": "ቁ.",
+    "lyrics": "ግጥም",
+    "youtube": "የዩቲዩብ አገናኝ",
+    "invalidYoutube": "ይህ የዩቲዩብ አገናኝ አይመስልም።",
+    "trackSwap": "ቁጥር {n} አሁን «{title}» ነው። ሲያስቀምጡ ቦታ ይቀያየራሉ፤ «{title}» ቁጥር {m} ይሆናል።",
+    "trackInsert": "ቁጥር {n} አሁን «{title}» ነው። ሲያስቀምጡ ይህ መዝሙር {n} ላይ ይገባል፤ {count, plural, one {ያ ትራክ} other {# ትራኮች}} አንድ ወደ ታች ይወርዳሉ።",
+    "trackTakenTitle": "ይህ የትራክ ቁጥር ተይዟል",
+    "trackConfirmTitle": "የአልበሙ ቅደም ተከተል ይቀየር?",
+    "trackConfirmOk": "አዎ፣ ቀይር",
+    "trackConfirmCancel": "ተመለስ"
+  },
+  "picker": {
+    "typeAria": "ዘማሪ ወይም መዘምራን",
+    "singer": "ዘማሪ",
+    "choir": "መዘምራን",
+    "searchSinger": "ዘማሪ በስም ይፈልጉ (ግዕዝ ወይም ላቲን)…",
+    "searchChoir": "መዘምራን በስም ይፈልጉ (ግዕዝ ወይም ላቲን)…",
+    "startTyping": "ስም መጻፍ ይጀምሩ።",
+    "noMatchCreate": "በዚህ ስም እስካሁን የለም።",
+    "noMatchAdmin": "አልተገኘም። መጀመሪያ በዘማሪዎች ገጽ ላይ ይጨምሩ።",
+    "foundInOtherTab": "«{name}» በ{tab} ስር ተመዝግቧል። ለመምረጥ ትሩን ይቀይሩ።",
+    "createSinger": "+ «{name}» እንደ አዲስ ዘማሪ ጨምር",
+    "createChoir": "+ «{name}» እንደ አዲስ መዘምራን ጨምር",
+    "newBadge": "አዲስ። ሲጸድቅ ይጨመራል።",
+    "change": "ቀይር",
+    "panelEmpty": "ለማን እንደሚጨምሩ ለማየት ዘማሪ ወይም መዘምራን ይምረጡ።",
+    "panelNew": "እስካሁን ሊሪቃ ላይ የለም። አርታኢ ሲያጸድቀው ይጨመራል።",
+    "loading": "በመጫን ላይ…",
+    "counts": "{songs, plural, other {# መዝሙር}} · {albums, plural, other {# አልበም}}",
+    "trackCount": "{count, plural, other {# ትራክ}}",
+    "moreAlbums": "+ ሌሎች {count}"
+  },
+  "albumWizard": {
+    "stepsAria": "ደረጃዎች",
+    "step1": "አልበም",
+    "step2": "መዝሙሮች",
+    "step1Hint": "በአልበሙ ይጀምሩ። ቀጥሎ መዝሙሮቹን አንድ በአንድ ይጨምራሉ።",
+    "next": "ቀጣይ፦ መዝሙሮች ጨምር →",
+    "albumLabel": "አልበም",
+    "editAlbum": "አስተካክል",
+    "tracksHeading": "መዝሙሮች ({count})",
+    "noTracksYet": "እስካሁን መዝሙር የለም። የመጀመሪያውን ከታች ይሙሉ።",
+    "noLyrics": "ግጥም የለውም",
+    "editTrack": "አስተካክል",
+    "removeTrack": "«{title}» አስወግድ",
+    "newTrack": "መዝሙር {n}",
+    "editingTrack": "«{title}» በማስተካከል ላይ",
+    "saveAndNext": "አስቀምጥና ቀጣዩን ጨምር",
+    "saveChanges": "ለውጡን አስቀምጥ",
+    "cancelEdit": "ተው",
+    "currentIncluded": "በአርታኢው ያለው መዝሙርም አብሮ ይላካል።",
+    "submit": "{count, plural, other {አልበሙን ከ# መዝሙር ጋር ላክ}}",
+    "anotherAlbum": "ሌላ አልበም ጨምር",
+    "singleSong": "ነጠላ መዝሙር ጨምር"
+  },
+  "stats": {
+    "songs": "{count, plural, one {መዝሙር} other {መዝሙሮች}}",
+    "albums": "{count, plural, one {አልበም} other {አልበሞች}}",
+    "videos": "{count, plural, one {ቪዲዮ} other {ቪዲዮዎች}}",
+    "length": "ርዝመት",
+    "songCount": "{count, plural, other {# መዝሙር}}"
+  },
+  "trackList": {
+    "hasVideo": "ቪዲዮ አለው"
   }
 }

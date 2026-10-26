@@ -1,8 +1,3 @@
-import { useLocalSearchParams } from "expo-router";
+import { AlbumScreen } from "@/screens/AlbumScreen";
 
-import { Screen } from "@/components/Screen";
-
-export default function AlbumScreen() {
-  const { slug } = useLocalSearchParams<{ slug: string }>();
-  return <Screen title={slug} testID="album-screen" />;
-}
+export default AlbumScreen;

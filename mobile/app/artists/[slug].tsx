@@ -1,8 +1,3 @@
-import { useLocalSearchParams } from "expo-router";
+import { ArtistScreen } from "@/screens/ArtistScreen";
 
-import { Screen } from "@/components/Screen";
-
-export default function ArtistScreen() {
-  const { slug } = useLocalSearchParams<{ slug: string }>();
-  return <Screen title={slug} testID="artist-screen" />;
-}
+export default ArtistScreen;
