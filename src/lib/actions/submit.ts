@@ -28,6 +28,21 @@ async function submitRateLimited(): Promise<boolean> {
   return !rateLimit(ip, "submit").ok;
 }
 
+/** The picker posts an artist id for an existing singer; store its slug (stable
+ * across renames of the display name) plus the type chosen for a new one. */
+async function artistRef(formData: FormData) {
+  const id = String(formData.get("artistId") ?? "").trim();
+  const found = id
+    ? await prisma.artist.findUnique({ where: { id }, select: { slug: true, name: true } })
+    : null;
+  const type = formData.get("artistType") === "CHOIR" ? ("CHOIR" as const) : ("SINGER" as const);
+  return {
+    artistSlug: found?.slug ?? null,
+    artistNameOverride: found?.name ?? null,
+    artistType: type,
+  };
+}
+
 export type SubmitState =
   | { status: "idle" }
   | { status: "ok" }
@@ -54,6 +69,7 @@ export async function submitContribution(
     website: String(formData.get("website") ?? ""),
   };
   const songSlug = String(formData.get("songSlug") ?? "");
+  const titleLatin = String(formData.get("titleLatin") ?? "").trim() || null;
 
   if (await submitRateLimited()) {
     return {
@@ -61,6 +77,8 @@ export async function submitContribution(
       errors: { form: t("errors.rateLimited") },
     };
   }
+  const ref = await artistRef(formData);
+  if (ref.artistNameOverride) f.artistName = ref.artistNameOverride;
 
   const approvedLanguages = await getApprovedLanguages();
   const approvedCodes = approvedLanguages.map((l) => l.code);
@@ -92,7 +110,10 @@ export async function submitContribution(
       contributorEmail: f.contributorEmail?.trim() || null,
       payload: {
         title: f.title.trim(),
+        titleLatin,
         artistName: f.artistName.trim(),
+        artistSlug: ref.artistSlug,
+        artistType: ref.artistType,
         albumTitle: f.albumTitle?.trim() || null,
         language: f.language,
         newLanguage: f.language === "__new__" ? f.newLanguage?.trim() || null : null,
@@ -184,6 +205,7 @@ export async function submitAlbumContribution(
   const sorted = [...indices].sort((a, b) => a - b).slice(0, 100);
   const rawTracks = sorted.map((i) => ({
     title: str(`tracks[${i}][title]`),
+    titleLatin: str(`tracks[${i}][titleLatin]`),
     trackNo: str(`tracks[${i}][trackNo]`),
     body: str(`tracks[${i}][body]`),
     youtubeUrl: str(`tracks[${i}][youtubeUrl]`),
@@ -207,6 +229,8 @@ export async function submitAlbumContribution(
     return { status: "error", errors: { form: t("errors.rateLimited") } };
   }
 
+  const ref = await artistRef(formData);
+  if (ref.artistNameOverride) f.artistName = ref.artistNameOverride;
   const approvedCodes = (await getApprovedLanguages()).map((l) => l.code);
   const result = validateAlbumSubmission(f, approvedCodes);
   if (!result.ok) {
@@ -220,12 +244,16 @@ export async function submitAlbumContribution(
   const yearStr = f.year.trim();
   const payload: NewAlbumPayload = {
     albumTitle: f.albumTitle.trim(),
+    albumTitleLatin: str("albumTitleLatin").trim() || null,
     artistName: f.artistName.trim(),
+    artistSlug: ref.artistSlug,
+    artistType: ref.artistType,
     year: yearStr ? Number(yearStr) : null,
     language: f.language,
     newLanguage: f.language === "__new__" ? f.newLanguage.trim() || null : null,
     tracks: rawTracks.map((tr) => ({
       title: tr.title.trim(),
+      titleLatin: tr.titleLatin.trim() || null,
       trackNo: parseTrackNo(tr.trackNo),
       body: tr.body.trim(),
       youtubeUrl: tr.youtubeUrl.trim() || null,

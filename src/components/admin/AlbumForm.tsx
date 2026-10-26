@@ -6,6 +6,9 @@ import { useTranslations } from "next-intl";
 import { upsertAlbum, deleteAlbum, mergeAlbums } from "@/lib/actions/albums";
 import type { CrudResult } from "@/lib/actions/crud";
 import { ConfirmDialog } from "@/components/ConfirmDialog";
+import { AlbumHeadFields, type AlbumHead } from "@/components/AlbumHeadFields";
+import type { LanguageOption } from "@/components/SongFields";
+import type { PickerArtist } from "@/lib/artistMatch";
 
 const inputCls =
   "w-full border border-rule bg-white/60 px-3 py-2 text-sm focus:border-accent focus:outline-none";
@@ -14,6 +17,8 @@ const labelCls = "mb-1 block text-sm font-medium";
 export function AlbumForm({
   album,
   artists,
+  languages,
+  languageId,
   mergeTargets = [],
 }: {
   album: {
@@ -25,7 +30,10 @@ export function AlbumForm({
     coverUrl?: string | null;
     artistId?: string;
   };
-  artists: { id: string; name: string; nameLatin: string }[];
+  artists: PickerArtist[];
+  languages: LanguageOption[];
+  /** The album's language (from its songs); decides the title fields. */
+  languageId?: string | null;
   mergeTargets?: { id: string; title: string }[];
 }) {
   const router = useRouter();
@@ -36,11 +44,22 @@ export function AlbumForm({
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [mergeId, setMergeId] = useState("");
   const [confirmingMerge, setConfirmingMerge] = useState(false);
+  const initialArtist = artists.find((a) => a.id === album.artistId);
+  const [head, setHead] = useState<AlbumHead>({
+    artist: initialArtist ? { kind: "existing", artist: initialArtist } : null,
+    language: languageId ?? languages[0]?.value ?? "",
+    newLanguage: "",
+    title: album.title ?? "",
+    titleLatin: album.titleLatin ?? "",
+    year: album.year != null ? String(album.year) : "",
+  });
 
   function submit(formData: FormData) {
     start(async () => {
       const res: CrudResult = await upsertAlbum(formData);
       if (res.error) setError(res.error);
+      // a new album goes straight on to step 2: its songs
+      else if (!album.id && res.id) router.push(`/admin/albums/${res.id}?lang=${head.language}`);
       else router.push("/admin/albums");
     });
   }
@@ -60,42 +79,16 @@ export function AlbumForm({
             <input value={album.slug} readOnly className={`${inputCls} text-muted`} />
           </div>
         )}
-        <div className="grid gap-5 sm:grid-cols-2">
-          <div>
-            <label className={labelCls}>{t("fieldTitle")}</label>
-            <input name="title" defaultValue={album.title} className={inputCls} />
-          </div>
-          <div>
-            <label className={labelCls}>{t("fieldTitleLatin")}</label>
-            <input name="titleLatin" defaultValue={album.titleLatin ?? ""} className={inputCls} />
-          </div>
-        </div>
+        <AlbumHeadFields
+          value={head}
+          onChange={(p) => setHead((h) => ({ ...h, ...p }))}
+          artists={artists}
+          languages={languages}
+          languageField="languageId"
+        />
         <div>
-          <label className={labelCls}>{t("fieldArtist")}</label>
-          <select name="artistId" defaultValue={album.artistId ?? ""} className={inputCls}>
-            <option value="">{t("selectArtist")}</option>
-            {artists.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name} ({a.nameLatin})
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="grid gap-5 sm:grid-cols-2">
-          <div>
-            <label className={labelCls}>{t("fieldYear")}</label>
-            <input
-              name="year"
-              type="number"
-              step={1}
-              defaultValue={album.year ?? ""}
-              className={inputCls}
-            />
-          </div>
-          <div>
-            <label className={labelCls}>{t("fieldCover")}</label>
-            <input name="coverUrl" defaultValue={album.coverUrl ?? ""} className={inputCls} />
-          </div>
+          <label className={labelCls}>{t("fieldCover")}</label>
+          <input name="coverUrl" defaultValue={album.coverUrl ?? ""} className={inputCls} />
         </div>
         <div className="flex gap-3">
           <button
@@ -103,7 +96,7 @@ export function AlbumForm({
             disabled={pending}
             className="btn btn-primary px-6 py-2.5 disabled:opacity-50"
           >
-            {pending ? tf("saving") : tf("save")}
+            {pending ? tf("saving") : album.id ? tf("save") : t("createAndAddSongs")}
           </button>
           {album.id && (
             <button

@@ -98,9 +98,7 @@
     "versePlaceholder": "Verse lines…",
     "chorusPlaceholder": "Chorus lines…",
     "sectionPlaceholder": "Section lines…",
-    "addVerse": "+ Add verse",
-    "addChorus": "+ Add chorus",
-    "addSection": "+ Add section…",
+    "addSection": "+ Add section",
     "customOption": "Other… · Custom",
     "sectionNamePlaceholder": "Section name",
     "sectionNameAria": "Section name"
@@ -336,18 +334,10 @@
     "modeAria": "What are you contributing?",
     "headingNewAlbum": "Contribute an album",
     "subtitleNewAlbum": "Share a whole album at once. Everything you submit will be reviewed by an admin before it goes live. No account needed.",
-    "albumFormHint": "Only album title, artist, and at least one track title are required. Lyrics are optional per track.",
-    "albumTitleFieldLabel": "Album title",
-    "artistFieldLabel": "Singer / Choir",
-    "tracksHeading": "Tracks",
-    "trackLabel": "Track {n}",
-    "trackNoLabel": "No.",
-    "trackTitleLabel": "Track title",
-    "trackLyricsLabel": "Lyrics (optional)",
-    "trackYoutubeLabel": "YouTube link (optional)",
-    "addTrack": "+ Add track",
-    "removeTrack": "Remove track",
-    "submitAlbum": "Submit album"
+    "singerPanelHeading": "Who you're adding to",
+    "addAnother": "Add another song",
+    "addAnotherBy": "Add another song by {name}",
+    "addAlbumInstead": "Add a whole album"
   },
   "admin": {
     "nav": {
@@ -389,7 +379,8 @@
       "searchPlaceholder": "Search by title…",
       "lyricsHidden": "Lyrics hidden",
       "newTitle": "New Song",
-      "editTitle": "Edit · {title}"
+      "editTitle": "Edit · {title}",
+      "newInAlbum": "New song in “{album}”"
     },
     "artists": {
       "heading": "Artists",
@@ -513,7 +504,8 @@
       "artistNotFound": "Artist not found.",
       "nameRequired": "Name and Latin name are required.",
       "artistHasSongs": "Artist has {count} songs — move or delete them first.",
-      "categoryNameRequired": "Ge'ez and Latin names are required."
+      "categoryNameRequired": "Ge'ez and Latin names are required.",
+      "saveAndNext": "Save and add next song"
     },
     "duplicates": {
       "songsTitle": "Possible duplicate songs",
@@ -573,7 +565,13 @@
       "mergeConfirmTitle": "Merge albums?",
       "mergeConfirmMessage": "All songs will move to the target album and this album will be deleted. This cannot be undone.",
       "mergeConfirm": "Yes, merge",
-      "noMergeTargets": "No other albums by this artist."
+      "noMergeTargets": "No other albums by this artist.",
+      "step1": "Album",
+      "step2": "Songs",
+      "createAndAddSongs": "Create album and add songs",
+      "addNewSong": "+ Add a new song",
+      "addExistingSong": "Move an existing song here",
+      "trackNoHint": "Typing a number that's taken swaps the two tracks."
     },
     "languages": {
       "proposedTitle": "New language proposed",
@@ -606,7 +604,10 @@
       "emptyLanguages": "No languages yet.",
       "deleteTitle": "Delete language?",
       "deleteMessage": "«{name}» will be removed. It has {count} songs — delete or reassign them first.",
-      "deleteConfirm": "Yes, delete"
+      "deleteConfirm": "Yes, delete",
+      "ethiopicLabel": "Ge'ez script",
+      "ethiopicHint": "Titles get a Ge'ez field plus a Latin one. Turn off for languages written in Latin letters, like Afaan Oromoo.",
+      "latinScriptBadge": "Latin script"
     }
   },
   "meta": {
@@ -633,5 +634,74 @@
     "albumDesc": "Album \"{title}\" by {artist}",
     "artistDesc": "{name} — all songs and albums",
     "categoryDesc": "{count, plural, =0 {No songs yet} one {# song} other {# songs}} in the {name} theme ({group}) — mezmur lyrics on Lyriqa"
+  },
+  "songFields": {
+    "artist": "Singer / Choir",
+    "language": "Language",
+    "albumLanguage": "Language",
+    "newLanguageOption": "Other language…",
+    "newLanguage": "New language",
+    "newLanguagePlaceholder": "e.g. Gurage",
+    "title": "Title",
+    "titleGeez": "Title (Ge'ez)",
+    "titleLatin": "Title in Latin letters",
+    "titleLatinPlaceholder": "Optional, e.g. Eyulign",
+    "albumTitle": "Album title",
+    "albumTitleGeez": "Album title (Ge'ez)",
+    "year": "Year",
+    "trackNo": "Track",
+    "lyrics": "Lyrics",
+    "youtube": "YouTube link",
+    "invalidYoutube": "That doesn't look like a YouTube link.",
+    "trackSwap": "Track {n} is already “{title}”. Saving swaps them: “{title}” becomes track {m}.",
+    "trackInsert": "Track {n} is already “{title}”. Saving puts this song at {n} and moves {count, plural, one {that track} other {# tracks}} down one.",
+    "trackTakenTitle": "That track number is taken",
+    "trackConfirmTitle": "Reorder the album?",
+    "trackConfirmOk": "Yes, reorder",
+    "trackConfirmCancel": "Go back"
+  },
+  "picker": {
+    "typeAria": "Singer or choir",
+    "singer": "Singer",
+    "choir": "Choir",
+    "searchSinger": "Search singers by name, Ge'ez or Latin…",
+    "searchChoir": "Search choirs by name, Ge'ez or Latin…",
+    "startTyping": "Start typing a name.",
+    "noMatchCreate": "No one by that name yet.",
+    "noMatchAdmin": "Not found. Add them on the Artists page first.",
+    "foundInOtherTab": "“{name}” is listed under {tab}. Switch tabs to pick them.",
+    "createSinger": "+ Add “{name}” as a new singer",
+    "createChoir": "+ Add “{name}” as a new choir",
+    "newBadge": "New. Added when this is approved.",
+    "change": "Change",
+    "panelEmpty": "Pick a singer or choir to see who you're adding to.",
+    "panelNew": "Not in Lyriqa yet. They'll be added when an editor approves this.",
+    "loading": "Loading…",
+    "counts": "{songs, plural, one {# song} other {# songs}} · {albums, plural, one {# album} other {# albums}}",
+    "trackCount": "{count, plural, one {# track} other {# tracks}}",
+    "moreAlbums": "+ {count} more"
+  },
+  "albumWizard": {
+    "stepsAria": "Steps",
+    "step1": "Album",
+    "step2": "Songs",
+    "step1Hint": "Start with the album. Next you'll add its songs one at a time.",
+    "next": "Next: add songs →",
+    "albumLabel": "Album",
+    "editAlbum": "Edit",
+    "tracksHeading": "Songs ({count})",
+    "noTracksYet": "No songs yet. Fill in the first one below.",
+    "noLyrics": "no lyrics",
+    "editTrack": "Edit",
+    "removeTrack": "Remove “{title}”",
+    "newTrack": "Song {n}",
+    "editingTrack": "Editing “{title}”",
+    "saveAndNext": "Save and add next song",
+    "saveChanges": "Save changes",
+    "cancelEdit": "Cancel",
+    "currentIncluded": "The song in the editor goes in too.",
+    "submit": "{count, plural, one {Send album with # song} other {Send album with # songs}}",
+    "anotherAlbum": "Add another album",
+    "singleSong": "Add a single song"
   }
 }

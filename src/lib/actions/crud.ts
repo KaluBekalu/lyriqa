@@ -6,10 +6,11 @@ import { requireAdmin } from "@/lib/auth";
 import { buildSearchText } from "@/lib/translit";
 import { slugify, uniqueSlug } from "@/lib/review";
 import { stripSectionHeaders } from "@/lib/lyrics";
+import { makeRoomForTrack } from "@/lib/albums";
 import { getTranslations } from "next-intl/server";
 import type { ArtistType } from "@/generated/prisma/enums";
 
-export type CrudResult = { ok?: boolean; error?: string };
+export type CrudResult = { ok?: boolean; error?: string; id?: string };
 
 export async function upsertSong(formData: FormData): Promise<CrudResult> {
   await requireAdmin();
@@ -40,18 +41,36 @@ export async function upsertSong(formData: FormData): Promise<CrudResult> {
     return { error: t("artistNotFound") };
   }
 
+  if (trackNo !== null && (!Number.isInteger(trackNo) || trackNo < 1)) {
+    const t = await getTranslations("admin.albums");
+    return { error: t("invalidTrackNo") };
+  }
+  if (albumId) {
+    const album = await prisma.album.findUnique({ where: { id: albumId }, select: { artistId: true } });
+    if (!album || album.artistId !== artistId) {
+      const t = await getTranslations("admin.albums");
+      return { error: t("addSongArtistMismatch") };
+    }
+  }
+
   const searchText = buildSearchText(title, titleLatin, artist.name, artist.nameLatin, stripSectionHeaders(body));
   const data = { title, titleLatin, body, languageId, youtubeUrl, artistId, albumId, trackNo, lyricsVisible, searchText };
 
   if (id) {
-    await prisma.song.update({ where: { id }, data });
+    await prisma.$transaction(async (tx) => {
+      if (albumId) await makeRoomForTrack(tx, albumId, id, trackNo);
+      await tx.song.update({ where: { id }, data });
+    });
   } else {
     const base = slugify(titleLatin ?? title);
     const slug = await uniqueSlug(base, (s) =>
       prisma.song.findUnique({ where: { slug: s } }).then(Boolean)
     );
     try {
-      await prisma.song.create({ data: { ...data, slug } });
+      await prisma.$transaction(async (tx) => {
+        if (albumId) await makeRoomForTrack(tx, albumId, null, trackNo);
+        await tx.song.create({ data: { ...data, slug } });
+      });
     } catch (err: unknown) {
       if ((err as { code?: string })?.code === "P2002") {
         const t = await getTranslations("admin.forms");
@@ -266,6 +285,7 @@ export async function upsertLanguage(formData: FormData): Promise<CrudResult> {
   const name = String(formData.get("name") ?? "").trim();
   const nameLatin = String(formData.get("nameLatin") ?? "").trim();
   const approved = formData.get("approved") === "on";
+  const ethiopic = formData.get("ethiopic") === "on";
 
   if (!name || !nameLatin) {
     const t = await getTranslations("admin.languages");
@@ -286,7 +306,7 @@ export async function upsertLanguage(formData: FormData): Promise<CrudResult> {
     }
     await prisma.language.update({
       where: { id },
-      data: { name, nameLatin, approved: approvedFinal },
+      data: { name, nameLatin, approved: approvedFinal, ethiopic },
     });
   } else {
     // Create: generate code from nameLatin
@@ -299,7 +319,7 @@ export async function upsertLanguage(formData: FormData): Promise<CrudResult> {
       prisma.language.findUnique({ where: { code: s } }).then(Boolean)
     );
     await prisma.language.create({
-      data: { code, name, nameLatin, approved, builtin: false },
+      data: { code, name, nameLatin, approved, ethiopic, builtin: false },
     });
   }
   revalidatePath("/", "layout");

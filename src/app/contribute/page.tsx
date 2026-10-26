@@ -4,7 +4,8 @@ import { prisma } from "@/lib/db";
 import { getSectionTypes } from "@/lib/sections";
 import { getApprovedLanguages } from "@/lib/languages";
 import { ContributeForm } from "@/components/ContributeForm";
-import { AlbumContributeForm } from "@/components/AlbumContributeForm";
+import { AlbumWizard } from "@/components/AlbumWizard";
+import { PUBLIC_ARTIST_WHERE } from "@/lib/api/dto";
 import { AlbumCorrectionForm } from "@/components/AlbumCorrectionForm";
 import { BackButton } from "@/components/BackButton";
 
@@ -57,7 +58,7 @@ export default async function ContributePage({
     );
   }
 
-  const [song, sectionTypes, approvedLanguages] = await Promise.all([
+  const [song, sectionTypes, approvedLanguages, artists] = await Promise.all([
     songSlug
       ? prisma.song.findUnique({
           where: { slug: songSlug },
@@ -66,7 +67,14 @@ export default async function ContributePage({
       : null,
     getSectionTypes(),
     getApprovedLanguages(),
+    prisma.artist.findMany({
+      where: PUBLIC_ARTIST_WHERE,
+      orderBy: { nameLatin: "asc" },
+      select: { id: true, slug: true, name: true, nameLatin: true, type: true },
+    }),
   ]);
+  const languages = approvedLanguages.map((l) => ({ value: l.code, label: l.name, ethiopic: l.ethiopic }));
+  const types = sectionTypes.map(({ slug, name, nameLatin }) => ({ slug, name, nameLatin }));
 
   return (
     <div className="py-10">
@@ -111,34 +119,36 @@ export default async function ContributePage({
 
       <div className="mt-8">
         {albumMode ? (
-          <AlbumContributeForm
-            languages={approvedLanguages.map(({ code, name }) => ({ code, name }))}
-          />
+          <AlbumWizard languages={languages} types={types} artists={artists} />
         ) : (
-        <ContributeForm
-          key={song?.slug ?? "new"}
-          languages={approvedLanguages.map(({ code, name }) => ({ code, name }))}
-          types={sectionTypes.map(({ slug, name, nameLatin }) => ({
-            slug,
-            name,
-            nameLatin,
-          }))}
-          prefill={
-            song
-              ? {
-                  songSlug: song.slug,
-                  title: song.title,
-                  artistName: song.artist.name,
-                  albumTitle: song.album?.title ?? "",
-                  language: song.language.code,
-                  // never leak unpublished lyric bodies through the
-                  // correction form — prefill only what's publicly visible
-                  body: song.lyricsVisible ? song.body : "",
-                  youtubeUrl: song.youtubeUrl ?? "",
-                }
-              : { title: prefillTitle }
-          }
-        />
+          <ContributeForm
+            key={song?.slug ?? "new"}
+            languages={languages}
+            types={types}
+            artists={artists}
+            prefill={
+              song
+                ? {
+                    songSlug: song.slug,
+                    title: song.title,
+                    titleLatin: song.titleLatin ?? "",
+                    artist: {
+                      id: song.artist.id,
+                      slug: song.artist.slug,
+                      name: song.artist.name,
+                      nameLatin: song.artist.nameLatin,
+                      type: song.artist.type,
+                    },
+                    albumTitle: song.album?.title ?? "",
+                    language: song.language.code,
+                    // never leak unpublished lyric bodies through the
+                    // correction form — prefill only what's publicly visible
+                    body: song.lyricsVisible ? song.body : "",
+                    youtubeUrl: song.youtubeUrl ?? "",
+                  }
+                : { title: prefillTitle }
+            }
+          />
         )}
       </div>
     </div>

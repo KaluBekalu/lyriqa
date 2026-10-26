@@ -4,14 +4,15 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth";
 import { slugify, uniqueSlug } from "@/lib/review";
+import { makeRoomForTrack } from "@/lib/albums";
 import { getTranslations } from "next-intl/server";
 import type { CrudResult } from "@/lib/actions/crud";
 
 export async function upsertAlbum(formData: FormData): Promise<CrudResult> {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
-  const title = String(formData.get("title") ?? "").trim();
-  const titleLatin = String(formData.get("titleLatin") ?? "").trim() || null;
+  const title = String(formData.get("albumTitle") ?? "").trim();
+  const titleLatin = String(formData.get("albumTitleLatin") ?? "").trim() || null;
   const yearRaw = String(formData.get("year") ?? "").trim();
   const year = yearRaw ? Number(yearRaw) : null;
   const coverUrl = String(formData.get("coverUrl") ?? "").trim() || null;
@@ -32,13 +33,17 @@ export async function upsertAlbum(formData: FormData): Promise<CrudResult> {
       return { error: t("notFound") };
     }
     await prisma.album.update({ where: { id }, data });
+    revalidatePath("/", "layout");
+    return { ok: true, id };
   } else {
     const base = slugify(titleLatin || title);
     const slug = await uniqueSlug(base, (s) =>
       prisma.album.findUnique({ where: { slug: s } }).then(Boolean)
     );
     try {
-      await prisma.album.create({ data: { ...data, slug } });
+      const created = await prisma.album.create({ data: { ...data, slug } });
+      revalidatePath("/", "layout");
+      return { ok: true, id: created.id };
     } catch (err: unknown) {
       if ((err as { code?: string })?.code === "P2002") {
         return { error: t("slugConflict") };
@@ -46,9 +51,6 @@ export async function upsertAlbum(formData: FormData): Promise<CrudResult> {
       throw err;
     }
   }
-
-  revalidatePath("/", "layout");
-  return { ok: true };
 }
 
 export async function deleteAlbum(id: string): Promise<CrudResult> {
@@ -97,10 +99,12 @@ export async function setTrackNo(songId: string, trackNo: number | null): Promis
   if (trackNo !== null && (!Number.isInteger(trackNo) || trackNo < 1)) {
     return { error: t("invalidTrackNo") };
   }
-  if (!(await prisma.song.findUnique({ where: { id: songId }, select: { id: true } }))) {
-    return { error: t("songNotFound") };
-  }
-  await prisma.song.update({ where: { id: songId }, data: { trackNo } });
+  const song = await prisma.song.findUnique({ where: { id: songId }, select: { albumId: true } });
+  if (!song) return { error: t("songNotFound") };
+  await prisma.$transaction(async (tx) => {
+    if (song.albumId) await makeRoomForTrack(tx, song.albumId, songId, trackNo);
+    await tx.song.update({ where: { id: songId }, data: { trackNo } });
+  });
   revalidatePath("/", "layout");
   return { ok: true };
 }
@@ -134,7 +138,10 @@ export async function addSongToAlbum(
   if (!album) return { error: t("notFound") };
   if (song.artistId !== album.artistId) return { error: t("addSongArtistMismatch") };
 
-  await prisma.song.update({ where: { id: songId }, data: { albumId, trackNo } });
+  await prisma.$transaction(async (tx) => {
+    await makeRoomForTrack(tx, albumId, songId, trackNo);
+    await tx.song.update({ where: { id: songId }, data: { albumId, trackNo } });
+  });
   revalidatePath("/", "layout");
   return { ok: true };
 }

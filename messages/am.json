@@ -98,9 +98,7 @@
     "versePlaceholder": "የቁጥሩ መስመሮች…",
     "chorusPlaceholder": "የአዝማቹ መስመሮች…",
     "sectionPlaceholder": "የክፍሉ መስመሮች…",
-    "addVerse": "+ ቁጥር ጨምር",
-    "addChorus": "+ አዝማች ጨምር",
-    "addSection": "+ ሌላ ክፍል…",
+    "addSection": "+ ክፍል ጨምር",
     "customOption": "ሌላ… · Custom",
     "sectionNamePlaceholder": "የክፍሉ ስም",
     "sectionNameAria": "የክፍሉ ስም"
@@ -336,18 +334,10 @@
     "modeAria": "ምን እያበረከቱ ነው?",
     "headingNewAlbum": "አልበም አበርክት",
     "subtitleNewAlbum": "አንድ ሙሉ አልበም በአንድ ጊዜ ያካፍሉ። የላኩት ሁሉ በአስተዳዳሪ ተገምግሞ ከጸደቀ በኋላ ይታያል። መለያ መክፈት አያስፈልግም።",
-    "albumFormHint": "የአልበም ርዕስ፣ ዘማሪ እና ቢያንስ የአንድ ትራክ ርዕስ ብቻ ያስፈልጋሉ። ግጥም ለእያንዳንዱ ትራክ አማራጭ ነው።",
-    "albumTitleFieldLabel": "የአልበም ርዕስ",
-    "artistFieldLabel": "ዘማሪ / ኳየር",
-    "tracksHeading": "ትራኮች",
-    "trackLabel": "ትራክ {n}",
-    "trackNoLabel": "ቁ.",
-    "trackTitleLabel": "የትራክ ርዕስ",
-    "trackLyricsLabel": "ግጥም (አማራጭ)",
-    "trackYoutubeLabel": "የYouTube ሊንክ (አማራጭ)",
-    "addTrack": "+ ትራክ ጨምር",
-    "removeTrack": "ትራኩን አስወግድ",
-    "submitAlbum": "አልበም ላክ"
+    "singerPanelHeading": "ለማን እየጨመሩ ነው",
+    "addAnother": "ሌላ መዝሙር ጨምር",
+    "addAnotherBy": "ሌላ የ{name} መዝሙር ጨምር",
+    "addAlbumInstead": "ሙሉ አልበም ጨምር"
   },
   "admin": {
     "nav": {
@@ -389,7 +379,8 @@
       "searchPlaceholder": "በርዕስ ፈልግ…",
       "lyricsHidden": "ግጥም ተደብቋል",
       "newTitle": "አዲስ መዝሙር",
-      "editTitle": "አርትዕ · {title}"
+      "editTitle": "አርትዕ · {title}",
+      "newInAlbum": "አዲስ መዝሙር በ«{album}»"
     },
     "artists": {
       "heading": "ዘማርያን",
@@ -513,7 +504,8 @@
       "artistNotFound": "ዘማሪ አልተገኘም።",
       "nameRequired": "ስም እና Latin ስም ያስፈልጋሉ።",
       "artistHasSongs": "ዘማሪው {count} መዝሙር አለው — አስቀድሞ ያዛውሩ ወይም ይሰርዙ።",
-      "categoryNameRequired": "ስም (ግዕዝ) እና Latin ስም ያስፈልጋሉ።"
+      "categoryNameRequired": "ስም (ግዕዝ) እና Latin ስም ያስፈልጋሉ።",
+      "saveAndNext": "አስቀምጥና ቀጣዩን ጨምር"
     },
     "duplicates": {
       "songsTitle": "ሊደገሙ የሚችሉ ዘፈኖች",
@@ -573,7 +565,13 @@
       "mergeConfirmTitle": "አልበሞች ይዋሃዱ?",
       "mergeConfirmMessage": "ሁሉም መዝሙሮች ወደ ዒላማው አልበም ይዛወራሉ፤ ይህ አልበም ይሰረዛል። ይህ ሊቀለበስ አይችልም።",
       "mergeConfirm": "አዎ፣ አዋህድ",
-      "noMergeTargets": "ሌላ የዚህ ዘማሪ አልበም የለም።"
+      "noMergeTargets": "ሌላ የዚህ ዘማሪ አልበም የለም።",
+      "step1": "አልበም",
+      "step2": "መዝሙሮች",
+      "createAndAddSongs": "አልበሙን ፍጠርና መዝሙሮች ጨምር",
+      "addNewSong": "+ አዲስ መዝሙር ጨምር",
+      "addExistingSong": "ያለ መዝሙር ወደዚህ አዛውር",
+      "trackNoHint": "የተያዘ ቁጥር ሲጽፉ ሁለቱ ትራኮች ቦታ ይቀያየራሉ።"
     },
     "languages": {
       "proposedTitle": "አዲስ ቋንቋ ቀርቧል",
@@ -606,7 +604,10 @@
       "emptyLanguages": "ገና ቋንቋ የለም።",
       "deleteTitle": "ቋንቋው ይሰረዝ?",
       "deleteMessage": "«{name}» ይወገዳል። {count} መዝሙሮች አሉት — አስቀድሞ ያዛውሩ ወይም ይሰርዙ።",
-      "deleteConfirm": "አዎ፣ ሰርዝ"
+      "deleteConfirm": "አዎ፣ ሰርዝ",
+      "ethiopicLabel": "የግዕዝ ፊደል",
+      "ethiopicHint": "ርዕሶች የግዕዝና የላቲን መስክ ያገኛሉ። በላቲን ፊደል ለሚጻፉ ቋንቋዎች (ለምሳሌ አፋን ኦሮሞ) ያጥፉት።",
+      "latinScriptBadge": "የላቲን ፊደል"
     }
   },
   "meta": {
@@ -633,5 +634,74 @@
     "albumDesc": "የ{artist} \"{title}\" አልበም",
     "artistDesc": "{name} — ሁሉም መዝሙሮች እና አልበሞች",
     "categoryDesc": "በ{name} ምድብ ({group}) {count, plural, =0 {እስካሁን መዝሙር የለም} one {# መዝሙር} other {# መዝሙሮች}} — የመዝሙር ግጥሞች በሊሪቃ"
+  },
+  "songFields": {
+    "artist": "ዘማሪ / መዘምራን",
+    "language": "ቋንቋ",
+    "albumLanguage": "ቋንቋ",
+    "newLanguageOption": "ሌላ ቋንቋ… · Other",
+    "newLanguage": "አዲስ ቋንቋ",
+    "newLanguagePlaceholder": "ለምሳሌ፦ ጉራጊኛ",
+    "title": "ርዕስ",
+    "titleGeez": "ርዕስ (ግዕዝ)",
+    "titleLatin": "ርዕስ በላቲን ፊደል",
+    "titleLatinPlaceholder": "አማራጭ፣ ለምሳሌ Eyulign",
+    "albumTitle": "የአልበም ርዕስ",
+    "albumTitleGeez": "የአልበም ርዕስ (ግዕዝ)",
+    "year": "ዓመት",
+    "trackNo": "ቁ.",
+    "lyrics": "ግጥም",
+    "youtube": "የዩቲዩብ አገናኝ",
+    "invalidYoutube": "ይህ የዩቲዩብ አገናኝ አይመስልም።",
+    "trackSwap": "ቁጥር {n} አሁን «{title}» ነው። ሲያስቀምጡ ቦታ ይቀያየራሉ፤ «{title}» ቁጥር {m} ይሆናል።",
+    "trackInsert": "ቁጥር {n} አሁን «{title}» ነው። ሲያስቀምጡ ይህ መዝሙር {n} ላይ ይገባል፤ {count, plural, one {ያ ትራክ} other {# ትራኮች}} አንድ ወደ ታች ይወርዳሉ።",
+    "trackTakenTitle": "ይህ የትራክ ቁጥር ተይዟል",
+    "trackConfirmTitle": "የአልበሙ ቅደም ተከተል ይቀየር?",
+    "trackConfirmOk": "አዎ፣ ቀይር",
+    "trackConfirmCancel": "ተመለስ"
+  },
+  "picker": {
+    "typeAria": "ዘማሪ ወይም መዘምራን",
+    "singer": "ዘማሪ",
+    "choir": "መዘምራን",
+    "searchSinger": "ዘማሪ በስም ይፈልጉ (ግዕዝ ወይም ላቲን)…",
+    "searchChoir": "መዘምራን በስም ይፈልጉ (ግዕዝ ወይም ላቲን)…",
+    "startTyping": "ስም መጻፍ ይጀምሩ።",
+    "noMatchCreate": "በዚህ ስም እስካሁን የለም።",
+    "noMatchAdmin": "አልተገኘም። መጀመሪያ በዘማሪዎች ገጽ ላይ ይጨምሩ።",
+    "foundInOtherTab": "«{name}» በ{tab} ስር ተመዝግቧል። ለመምረጥ ትሩን ይቀይሩ።",
+    "createSinger": "+ «{name}» እንደ አዲስ ዘማሪ ጨምር",
+    "createChoir": "+ «{name}» እንደ አዲስ መዘምራን ጨምር",
+    "newBadge": "አዲስ። ሲጸድቅ ይጨመራል።",
+    "change": "ቀይር",
+    "panelEmpty": "ለማን እንደሚጨምሩ ለማየት ዘማሪ ወይም መዘምራን ይምረጡ።",
+    "panelNew": "እስካሁን ሊሪቃ ላይ የለም። አርታኢ ሲያጸድቀው ይጨመራል።",
+    "loading": "በመጫን ላይ…",
+    "counts": "{songs, plural, other {# መዝሙር}} · {albums, plural, other {# አልበም}}",
+    "trackCount": "{count, plural, other {# ትራክ}}",
+    "moreAlbums": "+ ሌሎች {count}"
+  },
+  "albumWizard": {
+    "stepsAria": "ደረጃዎች",
+    "step1": "አልበም",
+    "step2": "መዝሙሮች",
+    "step1Hint": "በአልበሙ ይጀምሩ። ቀጥሎ መዝሙሮቹን አንድ በአንድ ይጨምራሉ።",
+    "next": "ቀጣይ፦ መዝሙሮች ጨምር →",
+    "albumLabel": "አልበም",
+    "editAlbum": "አስተካክል",
+    "tracksHeading": "መዝሙሮች ({count})",
+    "noTracksYet": "እስካሁን መዝሙር የለም። የመጀመሪያውን ከታች ይሙሉ።",
+    "noLyrics": "ግጥም የለውም",
+    "editTrack": "አስተካክል",
+    "removeTrack": "«{title}» አስወግድ",
+    "newTrack": "መዝሙር {n}",
+    "editingTrack": "«{title}» በማስተካከል ላይ",
+    "saveAndNext": "አስቀምጥና ቀጣዩን ጨምር",
+    "saveChanges": "ለውጡን አስቀምጥ",
+    "cancelEdit": "ተው",
+    "currentIncluded": "በአርታኢው ያለው መዝሙርም አብሮ ይላካል።",
+    "submit": "{count, plural, other {አልበሙን ከ# መዝሙር ጋር ላክ}}",
+    "anotherAlbum": "ሌላ አልበም ጨምር",
+    "singleSong": "ነጠላ መዝሙር ጨምር"
   }
 }

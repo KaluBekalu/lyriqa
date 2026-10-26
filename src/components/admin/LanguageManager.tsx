@@ -17,6 +17,7 @@ type LangRow = {
   nameLatin: string;
   approved: boolean;
   builtin: boolean;
+  ethiopic: boolean;
   songCount: number;
 };
 
@@ -88,6 +89,15 @@ export function LanguageManager({ languages }: { languages: LangRow[] }) {
                   {t("approvedLabel")}
                 </label>
               )}
+              <label className="flex items-center gap-1.5 text-xs" title={t("ethiopicHint")}>
+                <input
+                  type="checkbox"
+                  name="ethiopic"
+                  defaultChecked={lang.ethiopic}
+                  className="accent-[#96271a]"
+                />
+                {t("ethiopicLabel")}
+              </label>
               <span className="ml-auto flex gap-2">
                 <button
                   type="submit"
@@ -127,6 +137,11 @@ export function LanguageManager({ languages }: { languages: LangRow[] }) {
               {lang.builtin && (
                 <span className="rounded border border-ink/30 px-1.5 py-0.5 text-[0.65rem] text-muted">
                   {t("builtinBadge")}
+                </span>
+              )}
+              {!lang.ethiopic && (
+                <span className="rounded border border-ink/30 px-1.5 py-0.5 text-[0.65rem] text-muted">
+                  {t("latinScriptBadge")}
                 </span>
               )}
               <span className="text-xs text-muted">
@@ -184,6 +199,10 @@ export function LanguageManager({ languages }: { languages: LangRow[] }) {
             className="accent-[#96271a]"
           />
           {t("approvedLabel")}
+        </label>
+        <label className="flex items-center gap-1.5 text-xs" title={t("ethiopicHint")}>
+          <input type="checkbox" name="ethiopic" defaultChecked className="accent-[#96271a]" />
+          {t("ethiopicLabel")}
         </label>
         <button
           type="submit"

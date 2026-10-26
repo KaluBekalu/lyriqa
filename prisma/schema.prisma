@@ -64,6 +64,9 @@ model Language {
   nameLatin String
   approved Boolean @default(false)
   builtin  Boolean @default(false)
+  // Written in Ge'ez (fidel) script: titles get a Ge'ez field plus a Latin one.
+  // Other scripts (Afaan Oromoo, English…) take a single title.
+  ethiopic Boolean @default(true)
   songs    Song[]
 }
 
