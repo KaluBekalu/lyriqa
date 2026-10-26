@@ -382,11 +382,27 @@
     "songs": {
       "heading": "መዝሙሮች",
       "addNew": "+ አዲስ መዝሙር",
-      "searchPlaceholder": "በርዕስ ፈልግ…",
+      "searchPlaceholder": "በርዕስ ይፈልጉ (ግዕዝ ወይም ላቲን)…",
       "lyricsHidden": "ግጥም ተደብቋል",
       "newTitle": "አዲስ መዝሙር",
       "editTitle": "አርትዕ · {title}",
-      "newInAlbum": "አዲስ መዝሙር በ«{album}»"
+      "newInAlbum": "አዲስ መዝሙር በ«{album}»",
+      "colTitle": "ርዕስ",
+      "colArtist": "ዘማሪ",
+      "colAlbum": "አልበም",
+      "colLanguage": "ቋንቋ",
+      "colUpdated": "የተሻሻለ",
+      "filterLanguage": "ቋንቋ",
+      "filterLyrics": "ግጥም",
+      "lyricsShown": "የሚታይ",
+      "filterVideo": "ቪዲዮ",
+      "videoYes": "ቪዲዮ ያለው",
+      "videoNo": "ቪዲዮ የሌለው",
+      "filterAlbum": "አልበም",
+      "albumAny": "በአልበም ውስጥ",
+      "albumNone": "ነጠላ",
+      "hasVideo": "ቪዲዮ አለው",
+      "track": "#{n}"
     },
     "artists": {
       "heading": "ዘማርያን",
@@ -395,7 +411,18 @@
       "typeSinger": "ዘማሪ",
       "songCount": "{n} መዝሙር",
       "newTitle": "አዲስ ዘማሪ",
-      "editTitle": "አርትዕ · {name}"
+      "editTitle": "አርትዕ · {name}",
+      "searchPlaceholder": "በስም ይፈልጉ (ግዕዝ ወይም ላቲን)…",
+      "albumCount": "{n} አልበም",
+      "colName": "ስም",
+      "colType": "ዓይነት",
+      "colSongs": "መዝሙሮች",
+      "colAlbums": "አልበሞች",
+      "colAdded": "የተጨመረ",
+      "filterType": "ዓይነት",
+      "filterSongs": "መዝሙሮች",
+      "songsNone": "መዝሙር የሌለው",
+      "songsSome": "መዝሙር ያለው"
     },
     "categories": {
       "heading": "ምድቦች",
@@ -458,7 +485,7 @@
       "kindNewAlbum": "አዲስ አልበም",
       "tracks": "ትራኮች",
       "trackNoLyrics": "ግጥም የለም",
-      "willAddToExisting": "ይህ አርቲስት \"{title}\" የተሰኘ አልበም አስቀድሞ አለው። አዲሶቹ ትራኮች ወደ እሱ ይጨመራሉ።",
+      "willAddToExisting": "ይህ ዘማሪ \"{title}\" የተሰኘ አልበም አስቀድሞ አለው። አዲሶቹ ትራኮች ወደ እሱ ይጨመራሉ።",
       "willSkip": "የተዘለሉ (አስቀድሞ በአልበሙ ላይ ያሉ): {titles}",
       "kindAlbumCorrection": "የአልበም እርማት",
       "albumDeleted": "(አልበሙ ተሰርዟል)",
@@ -514,10 +541,10 @@
       "saveAndNext": "አስቀምጥና ቀጣዩን ጨምር"
     },
     "duplicates": {
-      "songsTitle": "ሊደገሙ የሚችሉ ዘፈኖች",
+      "songsTitle": "ሊደገሙ የሚችሉ መዝሙሮች",
       "albumsTitle": "ሊደገሙ የሚችሉ አልበሞች",
       "match": "{percent}% ተመሳሳይ",
-      "songCount": "{count, plural, one {# ዘፈን} other {# ዘፈኖች}}",
+      "songCount": "{count, plural, one {# መዝሙር} other {# መዝሙሮች}}",
       "edit": "አርም"
     },
     "review": {
@@ -533,17 +560,17 @@
       "albumCreate": "አዲስ አልበም \"{title}\" ፍጠር"
     },
     "albums": {
-      "titleRequired": "የአልበም ርዕስ እና አርቲስት ያስፈልጋሉ",
+      "titleRequired": "የአልበም ርዕስ እና ዘማሪ ያስፈልጋሉ",
       "notFound": "አልበሙ አልተገኘም",
-      "songNotFound": "ዘፈኑ አልተገኘም",
+      "songNotFound": "መዝሙሩ አልተገኘም",
       "mergeSame": "አልበምን ከራሱ ጋር ማዋሃድ አይቻልም",
-      "mergeArtistMismatch": "ለመዋሃድ አልበሞቹ የአንድ አርቲስት መሆን አለባቸው",
-      "addSongArtistMismatch": "ዘፈኑ እና አልበሙ የአንድ አርቲስት መሆን አለባቸው",
+      "mergeArtistMismatch": "ለመዋሃድ አልበሞቹ የአንድ ዘማሪ መሆን አለባቸው",
+      "addSongArtistMismatch": "መዝሙሩ እና አልበሙ የአንድ ዘማሪ መሆን አለባቸው",
       "invalidTrackNo": "የትራክ ቁጥር ትክክለኛ ቁጥር መሆን አለበት",
       "slugConflict": "ይህ ስሉግ ያለው አልበም አስቀድሞ አለ",
       "heading": "አልበሞች",
       "addNew": "+ አዲስ አልበም",
-      "searchPlaceholder": "በርዕስ ይፈልጉ…",
+      "searchPlaceholder": "በአልበም ወይም በዘማሪ ይፈልጉ…",
       "songCount": "{n} መዝሙሮች",
       "newTitle": "አዲስ አልበም",
       "editTitle": "አርትዕ · {title}",
@@ -577,7 +604,18 @@
       "createAndAddSongs": "አልበሙን ፍጠርና መዝሙሮች ጨምር",
       "addNewSong": "+ አዲስ መዝሙር ጨምር",
       "addExistingSong": "ያለ መዝሙር ወደዚህ አዛውር",
-      "trackNoHint": "የተያዘ ቁጥር ሲጽፉ ሁለቱ ትራኮች ቦታ ይቀያየራሉ።"
+      "trackNoHint": "የተያዘ ቁጥር ሲጽፉ ሁለቱ ትራኮች ቦታ ይቀያየራሉ።",
+      "colTitle": "አልበም",
+      "colArtist": "ዘማሪ",
+      "colYear": "ዓመት",
+      "colSongs": "መዝሙሮች",
+      "filterCover": "ሽፋን",
+      "coverYes": "ሽፋን ያለው",
+      "coverNo": "ሽፋን የሌለው",
+      "filterYear": "ዓመት",
+      "yearNone": "ዓመት የሌለው",
+      "filterSongs": "መዝሙሮች",
+      "songsNone": "ባዶ"
     },
     "languages": {
       "proposedTitle": "አዲስ ቋንቋ ቀርቧል",
@@ -614,6 +652,78 @@
       "ethiopicLabel": "የግዕዝ ፊደል",
       "ethiopicHint": "ርዕሶች የግዕዝና የላቲን መስክ ያገኛሉ። በላቲን ፊደል ለሚጻፉ ቋንቋዎች (ለምሳሌ አፋን ኦሮሞ) ያጥፉት።",
       "latinScriptBadge": "የላቲን ፊደል"
+    },
+    "list": {
+      "clear": "ፍለጋውን አጽዳ",
+      "range": "ከ{total} ውስጥ {from}–{to}",
+      "rangeMatches": "«{q}»ን ከሚመስሉ {total} ውስጥ {from}–{to}",
+      "noMatch": "«{q}»ን የሚመስል የለም።",
+      "noMatchFilters": "በእነዚህ ማጣሪያዎች የሚገኝ የለም።",
+      "empty": "እስካሁን ምንም የለም።",
+      "reset": "ሁሉንም አጽዳ",
+      "all": "ሁሉም",
+      "prev": "ቀዳሚ",
+      "next": "ቀጣይ",
+      "pages": "ገጾች",
+      "perPage": "በገጽ",
+      "selectAll": "በዚህ ገጽ ያሉትን ሁሉ ምረጥ"
+    },
+    "bulk": {
+      "bar": "የጅምላ ተግባራት",
+      "action": "ተግባር",
+      "chooseAction": "ተግባር ይምረጡ…",
+      "apply": "ተግብር",
+      "working": "በሂደት ላይ…",
+      "deselect": "ምርጫውን አንሳ",
+      "dismiss": "ዝጋ",
+      "selected": "{what} ተመርጠዋል",
+      "done": "ተጠናቋል፦ {what} ተቀይረዋል።",
+      "skipped": "{n} ታልፈዋል።",
+      "confirmTitle": "{what} ይሰረዙ?",
+      "confirmDelete": "ይህ ሊቀለበስ አይችልም።",
+      "confirmOk": "አዎ፣ ሰርዝ",
+      "badSelection": "ከ1 እስከ {max} ረድፎች ይምረጡ።",
+      "unknownAction": "ያልታወቀ ተግባር።",
+      "pickLanguage": "ቋንቋ ይምረጡ።",
+      "pickAlbum": "አልበም ይምረጡ።",
+      "albumOtherArtist": "ሁሉም መዝሙሮች የአልበሙ ዘማሪ መሆን አለባቸው።",
+      "oneArtistOnly": "ወደ አልበም ለማዛወር የአንድ ዘማሪ መዝሙሮች ብቻ ይምረጡ።",
+      "badYear": "ዓመቱ ከ1900 እስከ 2100 መሆን አለበት።",
+      "selectRow": "{name} ይምረጡ",
+      "song": {
+        "one": "# መዝሙር",
+        "other": "# መዝሙሮች"
+      },
+      "artist": {
+        "one": "# ዘማሪ",
+        "other": "# ዘማርያን"
+      },
+      "album": {
+        "one": "# አልበም",
+        "other": "# አልበሞች"
+      },
+      "songs": {
+        "hideLyrics": "ግጥም ደብቅ",
+        "showLyrics": "ግጥም አሳይ",
+        "language": "ቋንቋ ቀይር",
+        "languagePick": "ቋንቋ…",
+        "moveToAlbum": "ወደ አልበም አዛውር",
+        "albumPick": "አልበም…",
+        "detachAlbum": "ከአልበም አውጣ",
+        "delete": "ሰርዝ"
+      },
+      "artists": {
+        "singer": "ዘማሪ አድርግ",
+        "choir": "መዘምራን አድርግ",
+        "delete": "ሰርዝ (መዝሙር የሌላቸውን ብቻ)"
+      },
+      "albums": {
+        "year": "ዓመት አስገባ (ባዶ ካደረጉት ይጠፋል)",
+        "yearPick": "ዓመት",
+        "delete": "ሰርዝ (መዝሙሮቹ ይቀራሉ)"
+      },
+      "confirmCancel": "ይቅር፣ ተዋቸው",
+      "doneDeleted": "{what} ተሰርዘዋል።"
     }
   },
   "meta": {
