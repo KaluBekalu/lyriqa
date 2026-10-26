@@ -382,7 +382,7 @@
     "songs": {
       "heading": "Songs",
       "addNew": "+ New song",
-      "searchPlaceholder": "Search by title…",
+      "searchPlaceholder": "Search by title, Ge'ez or Latin…",
       "lyricsHidden": "Lyrics hidden",
       "newTitle": "New Song",
       "editTitle": "Edit · {title}",
@@ -395,7 +395,9 @@
       "typeSinger": "Singer",
       "songCount": "{n} songs",
       "newTitle": "New Artist",
-      "editTitle": "Edit · {name}"
+      "editTitle": "Edit · {name}",
+      "searchPlaceholder": "Search by name, Ge'ez or Latin…",
+      "albumCount": "{n} albums"
     },
     "categories": {
       "heading": "Themes",
@@ -543,7 +545,7 @@
       "slugConflict": "An album with this slug already exists",
       "heading": "Albums",
       "addNew": "+ New album",
-      "searchPlaceholder": "Search by title…",
+      "searchPlaceholder": "Search by album or singer…",
       "songCount": "{n} songs",
       "newTitle": "New Album",
       "editTitle": "Edit · {title}",
@@ -614,6 +616,15 @@
       "ethiopicLabel": "Ge'ez script",
       "ethiopicHint": "Titles get a Ge'ez field plus a Latin one. Turn off for languages written in Latin letters, like Afaan Oromoo.",
       "latinScriptBadge": "Latin script"
+    },
+    "list": {
+      "clear": "Clear search",
+      "showing": "Showing {shown} of {total}",
+      "showingMatches": "{shown} of {total} matching “{q}”",
+      "noMatch": "Nothing matches “{q}”.",
+      "empty": "Nothing here yet.",
+      "showMore": "Show {n} more",
+      "remaining": "{n} not shown"
     }
   },
   "meta": {
