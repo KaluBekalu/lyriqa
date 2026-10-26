@@ -100,15 +100,23 @@ Rationale: no accounts, no analytics or ads SDKs. Favorites, recents, settings a
 - Lyrics are user-contributed and public-domain hymn texts; rights requests are handled at https://lyriqa.tibeblabs.com/rights.
 - Contact: support@tibeblabs.com
 
-## Screenshots needed
+## Screenshots
 
-6.9" iPhone (1320×2868) required; 6.5" optional since 2024. Suggested set, in order:
+Ready to upload from `store/screenshots/framed/`, 1320×2868 (6.9" iPhone), in this order:
 
-1. Song reader, light mode, Amharic lyrics with the toolbar visible
-2. Song reader, dark mode
-3. Search results for a query in Amharic
-4. Browse screen (singers / choirs / albums)
-5. Library with favorites and recents
-6. Settings showing typeface and theme choices
+1. `1-reader-light.png` — song reader, light
+2. `2-reader-dark.png` — song reader, dark
+3. `3-search.png` — search results
+4. `4-browse.png` — home with catalog counts
+5. `5-library.png` — favorites
+6. `6-settings.png` — typeface, theme, language
 
-Caption each with a short line, e.g. "Read in Menbere, Sadiss, or Brana" over screenshot 1.
+The app is iPhone-only (`supportsTablet: false`), so no iPad set is needed.
+
+To regenerate: start the web build against production, capture, frame.
+
+```
+EXPO_PUBLIC_API_URL=https://lyriqa.tibeblabs.com/api/v1 npx expo start --web --port 8082
+node scripts/store-screenshots.mjs
+zsh scripts/frame-screenshots.sh
+```
