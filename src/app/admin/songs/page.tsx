@@ -6,6 +6,8 @@ import type { Prisma } from "@/generated/prisma/client";
 import { normalizeForSearch } from "@/lib/translit";
 import { listParams, pageCount, type ListSpec } from "@/lib/adminList";
 import { AdminList, AdminRow, Cell } from "@/components/admin/AdminList";
+import { BulkBar } from "@/components/admin/Bulk";
+import { albumChoices, bulkSongs } from "@/lib/actions/bulk";
 
 export const metadata = { title: "Admin · Songs" };
 
@@ -34,7 +36,7 @@ export default async function AdminSongsPage({
 }: PageProps<"/admin/songs">) {
   const state = listParams(await searchParams, SPEC);
   const { q, filters: f } = state;
-  const [t, format] = await Promise.all([getTranslations("admin.songs"), getFormatter()]);
+  const [t, tb, format] = await Promise.all([getTranslations("admin.songs"), getTranslations("admin.bulk"), getFormatter()]);
 
   // Same normalized text the public search uses, so "eyulign" finds እዩልኝ.
   const norm = normalizeForSearch(q);
@@ -54,7 +56,7 @@ export default async function AdminSongsPage({
   if (f.album) and.push({ albumId: f.album === "any" ? { not: null } : null });
   const where: Prisma.SongWhereInput = { AND: and };
 
-  const [grandTotal, total, languages] = await Promise.all([
+  const [grandTotal, total, languages, allLanguages] = await Promise.all([
     prisma.song.count(),
     prisma.song.count({ where }),
     prisma.language.findMany({
@@ -62,6 +64,7 @@ export default async function AdminSongsPage({
       orderBy: { songs: { _count: "desc" } },
       select: { code: true, name: true },
     }),
+    prisma.language.findMany({ where: { approved: true }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
   ]);
   const page = Math.min(state.page, pageCount(total, state.per));
   const songs = await prisma.song.findMany({
@@ -93,6 +96,28 @@ export default async function AdminSongsPage({
         { label: t("colLanguage"), sort: "language", hide: "md" },
         { label: t("colUpdated"), sort: "updated", firstDir: "desc", align: "right", hide: "sm" },
       ]}
+      bulk={{
+        ids: songs.map((s) => s.id),
+        bar: (
+          <BulkBar
+            noun={{ one: tb("song.one"), other: tb("song.other") }}
+            run={bulkSongs}
+            loadAlbums={albumChoices}
+            actions={[
+              { key: "hideLyrics", label: tb("songs.hideLyrics") },
+              { key: "showLyrics", label: tb("songs.showLyrics") },
+              {
+                key: "language",
+                label: tb("songs.language"),
+                input: { kind: "select", placeholder: tb("songs.languagePick"), options: allLanguages.map((l) => ({ value: l.id, label: l.name })) },
+              },
+              { key: "moveToAlbum", label: tb("songs.moveToAlbum"), input: { kind: "albums", placeholder: tb("songs.albumPick") } },
+              { key: "detachAlbum", label: tb("songs.detachAlbum") },
+              { key: "delete", label: tb("songs.delete"), destructive: true },
+            ]}
+          />
+        ),
+      }}
       filters={[
         { key: "lang", label: t("filterLanguage"), options: languages.map((l) => ({ value: l.code, label: l.name })) },
         { key: "lyrics", label: t("filterLyrics"), options: [{ value: "shown", label: t("lyricsShown") }, { value: "hidden", label: t("lyricsHidden") }] },
@@ -104,6 +129,7 @@ export default async function AdminSongsPage({
         <AdminRow
           key={s.id}
           href={`/admin/songs/${s.id}`}
+          select={{ id: s.id, label: tb("selectRow", { name: s.title }) }}
           label={
             <>
               <span className="font-serif text-[1.02rem]">{s.title}</span>

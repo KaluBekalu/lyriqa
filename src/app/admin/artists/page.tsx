@@ -7,6 +7,8 @@ import { coverColors } from "@/lib/cover";
 import { normalizeForSearch } from "@/lib/translit";
 import { listParams, pageCount, type ListSpec } from "@/lib/adminList";
 import { AdminList, AdminRow, Cell } from "@/components/admin/AdminList";
+import { BulkBar } from "@/components/admin/Bulk";
+import { bulkArtists } from "@/lib/actions/bulk";
 
 export const metadata = { title: "Admin · Artists" };
 
@@ -30,7 +32,7 @@ export default async function AdminArtistsPage({
 }: PageProps<"/admin/artists">) {
   const state = listParams(await searchParams, SPEC);
   const { q, filters: f } = state;
-  const [t, format] = await Promise.all([getTranslations("admin.artists"), getFormatter()]);
+  const [t, tb, format] = await Promise.all([getTranslations("admin.artists"), getTranslations("admin.bulk"), getFormatter()]);
 
   // A Ge'ez query also matches the Latin name via transliteration (ታምራት → tamrat).
   const norm = normalizeForSearch(q);
@@ -76,6 +78,20 @@ export default async function AdminArtistsPage({
         { label: t("colAlbums"), sort: "albums", firstDir: "desc", align: "right", hide: "sm" },
         { label: t("colAdded"), sort: "added", firstDir: "desc", align: "right", hide: "md" },
       ]}
+      bulk={{
+        ids: artists.map((a) => a.id),
+        bar: (
+          <BulkBar
+            noun={{ one: tb("artist.one"), other: tb("artist.other") }}
+            run={bulkArtists}
+            actions={[
+              { key: "singer", label: tb("artists.singer") },
+              { key: "choir", label: tb("artists.choir") },
+              { key: "delete", label: tb("artists.delete"), destructive: true },
+            ]}
+          />
+        ),
+      }}
       filters={[
         { key: "type", label: t("filterType"), options: [{ value: "singer", label: t("typeSinger") }, { value: "choir", label: t("typeChoir") }] },
         { key: "songs", label: t("filterSongs"), options: [{ value: "some", label: t("songsSome") }, { value: "none", label: t("songsNone") }] },
@@ -87,6 +103,7 @@ export default async function AdminArtistsPage({
           <AdminRow
             key={a.id}
             href={`/admin/artists/${a.id}`}
+            select={{ id: a.id, label: tb("selectRow", { name: a.name }) }}
             label={
               <span className="flex items-center gap-3">
                 <span

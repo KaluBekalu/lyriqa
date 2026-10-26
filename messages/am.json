@@ -665,7 +665,65 @@
       "prev": "ቀዳሚ",
       "next": "ቀጣይ",
       "pages": "ገጾች",
-      "perPage": "በገጽ"
+      "perPage": "በገጽ",
+      "selectAll": "በዚህ ገጽ ያሉትን ሁሉ ምረጥ"
+    },
+    "bulk": {
+      "bar": "የጅምላ ተግባራት",
+      "action": "ተግባር",
+      "chooseAction": "ተግባር ይምረጡ…",
+      "apply": "ተግብር",
+      "working": "በሂደት ላይ…",
+      "deselect": "ምርጫውን አንሳ",
+      "dismiss": "ዝጋ",
+      "selected": "{what} ተመርጠዋል",
+      "done": "ተጠናቋል፦ {what} ተቀይረዋል።",
+      "skipped": "{n} ታልፈዋል።",
+      "confirmTitle": "{what} ይሰረዙ?",
+      "confirmDelete": "ይህ ሊቀለበስ አይችልም።",
+      "confirmOk": "አዎ፣ ሰርዝ",
+      "badSelection": "ከ1 እስከ {max} ረድፎች ይምረጡ።",
+      "unknownAction": "ያልታወቀ ተግባር።",
+      "pickLanguage": "ቋንቋ ይምረጡ።",
+      "pickAlbum": "አልበም ይምረጡ።",
+      "albumOtherArtist": "ሁሉም መዝሙሮች የአልበሙ ዘማሪ መሆን አለባቸው።",
+      "oneArtistOnly": "ወደ አልበም ለማዛወር የአንድ ዘማሪ መዝሙሮች ብቻ ይምረጡ።",
+      "badYear": "ዓመቱ ከ1900 እስከ 2100 መሆን አለበት።",
+      "selectRow": "{name} ይምረጡ",
+      "song": {
+        "one": "# መዝሙር",
+        "other": "# መዝሙሮች"
+      },
+      "artist": {
+        "one": "# ዘማሪ",
+        "other": "# ዘማርያን"
+      },
+      "album": {
+        "one": "# አልበም",
+        "other": "# አልበሞች"
+      },
+      "songs": {
+        "hideLyrics": "ግጥም ደብቅ",
+        "showLyrics": "ግጥም አሳይ",
+        "language": "ቋንቋ ቀይር",
+        "languagePick": "ቋንቋ…",
+        "moveToAlbum": "ወደ አልበም አዛውር",
+        "albumPick": "አልበም…",
+        "detachAlbum": "ከአልበም አውጣ",
+        "delete": "ሰርዝ"
+      },
+      "artists": {
+        "singer": "ዘማሪ አድርግ",
+        "choir": "መዘምራን አድርግ",
+        "delete": "ሰርዝ (መዝሙር የሌላቸውን ብቻ)"
+      },
+      "albums": {
+        "year": "ዓመት አስገባ (ባዶ ካደረጉት ይጠፋል)",
+        "yearPick": "ዓመት",
+        "delete": "ሰርዝ (መዝሙሮቹ ይቀራሉ)"
+      },
+      "confirmCancel": "ይቅር፣ ተዋቸው",
+      "doneDeleted": "{what} ተሰርዘዋል።"
     }
   },
   "meta": {

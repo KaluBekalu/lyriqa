@@ -7,6 +7,8 @@ import { coverColors } from "@/lib/cover";
 import { normalizeForSearch } from "@/lib/translit";
 import { listParams, pageCount, type ListSpec } from "@/lib/adminList";
 import { AdminList, AdminRow, Cell } from "@/components/admin/AdminList";
+import { BulkBar } from "@/components/admin/Bulk";
+import { bulkAlbums } from "@/lib/actions/bulk";
 
 export const metadata = { title: "Admin · Albums" };
 
@@ -29,7 +31,7 @@ export default async function AdminAlbumsPage({
 }: PageProps<"/admin/albums">) {
   const state = listParams(await searchParams, SPEC);
   const { q, filters: f } = state;
-  const t = await getTranslations("admin.albums");
+  const [t, tb] = await Promise.all([getTranslations("admin.albums"), getTranslations("admin.bulk")]);
 
   const norm = normalizeForSearch(q);
   const and: Prisma.AlbumWhereInput[] = [];
@@ -80,6 +82,19 @@ export default async function AdminAlbumsPage({
         { label: t("colYear"), sort: "year", firstDir: "desc", align: "right", hide: "sm" },
         { label: t("colSongs"), sort: "songs", firstDir: "desc", align: "right" },
       ]}
+      bulk={{
+        ids: albums.map((a) => a.id),
+        bar: (
+          <BulkBar
+            noun={{ one: tb("album.one"), other: tb("album.other") }}
+            run={bulkAlbums}
+            actions={[
+              { key: "year", label: tb("albums.year"), input: { kind: "year", placeholder: tb("albums.yearPick") } },
+              { key: "delete", label: tb("albums.delete"), destructive: true },
+            ]}
+          />
+        ),
+      }}
       filters={[
         { key: "cover", label: t("filterCover"), options: [{ value: "yes", label: t("coverYes") }, { value: "no", label: t("coverNo") }] },
         { key: "year", label: t("filterYear"), options: [{ value: "none", label: t("yearNone") }] },
@@ -92,6 +107,7 @@ export default async function AdminAlbumsPage({
           <AdminRow
             key={a.id}
             href={`/admin/albums/${a.id}`}
+            select={{ id: a.id, label: tb("selectRow", { name: a.title }) }}
             label={
               <span className="flex items-center gap-3">
                 <span
