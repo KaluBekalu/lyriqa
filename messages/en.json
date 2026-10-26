@@ -660,7 +660,7 @@
       "noMatch": "Nothing matches “{q}”.",
       "noMatchFilters": "Nothing matches these filters.",
       "empty": "Nothing here yet.",
-      "reset": "Clear search and filters",
+      "reset": "Clear all",
       "all": "All",
       "prev": "Prev",
       "next": "Next",

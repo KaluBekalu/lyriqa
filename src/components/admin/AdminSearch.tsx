@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, useTransition } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { rememberList } from "./ListMemory";
 
 /**
  * Search-as-you-type box for the admin lists. Updates `?q=` after a short
@@ -14,12 +15,20 @@ export function AdminSearch({ initial, placeholder, clearLabel }: { initial: str
   const [value, setValue] = useState(initial);
   const [pending, start] = useTransition();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const input = useRef<HTMLInputElement>(null);
+
+  // Follow the URL when it changes from outside the box ("Clear", a restored
+  // view, back/forward), but never while someone is typing in it.
+  useEffect(() => {
+    if (document.activeElement !== input.current) setValue(initial);
+  }, [initial]);
 
   function go(q: string) {
     const p = new URLSearchParams(params);
     p.delete("page");
     if (q.trim()) p.set("q", q.trim());
     else p.delete("q");
+    rememberList(pathname, p.toString());
     start(() => router.replace(p.size ? `${pathname}?${p}` : pathname, { scroll: false }));
   }
 
@@ -50,6 +59,7 @@ export function AdminSearch({ initial, placeholder, clearLabel }: { initial: str
         <path d="M20 20l-3.5-3.5" />
       </svg>
       <input
+        ref={input}
         type="search"
         name="q"
         value={value}
