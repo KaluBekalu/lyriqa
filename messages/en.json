@@ -386,7 +386,23 @@
       "lyricsHidden": "Lyrics hidden",
       "newTitle": "New Song",
       "editTitle": "Edit · {title}",
-      "newInAlbum": "New song in “{album}”"
+      "newInAlbum": "New song in “{album}”",
+      "colTitle": "Title",
+      "colArtist": "Singer",
+      "colAlbum": "Album",
+      "colLanguage": "Language",
+      "colUpdated": "Updated",
+      "filterLanguage": "Language",
+      "filterLyrics": "Lyrics",
+      "lyricsShown": "Shown",
+      "filterVideo": "Video",
+      "videoYes": "Has video",
+      "videoNo": "No video",
+      "filterAlbum": "Album",
+      "albumAny": "On an album",
+      "albumNone": "Single",
+      "hasVideo": "Has a video",
+      "track": "#{n}"
     },
     "artists": {
       "heading": "Artists",
@@ -397,7 +413,16 @@
       "newTitle": "New Artist",
       "editTitle": "Edit · {name}",
       "searchPlaceholder": "Search by name, Ge'ez or Latin…",
-      "albumCount": "{n} albums"
+      "albumCount": "{n} albums",
+      "colName": "Name",
+      "colType": "Type",
+      "colSongs": "Songs",
+      "colAlbums": "Albums",
+      "colAdded": "Added",
+      "filterType": "Type",
+      "filterSongs": "Songs",
+      "songsNone": "No songs",
+      "songsSome": "Has songs"
     },
     "categories": {
       "heading": "Themes",
@@ -579,7 +604,18 @@
       "createAndAddSongs": "Create album and add songs",
       "addNewSong": "+ Add a new song",
       "addExistingSong": "Move an existing song here",
-      "trackNoHint": "Typing a number that's taken swaps the two tracks."
+      "trackNoHint": "Typing a number that's taken swaps the two tracks.",
+      "colTitle": "Album",
+      "colArtist": "Singer",
+      "colYear": "Year",
+      "colSongs": "Songs",
+      "filterCover": "Cover",
+      "coverYes": "Has cover",
+      "coverNo": "No cover",
+      "filterYear": "Year",
+      "yearNone": "No year",
+      "filterSongs": "Songs",
+      "songsNone": "Empty"
     },
     "languages": {
       "proposedTitle": "New language proposed",
@@ -619,12 +655,75 @@
     },
     "list": {
       "clear": "Clear search",
-      "showing": "Showing {shown} of {total}",
-      "showingMatches": "{shown} of {total} matching “{q}”",
+      "range": "{from}–{to} of {total}",
+      "rangeMatches": "{from}–{to} of {total} matching “{q}”",
       "noMatch": "Nothing matches “{q}”.",
+      "noMatchFilters": "Nothing matches these filters.",
       "empty": "Nothing here yet.",
-      "showMore": "Show {n} more",
-      "remaining": "{n} not shown"
+      "reset": "Clear all",
+      "all": "All",
+      "prev": "Prev",
+      "next": "Next",
+      "pages": "Pages",
+      "perPage": "Per page",
+      "selectAll": "Select all on this page"
+    },
+    "bulk": {
+      "bar": "Bulk actions",
+      "action": "Action",
+      "chooseAction": "Choose an action…",
+      "apply": "Apply",
+      "working": "Working…",
+      "deselect": "Deselect",
+      "dismiss": "Dismiss",
+      "selected": "{what} selected",
+      "done": "Done: {what} changed.",
+      "skipped": "{n} skipped.",
+      "confirmTitle": "Delete {what}?",
+      "confirmDelete": "This can’t be undone.",
+      "confirmOk": "Yes, delete",
+      "badSelection": "Select between 1 and {max} rows.",
+      "unknownAction": "Unknown action.",
+      "pickLanguage": "Pick a language.",
+      "pickAlbum": "Pick an album.",
+      "albumOtherArtist": "Every song must be by the album’s singer.",
+      "oneArtistOnly": "Moving to an album needs songs by one singer. Narrow the selection to one singer.",
+      "badYear": "Year must be between 1900 and 2100.",
+      "selectRow": "Select {name}",
+      "song": {
+        "one": "# song",
+        "other": "# songs"
+      },
+      "artist": {
+        "one": "# artist",
+        "other": "# artists"
+      },
+      "album": {
+        "one": "# album",
+        "other": "# albums"
+      },
+      "songs": {
+        "hideLyrics": "Hide lyrics",
+        "showLyrics": "Show lyrics",
+        "language": "Change language",
+        "languagePick": "Language…",
+        "moveToAlbum": "Move to album",
+        "albumPick": "Album…",
+        "detachAlbum": "Take off album",
+        "delete": "Delete"
+      },
+      "artists": {
+        "singer": "Mark as singer",
+        "choir": "Mark as choir",
+        "delete": "Delete (only those with no songs)"
+      },
+      "albums": {
+        "year": "Set year (empty clears it)",
+        "yearPick": "Year",
+        "delete": "Delete (songs are kept)"
+      },
+      "confirmCancel": "Keep them",
+      "doneDeleted": "Deleted {what}."
     }
   },
   "meta": {
