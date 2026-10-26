@@ -158,9 +158,17 @@ export function LyricsEditor({
     <div>
       {/* writing instructions, folded away until wanted */}
       <details className="group mb-4 border-l-2 border-gold bg-paper-deep/40 text-sm leading-6">
-        <summary className="flex cursor-pointer list-none items-center gap-2 px-4 py-2.5 font-medium [&::-webkit-details-marker]:hidden">
-          <span aria-hidden className="text-gold transition-transform group-open:rotate-90">▸</span>
-          {t("howToHeading")}
+        <summary className="flex cursor-pointer list-none items-center gap-2.5 px-4 py-2.5 font-medium [&::-webkit-details-marker]:hidden">
+          {/* help mark: a drawn circle-question, not an emoji, so it matches the ink */}
+          <svg aria-hidden viewBox="0 0 24 24" className="h-5 w-5 shrink-0 text-gold" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+            <circle cx="12" cy="12" r="9.5" />
+            <path d="M9.4 9.2a2.7 2.7 0 0 1 5.2 1c0 1.8-2.6 2.4-2.6 4" />
+            <circle cx="12" cy="17.3" r="0.6" fill="currentColor" stroke="none" />
+          </svg>
+          <span className="flex-1">{t("howToHeading")}</span>
+          <svg aria-hidden viewBox="0 0 24 24" className="h-6 w-6 shrink-0 text-muted transition-transform group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
         </summary>
         <ul className="list-inside list-disc px-4 pb-4 text-muted">
           <li>{t("howTo1")}</li>
