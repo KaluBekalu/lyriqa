@@ -73,10 +73,12 @@ export async function AdminList({
         </Link>
       </div>
 
-      <div className="mt-6 flex flex-col gap-4">
-        <AdminSearch initial={state.q} placeholder={searchPlaceholder} clearLabel={t("clear")} />
+      <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:gap-6">
+        <div className="lg:w-80 lg:shrink-0">
+          <AdminSearch initial={state.q} placeholder={searchPlaceholder} clearLabel={t("clear")} />
+        </div>
         {filters.length > 0 && (
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2 lg:ml-auto lg:justify-end">
             {filters.map((g) => (
               <FilterRow key={g.key} group={g} path={path} state={state} allLabel={t("all")} />
             ))}
@@ -155,8 +157,8 @@ function FilterRow({ group, path, state, allLabel }: { group: FilterGroup; path:
         href={listHref(path, state, { filters: { [group.key]: value } })}
         scroll={false}
         aria-current={on ? "true" : undefined}
-        className={`border-[1.5px] px-2.5 py-1 text-xs leading-none transition-colors ${
-          on ? "border-ink bg-ink text-paper" : "border-rule text-muted hover:border-ink hover:text-ink"
+        className={`-ml-[1.5px] whitespace-nowrap border-[1.5px] px-2 py-1 text-xs leading-none transition-colors first-of-type:ml-0 ${
+          on ? "relative z-10 border-ink bg-ink text-paper" : "border-rule text-muted hover:relative hover:z-10 hover:border-ink hover:text-ink"
         }`}
       >
         {label}
@@ -164,10 +166,12 @@ function FilterRow({ group, path, state, allLabel }: { group: FilterGroup; path:
     );
   };
   return (
-    <div className="flex flex-wrap items-center gap-1.5">
-      <span className="mr-1 w-20 shrink-0 text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted">{group.label}</span>
-      {chip(allLabel, null)}
-      {group.options.map((o) => chip(o.label, o.value))}
+    <div role="group" aria-label={group.label} className="flex items-center gap-2">
+      <span className="text-[0.65rem] font-semibold uppercase tracking-[0.14em] text-muted">{group.label}</span>
+      <span className="flex">
+        {chip(allLabel, null)}
+        {group.options.map((o) => chip(o.label, o.value))}
+      </span>
     </div>
   );
 }
