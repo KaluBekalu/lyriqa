@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { isFavorite, toggleFavorite } from "@/lib/favorites";
+import { track } from "@/lib/analytics";
+import { EVENTS } from "@lyriqa/core";
 
 const SIZE_KEY = "lyriqa:lyrics-size";
 const SIZES = ["base", "lg", "xl"] as const;
@@ -46,16 +48,31 @@ export function SongActions({
       <button
         type="button"
         className={`${btn} ${fav ? "btn-active" : ""}`}
-        onClick={() => setFav(toggleFavorite(slug))}
+        onClick={() => {
+          const on = toggleFavorite(slug);
+          setFav(on);
+          track(EVENTS.favoriteToggled, { slug, on });
+        }}
       >
         {fav ? t("favorited") : t("favorite")}
       </button>
       {presentable && (
-        <Link href={`/songs/${slug}/present`} className={btn}>
+        <Link
+          href={`/songs/${slug}/present`}
+          className={btn}
+          onClick={() => track(EVENTS.songPresented, { slug })}
+        >
           {t("present")}
         </Link>
       )}
-      <button type="button" className={btn} onClick={() => window.print()}>
+      <button
+        type="button"
+        className={btn}
+        onClick={() => {
+          track(EVENTS.songPrinted, { slug });
+          window.print();
+        }}
+      >
         {t("print")}
       </button>
       <button
@@ -63,6 +80,7 @@ export function SongActions({
         className={btn}
         onClick={async () => {
           await navigator.clipboard.writeText(window.location.href);
+          track(EVENTS.songShared, { slug });
           setCopied(true);
           setTimeout(() => setCopied(false), 1500);
         }}

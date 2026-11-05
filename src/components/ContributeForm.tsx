@@ -11,6 +11,8 @@ import { ArtistPicker, type ArtistChoice } from "./ArtistPicker";
 import { ArtistBriefPanel, useArtistBrief } from "./ArtistBriefPanel";
 import { SongFields, emptySong, inputCls, labelCls, FieldError, type LanguageOption, type SongValues } from "./SongFields";
 import { UnsavedChangesGuard } from "./UnsavedChangesGuard";
+import { track } from "@/lib/analytics";
+import { EVENTS } from "@lyriqa/core";
 
 type Prefill = {
   songSlug?: string;
@@ -60,7 +62,10 @@ export function ContributeForm({
   const [state, formAction, pending] = useActionState<SubmitState, FormData>(
     async (prev, fd) => {
       const res = await submitContribution(prev, fd);
-      if (res.status === "ok") setDirty(false);
+      if (res.status === "ok") {
+        setDirty(false);
+        track(EVENTS.contributionSubmitted, { kind: isCorrection ? "correction" : "new" });
+      }
       return res;
     },
     { status: "idle" }

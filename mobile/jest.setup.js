@@ -12,3 +12,11 @@ jest.mock("@expo/vector-icons/Ionicons", () => {
   Icon.glyphMap = {};
   return { __esModule: true, default: Icon };
 });
+
+// Analytics are off under test (no EXPO_PUBLIC_POSTHOG_KEY), but the module still
+// imports the SDK, which pulls native deps. Stub it.
+jest.mock("posthog-react-native", () => ({
+  __esModule: true,
+  default: jest.fn(),
+  PostHogProvider: ({ children }) => children,
+}));

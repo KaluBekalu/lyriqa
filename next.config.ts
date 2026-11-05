@@ -9,6 +9,15 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   // @lyriqa/core ships raw TypeScript (shared with the mobile app).
   transpilePackages: ["@lyriqa/core"],
+  // PostHog ingest proxy: events go to our own origin, then on to PostHog EU.
+  async rewrites() {
+    return [
+      { source: "/ingest/static/:path*", destination: "https://eu-assets.i.posthog.com/static/:path*" },
+      { source: "/ingest/:path*", destination: "https://eu.i.posthog.com/:path*" },
+    ];
+  },
+  // PostHog's API paths end in a slash; don't let Next redirect them.
+  skipTrailingSlashRedirect: true,
   turbopack: {
     rules: {
       "*.css": {
