@@ -3,6 +3,8 @@
 import { useActionState, useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { submitAlbumContribution, type SubmitState } from "@/lib/actions/submit";
+import { track } from "@/lib/analytics";
+import { EVENTS } from "@lyriqa/core";
 import { EMAIL_RE } from "@/lib/validate";
 import type { SectionTypeInfo } from "@/lib/lyrics";
 import type { PickerArtist } from "@/lib/artistMatch";
@@ -52,9 +54,14 @@ export function AlbumWizard({
   const restored = useRef(false);
   const brief = useArtistBrief(head.artist);
 
-  const [state, formAction, pending] = useActionState<SubmitState, FormData>(submitAlbumContribution, {
-    status: "idle",
-  });
+  const [state, formAction, pending] = useActionState<SubmitState, FormData>(
+    async (prev, fd) => {
+      const res = await submitAlbumContribution(prev, fd);
+      if (res.status === "ok") track(EVENTS.contributionSubmitted, { kind: "album" });
+      return res;
+    },
+    { status: "idle" }
+  );
 
   // restore / persist the draft (best effort: storage can be unavailable)
   useEffect(() => {

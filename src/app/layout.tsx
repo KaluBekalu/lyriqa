@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale } from "next-intl/server";
 import { JsonLd } from "@/components/JsonLd";
+import { Analytics } from "@/components/Analytics";
 import { SITE_URL, SITE_NAME, SITE_TAGLINE, SITE_DESCRIPTION } from "@/lib/site";
 
 const serif = Noto_Serif_Ethiopic({
@@ -111,6 +112,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
       {/* suppress: browser extensions inject inline styles on <body> pre-hydration */}
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <JsonLd data={siteJsonLd} />
+        <Analytics />
         <NextIntlClientProvider>
           <SiteHeader />
           <main className="mx-auto w-full max-w-5xl flex-1 px-5">{children}</main>

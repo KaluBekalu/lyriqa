@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { Pressable, Share, StyleSheet, Text, View } from "react-native";
 
 import { songWebUrl } from "@/lib/links";
+import { EVENTS, track } from "@/analytics";
 import { useFavorites } from "@/store/favorites";
 import { useSettings } from "@/store/settings";
 import { space, useTheme } from "@/theme/styles";
@@ -43,8 +44,14 @@ export function ReaderToolbar({ song }: { song: SongDetail }) {
   const isFav = useFavorites((s) => Boolean(s.items[song.slug]));
   const toggleFav = useFavorites((s) => s.toggle);
 
-  const share = () =>
-    Share.share({ message: `${song.title} — ${song.artist.name}`, url: songWebUrl(song.slug) });
+  const share = () => {
+    track(EVENTS.songShared, { slug: song.slug });
+    return Share.share({ message: `${song.title} — ${song.artist.name}`, url: songWebUrl(song.slug) });
+  };
+  const onToggleFav = () => {
+    track(EVENTS.favoriteToggled, { slug: song.slug, on: !isFav });
+    toggleFav(song);
+  };
 
   return (
     <View style={local.row}>
@@ -60,7 +67,7 @@ export function ReaderToolbar({ song }: { song: SongDetail }) {
         icon={isFav ? "bookmark" : "bookmark-outline"}
         label={isFav ? tr("reader.unfavorite") : tr("reader.favorite")}
         active={isFav}
-        onPress={() => toggleFav(song)}
+        onPress={onToggleFav}
       />
       <ToolButton icon="share-outline" label={tr("song.share")} onPress={share} />
       <FontMenu visible={fontMenu} onClose={() => setFontMenu(false)} />

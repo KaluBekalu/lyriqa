@@ -2,7 +2,7 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 
 const CONTACT = "support@tibeblabs.com";
-const UPDATED = "2026-10-25";
+const UPDATED = "2026-11-04";
 
 export async function generateMetadata() {
   const t = await getTranslations("meta");
@@ -15,7 +15,7 @@ export async function generateMetadata() {
 
 export default async function PrivacyPage() {
   const t = await getTranslations("privacyPage");
-  const sections = ["collect", "device", "server", "contribute", "thirdParty", "children", "changes"] as const;
+  const sections = ["collect", "analytics", "device", "server", "contribute", "thirdParty", "children", "changes"] as const;
   return (
     <div className="mx-auto max-w-2xl py-14">
       <h1 className="font-serif text-3xl font-bold">{t("heading")}</h1>

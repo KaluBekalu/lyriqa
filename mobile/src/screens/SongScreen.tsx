@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
+import { EVENTS, track } from "@/analytics";
 import { BackRow } from "@/components/BackRow";
 import { Chip } from "@/components/Chip";
 import { LyricsView } from "@/components/LyricsView";
@@ -29,6 +30,18 @@ export function SongScreen() {
   useEffect(() => {
     if (data) pushRecent(data);
   }, [data, pushRecent]);
+
+  // Once per slug, not per refetch.
+  useEffect(() => {
+    if (!data) return;
+    track(EVENTS.songViewed, {
+      slug: data.slug,
+      artist: data.artist.slug,
+      language: data.language.code,
+      lyrics_visible: data.lyricsVisible,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- fire on slug change only
+  }, [data?.slug]);
 
   return (
     <View style={t.layout.screen} testID="song-screen">

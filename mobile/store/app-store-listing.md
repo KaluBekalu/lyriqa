@@ -11,7 +11,7 @@ Copy for App Store Connect. Character limits are Apple's; counts are shown so ed
 | Primary language | English (U.S.) · add Amharic localization for description |
 | Primary category | Music |
 | Secondary category | Reference |
-| Age rating | 4+ (no objectionable content, no accounts, no tracking) |
+| Age rating | 4+ (no objectionable content, no accounts, no ads) |
 | Price | Free |
 | Support URL | https://lyriqa.tibeblabs.com/about |
 | Marketing URL | https://lyriqa.tibeblabs.com |
@@ -57,7 +57,7 @@ TAKE IT WITH YOU
 BUILT BY THE COMMUNITY
 Lyrics come from the community and from public archives. Found a mistake or a missing song? Suggest a correction from the song page and it goes straight to the editors.
 
-No account. No ads. No tracking. Just the words.
+No account. No ads. Just the words.
 
 ## Description · Amharic (for the Amharic localization)
 
@@ -90,9 +90,14 @@ No account. No ads. No tracking. Just the words.
 
 ## App Privacy questionnaire (App Store Connect → App Privacy)
 
-Answer **"No, we do not collect data from this app."**
+Answer **"Yes, we collect data from this app"**, then declare exactly two types, both **not linked to the user's identity** and **not used for tracking**:
 
-Rationale: no accounts, no analytics or ads SDKs. Favorites, recents, settings and the lyrics cache live only on the device. The API sees an IP address transiently for rate limiting, which Apple does not count as collection when it is not stored or linked to the user. Expo Updates sends app version and platform only.
+| Data type | Category | Purpose |
+|---|---|---|
+| Product Interaction | Usage Data | Analytics |
+| Device ID | Identifiers | Analytics |
+
+Rationale: the app sends screen views and a handful of product events (song opened, search run, favorite toggled, share tapped) to PostHog, hosted in the EU. PostHog's SDK keeps a random anonymous id on the device so repeat opens count as one user; the app never calls identify(), so the id is linked to nothing. Search queries are sent as typed, so answer "Search History" only if Apple's reviewer asks; it is arguably covered by Product Interaction. No ads SDK, no App Tracking Transparency prompt needed (first-party analytics, no data brokers, no cross-app linking). Favorites, recents, settings and the lyrics cache still live only on the device. The API sees an IP address transiently for rate limiting. Expo Updates sends app version and platform only.
 
 ## Review notes (App Review Information)
 

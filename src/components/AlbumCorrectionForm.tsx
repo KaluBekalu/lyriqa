@@ -3,6 +3,8 @@
 import { useActionState, useState } from "react";
 import { useTranslations } from "next-intl";
 import { submitAlbumCorrection, type SubmitState } from "@/lib/actions/submit";
+import { track } from "@/lib/analytics";
+import { EVENTS } from "@lyriqa/core";
 import { UnsavedChangesGuard } from "./UnsavedChangesGuard";
 
 const inputCls =
@@ -22,7 +24,11 @@ export function AlbumCorrectionForm({
   const t = useTranslations("contribute");
   const [dirty, setDirty] = useState(false);
   const [state, formAction, pending] = useActionState<SubmitState, FormData>(
-    submitAlbumCorrection,
+    async (prev, fd) => {
+      const res = await submitAlbumCorrection(prev, fd);
+      if (res.status === "ok") track(EVENTS.contributionSubmitted, { kind: "album_correction" });
+      return res;
+    },
     { status: "idle" }
   );
 

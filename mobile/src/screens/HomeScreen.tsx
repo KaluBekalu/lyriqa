@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
+import { EVENTS, track } from "@/analytics";
 import { getStats, listArtists, listCategoryGroups, listLanguages, listSongs } from "@/api/catalog";
 import { qk } from "@/api/keys";
 import { ArtistRow } from "@/components/ArtistRow";
@@ -32,6 +33,17 @@ export function HomeScreen() {
   const q = useDebouncedValue(text, 250);
   const searching = searchOpen || text.trim().length > 0;
   const search = useSearch(q);
+
+  useEffect(() => {
+    if (!search.isEnabled || !search.data) return;
+    const { songs, artists, albums } = search.data;
+    track(EVENTS.searched, {
+      query: q.trim(),
+      songs: songs.length,
+      artists: artists.length,
+      albums: albums.length,
+    });
+  }, [q, search.data, search.isEnabled]);
 
   const closeSearch = () => {
     setText("");

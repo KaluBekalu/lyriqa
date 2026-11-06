@@ -3,6 +3,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 
+import { useScreenTracking } from "@/analytics";
 import { AppProviders } from "@/providers/AppProviders";
 import { useAppFonts } from "@/theme/fonts";
 import { useScheme } from "@/theme/theme";
@@ -35,6 +36,7 @@ export default function RootLayout() {
 function ThemedStack() {
   const t = useTheme();
   const scheme = useScheme();
+  useScreenTracking();
   return (
     <>
       {/* The masthead is dark in both modes, so the status bar is always light-on-dark. */}

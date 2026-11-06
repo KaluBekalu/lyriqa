@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { TypeBadge, NoLyricsBadge } from "./badges";
+import { track } from "@/lib/analytics";
+import { EVENTS } from "@lyriqa/core";
 
 type Results = {
   songs: {
@@ -54,6 +56,12 @@ export function InstantSearch({
         if (res.ok) {
           const data: Results = await res.json();
           setResults(data);
+          track(EVENTS.searched, {
+            query: q.trim(),
+            songs: data.songs.length,
+            artists: data.artists.length,
+            albums: data.albums.length,
+          });
           setOpen(true);
           setActive(-1);
         }
