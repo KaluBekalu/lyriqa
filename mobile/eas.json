@@ -13,14 +13,16 @@
       "distribution": "internal",
       "channel": "preview",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://lyriqa.tibeblabs.com/api/v1"
+        "EXPO_PUBLIC_API_URL": "https://lyriqa.tibeblabs.com/api/v1",
+        "EXPO_PUBLIC_POSTHOG_KEY": "phc_t7j86ZGg5r73zjtscBCXqcTih5yuYMD7hy6MwAs2wRN2"
       }
     },
     "production": {
       "autoIncrement": true,
       "channel": "production",
       "env": {
-        "EXPO_PUBLIC_API_URL": "https://lyriqa.tibeblabs.com/api/v1"
+        "EXPO_PUBLIC_API_URL": "https://lyriqa.tibeblabs.com/api/v1",
+        "EXPO_PUBLIC_POSTHOG_KEY": "phc_t7j86ZGg5r73zjtscBCXqcTih5yuYMD7hy6MwAs2wRN2"
       }
     }
   },
