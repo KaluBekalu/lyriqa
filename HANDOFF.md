@@ -50,9 +50,22 @@ Postgres CLI: `/opt/homebrew/opt/postgresql@16/bin/psql -d lyriqa -U postgres`
 
 ## Open threads
 
+- **Link prefetch storm (perf, not yet fixed).** A song page fires ~60
+  `?_rsc=` prefetch requests on load: every `<Link>` prefetches when it scrolls
+  into view and nothing sets `prefetch={false}`. Song page links: header nav (5),
+  artist, album, one per category chip, one per album track, one per other
+  album, present, contribute, rights, footer (4). They fire twice with different
+  tokens (server render pass, then client router pass). Each is tiny (0.1–1.3 kB,
+  only the static shell since pages are `force-dynamic`) but each is a Vercel
+  serverless invocation, so it scales with traffic. Seen 2026-11-06 on
+  /songs/endihu: 60 of 114 requests. Fix: `prefetch={false}` on list-style links
+  (category chips in src/app/songs/[slug]/page.tsx, tracklist rows, other-album
+  cards, SiteFooter, SongRow); keep default prefetch on SiteHeader nav and the
+  artist/album links. Expect <10 prefetches per page afterwards. Not urgent at
+  current traffic.
+
 - 199 songs skipped by enrichment validation (165 "chorus >60%"), see report —
   could re-run with relaxed cap or Opus.
 - Design-language sketches awaiting a verdict: `.planning/sketches/001` (Zema
   Poster / Midnight Vinyl / Kitab) — current look is "illuminated manuscript".
-- Not deployed anywhere; .env secrets are dev defaults (change before deploy).
 - Admin password change is manual (edit .env, delete AdminUser row, re-seed).
