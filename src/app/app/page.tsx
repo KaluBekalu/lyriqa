@@ -6,8 +6,8 @@ import { ANDROID_APP_ENABLED } from "@/lib/app-store";
 export async function generateMetadata() {
   const t = await getTranslations("meta");
   return {
-    title: t("appTitle"),
-    description: t("appDesc"),
+    title: ANDROID_APP_ENABLED ? t("appTitleAll") : t("appTitle"),
+    description: ANDROID_APP_ENABLED ? t("appDescAll") : t("appDesc"),
     alternates: { canonical: "/app" },
   };
 }

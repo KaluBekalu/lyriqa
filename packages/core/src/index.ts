@@ -18,4 +18,4 @@ export {
 } from "./section-types";
 export { COVER_PALETTE, coverColors, type CoverColors } from "./cover";
 export type * from "./api-types";
-export { EVENTS, type EventName, type EventProps } from "./analytics";
+export { EVENTS, type AppStore, type AppStorePlacement, type EventName, type EventProps } from "./analytics";

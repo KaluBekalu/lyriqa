@@ -16,6 +16,9 @@ export const EVENTS = {
 
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];
 
+export type AppStore = "ios" | "android";
+export type AppStorePlacement = "footer" | "home" | "app_page" | "get";
+
 export type EventProps = {
   [EVENTS.songViewed]: { slug: string; artist: string; language: string; lyrics_visible: boolean };
   /** `query` is what the user typed; it is the whole point of the event. */
@@ -25,6 +28,7 @@ export type EventProps = {
   [EVENTS.songPresented]: { slug: string };
   [EVENTS.songPrinted]: { slug: string };
   [EVENTS.contributionSubmitted]: { kind: "new" | "correction" | "album" | "album_correction" };
-  /** Website only: a store badge was tapped. `placement` is where on the site. */
-  [EVENTS.appStoreClicked]: { store: "ios" | "android"; placement: "footer" | "home" | "app_page" };
+  /** Website only: a store link was followed. `placement` is where on the site;
+   *  "get" is the /get short link, captured server-side. */
+  [EVENTS.appStoreClicked]: { store: AppStore; placement: AppStorePlacement };
 };

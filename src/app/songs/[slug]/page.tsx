@@ -14,6 +14,7 @@ import { SongPeek } from "@/components/SongPeek";
 import { JsonLd } from "@/components/JsonLd";
 import { stripSectionHeaders } from "@/lib/lyrics";
 import { SITE_URL, absUrl, lyricsExcerpt } from "@/lib/site";
+import { APP_SCHEME, IOS_APP_ID } from "@/lib/app-store";
 
 async function getSong(slug: string) {
   return prisma.song.findUnique({
@@ -42,6 +43,8 @@ export async function generateMetadata({
   const description = excerpt ? `${generic}: ${excerpt}` : generic;
   const url = `/songs/${song.slug}`;
   return {
+    // Safari Smart App Banner opens this song in the app, not the home screen.
+    itunes: { appId: IOS_APP_ID, appArgument: `${APP_SCHEME}://songs/${slug}` },
     title,
     description,
     alternates: { canonical: url },

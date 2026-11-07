@@ -9,7 +9,7 @@ import { getLocale } from "next-intl/server";
 import { JsonLd } from "@/components/JsonLd";
 import { Analytics } from "@/components/Analytics";
 import { SITE_URL, SITE_NAME, SITE_TAGLINE, SITE_DESCRIPTION } from "@/lib/site";
-import { IOS_APP_ID } from "@/lib/app-store";
+import { APP_SCHEME, IOS_APP_ID } from "@/lib/app-store";
 
 const serif = Noto_Serif_Ethiopic({
   variable: "--font-ethiopic-serif",
@@ -68,10 +68,16 @@ export const metadata: Metadata = {
     googleBot: { index: true, follow: true, "max-snippet": -1, "max-image-preview": "large" },
   },
   formatDetection: { telephone: false },
-  // Safari's native "Open in the App Store" strip on every page.
+  // Safari's native "Open in the App Store" strip. Song pages add an
+  // app-argument so "Open" lands on that song; /admin and the presenter
+  // view switch it off in their own metadata.
   itunes: { appId: IOS_APP_ID },
-  // App Links: lets Facebook/Telegram-style previews offer "Open in app".
-  other: { "al:ios:app_store_id": IOS_APP_ID, "al:ios:app_name": SITE_NAME },
+  // App Links (al:ios:url is required or the other two are ignored).
+  other: {
+    "al:ios:app_store_id": IOS_APP_ID,
+    "al:ios:app_name": SITE_NAME,
+    "al:ios:url": `${APP_SCHEME}://`,
+  },
 };
 
 const siteJsonLd = [

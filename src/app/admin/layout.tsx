@@ -6,6 +6,7 @@ import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false, nocache: true },
+  itunes: null,
 };
 
 export default async function AdminLayout({

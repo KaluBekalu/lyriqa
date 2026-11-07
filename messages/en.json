@@ -753,7 +753,9 @@
     "artistDesc": "{name} — all songs and albums",
     "categoryDesc": "{count, plural, =0 {No songs yet} one {# song} other {# songs}} in the {name} theme ({group}) — mezmur lyrics on Lyriqa",
     "appTitle": "Lyriqa for iPhone",
-    "appDesc": "Mezmur lyrics offline on iPhone: favorites, three Ethiopic typefaces, Amharic or English interface. Free."
+    "appDesc": "Mezmur lyrics offline on iPhone: favorites, three Ethiopic typefaces, Amharic or English interface. Free.",
+    "appTitleAll": "The Lyriqa app",
+    "appDescAll": "Mezmur lyrics offline on iPhone and Android: favorites, three Ethiopic typefaces, Amharic or English interface. Free."
   },
   "songFields": {
     "artist": "Singer / Choir",
@@ -859,6 +861,7 @@
     "feat_search_body": "Ge'ez or Latin letters both work, same as on the website.",
     "feat_free_title": "Free, no account.",
     "feat_free_body": "Nothing to sign up for. Nothing to pay.",
-    "noApp": "Prefer the website? It works on any phone and keeps your favorites in the browser, so you don't need an account there either."
+    "noApp": "Prefer the website? It works on any phone and keeps your favorites in the browser, so you don't need an account there either.",
+    "homeSubAll": "iPhone & Android app"
   }
 }

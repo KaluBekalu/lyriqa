@@ -2,18 +2,23 @@
  * Where the native apps live and how the website links to them.
  *
  * Flip ANDROID_APP_ENABLED to true when the Play Store listing is live. Every
- * badge, the /app page and the /get redirect read this one switch; nothing
- * else needs to change for Android to appear.
+ * badge, the /app page copy and metadata, the home strip and the /get
+ * redirect read this one switch.
  */
 
 export const IOS_APP_ID = "6826993792";
 export const ANDROID_PACKAGE = "com.tibeblabs.lyriqa";
 export const ANDROID_APP_ENABLED = false;
 
-export type Store = "ios" | "android";
+import type { AppStore, AppStorePlacement } from "@lyriqa/core";
+
+export type Store = AppStore;
 /** Where on the site the link sits. Shows up in PostHog and, when a
  *  provider token is set, in App Store Connect > Analytics > Campaigns. */
-export type Placement = "footer" | "home" | "app_page" | "get";
+export type Placement = AppStorePlacement;
+
+/** Custom URL scheme registered by the Expo app (mobile/app.json). */
+export const APP_SCHEME = "lyriqa";
 
 /** App Store Connect "provider token" (pt=). Optional; without it Apple
  *  ignores the campaign token and only PostHog sees the placement. */

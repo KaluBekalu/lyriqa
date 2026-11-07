@@ -8,7 +8,7 @@ import { enabledStores, storeUrl, type Placement, type Store } from "@/lib/app-s
 
 const BADGE: Record<Store, { src: string; w: number; h: number }> = {
   ios: { src: "/app-store/badge-en.svg", w: 120, h: 40 },
-  android: { src: "/app-store/google-play-en.png", w: 135, h: 40 },
+  android: { src: "/app-store/google-play-en.png", w: 103, h: 40 },
 };
 
 /** Official store badges for every enabled store, sized to a 40px row.
