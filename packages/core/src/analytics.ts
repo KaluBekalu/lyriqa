@@ -11,6 +11,7 @@ export const EVENTS = {
   songPresented: "song_presented",
   songPrinted: "song_printed",
   contributionSubmitted: "contribution_submitted",
+  appStoreClicked: "app_store_clicked",
 } as const;
 
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];
@@ -24,4 +25,6 @@ export type EventProps = {
   [EVENTS.songPresented]: { slug: string };
   [EVENTS.songPrinted]: { slug: string };
   [EVENTS.contributionSubmitted]: { kind: "new" | "correction" | "album" | "album_correction" };
+  /** Website only: a store badge was tapped. `placement` is where on the site. */
+  [EVENTS.appStoreClicked]: { store: "ios" | "android"; placement: "footer" | "home" | "app_page" };
 };

@@ -2,6 +2,7 @@ export const dynamic = "force-dynamic";
 
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { AppPromo } from "@/components/AppPromo";
 import { InstantSearch } from "@/components/InstantSearch";
 import { SectionHeading } from "@/components/SectionHeading";
 import { SongRow } from "@/components/SongRow";
@@ -56,6 +57,8 @@ export default async function HomePage() {
           ]}
         />
       </section>
+
+      <AppPromo />
 
       <div className="grid gap-14 pb-10 sm:grid-cols-5">
         <section className="sm:col-span-3">
