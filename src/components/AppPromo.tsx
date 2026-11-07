@@ -2,31 +2,36 @@ import Image from "next/image";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { AppStoreBadges } from "@/components/AppStoreBadges";
-import { SectionHeading } from "@/components/SectionHeading";
 
-/** Home page strip pointing at the native app: one framed screenshot, a few
- *  lines, the store badge(s). */
+/** Compact home page strip pointing at the native app: a cropped phone
+ *  thumbnail, two lines, the store badge(s). Sits between the hero and the
+ *  catalogue grid, so it is sized like a notice, not a landing page. */
 export async function AppPromo() {
   const t = await getTranslations("app");
   return (
-    <section className="mb-14">
-      <SectionHeading title={t("homeTitle")} sub={t("homeSub")} />
-      <div className="flex flex-col gap-8 sm:flex-row sm:items-center">
-        <Link href="/app" className="mx-auto w-40 shrink-0 sm:mx-0 sm:w-44" aria-hidden tabIndex={-1}>
-          <Image
-            src="/app-store/reader-light.webp"
-            alt=""
-            width={640}
-            height={1391}
-            sizes="176px"
-            className="h-auto w-full"
-          />
-        </Link>
-        <div className="max-w-md">
-          <p className="font-serif text-2xl font-bold leading-snug">{t("homeLead")}</p>
-          <p className="mt-3 leading-7 text-muted">{t("homeBody")}</p>
-          <AppStoreBadges placement="home" scale={1.15} className="mt-5" />
-          <Link href="/app" className="mt-3 inline-block text-sm text-accent hover:underline">
+    <section className="mb-14 flex items-center gap-5 border-y-[1.5px] border-ink/20 py-5 sm:gap-7">
+      <Link
+        href="/app"
+        aria-hidden
+        tabIndex={-1}
+        className="h-28 w-16 shrink-0 overflow-hidden rounded-t-xl border border-ink/15 sm:h-32 sm:w-[4.5rem]"
+      >
+        <Image
+          src="/app-store/reader-light-thumb.webp"
+          alt=""
+          width={400}
+          height={808}
+          sizes="72px"
+          className="h-auto w-full"
+        />
+      </Link>
+      <div className="min-w-0 flex-1">
+        <p className="text-xs uppercase tracking-[0.2em] text-muted">{t("homeSub")}</p>
+        <p className="mt-1 font-serif text-lg font-bold leading-snug sm:text-xl">{t("homeLead")}</p>
+        <p className="mt-1 text-sm leading-6 text-muted">{t("homeBody")}</p>
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <AppStoreBadges placement="home" />
+          <Link href="/app" className="text-sm text-accent hover:underline">
             {t("homeMore")}
           </Link>
         </div>
