@@ -12,6 +12,7 @@ export default function robots(): MetadataRoute.Robots {
           "/api/",
           "/search",
           "/favorites",
+          "/get",
           "/songs/*/present",
         ],
       },

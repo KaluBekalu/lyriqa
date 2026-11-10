@@ -29,6 +29,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { url: absUrl("/artists"), lastModified: newest, changeFrequency: "weekly", priority: 0.8 },
     { url: absUrl("/categories"), changeFrequency: "weekly", priority: 0.6 },
     { url: absUrl("/about"), changeFrequency: "monthly", priority: 0.3 },
+    { url: absUrl("/app"), changeFrequency: "monthly", priority: 0.5 },
     { url: absUrl("/contribute"), changeFrequency: "monthly", priority: 0.4 },
     { url: absUrl("/rights"), changeFrequency: "yearly", priority: 0.2 },
     { url: absUrl("/privacy"), changeFrequency: "yearly", priority: 0.2 },

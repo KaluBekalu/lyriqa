@@ -751,7 +751,11 @@
     "songDesc": "የ\"{title}\" መዝሙር ግጥም በ{artist}",
     "albumDesc": "የ{artist} \"{title}\" አልበም",
     "artistDesc": "{name} — ሁሉም መዝሙሮች እና አልበሞች",
-    "categoryDesc": "በ{name} ምድብ ({group}) {count, plural, =0 {እስካሁን መዝሙር የለም} one {# መዝሙር} other {# መዝሙሮች}} — የመዝሙር ግጥሞች በሊሪቃ"
+    "categoryDesc": "በ{name} ምድብ ({group}) {count, plural, =0 {እስካሁን መዝሙር የለም} one {# መዝሙር} other {# መዝሙሮች}} — የመዝሙር ግጥሞች በሊሪቃ",
+    "appTitle": "ሊሪቃ ለ iPhone",
+    "appDesc": "የመዝሙር ግጥሞች በiPhone ላይ ያለ ኢንተርኔት፦ ተወዳጆች፣ ሦስት የግዕዝ ቅርጸ ቁምፊዎች፣ የአማርኛ ወይም የእንግሊዝኛ ገጽ። ነጻ።",
+    "appTitleAll": "የሊሪቃ መተግበሪያ",
+    "appDescAll": "የመዝሙር ግጥሞች በiPhone እና በAndroid ላይ ያለ ኢንተርኔት፦ ተወዳጆች፣ ሦስት የግዕዝ ቅርጸ ቁምፊዎች፣ የአማርኛ ወይም የእንግሊዝኛ ገጽ። ነጻ።"
   },
   "songFields": {
     "artist": "ዘማሪ / መዘምራን",
@@ -831,5 +835,33 @@
   },
   "trackList": {
     "hasVideo": "ቪዲዮ አለው"
+  },
+  "app": {
+    "badgeIos": "ከApp Store ያውርዱ",
+    "badgeAndroid": "ከGoogle Play ያግኙ",
+    "homeTitle": "ሊሪቃ በስልክዎ",
+    "homeSub": "iPhone app",
+    "homeLead": "ያው ቤተ መዝገብ፣ ኔትወርክ ሳያስፈልግ።",
+    "homeBody": "የከፈቱት መዝሙር በስልክዎ ላይ ይቆያል። ተወዳጆች፣ ሦስት የግዕዝ ቅርጸ ቁምፊዎች፣ አማርኛ ወይም እንግሊዝኛ። ነጻ፣ መለያ አያስፈልግም።",
+    "homeMore": "ስለ መተግበሪያው ተጨማሪ →",
+    "headingIos": "ሊሪቃ ለ iPhone",
+    "headingAll": "የሊሪቃ መተግበሪያ",
+    "lead": "የመዝሙር ግጥሞች በአማርኛ፣ በትግርኛ እና በአፋን ኦሮሞ፣ ኔትወርክ በሌለበትም የሚነበቡ።",
+    "shot_reader-light": "በብርሃን ገጽታ የተከፈተ መዝሙር፣ ከአማርኛ ርዕስና ከትርጉም ፊደል ጋር",
+    "shot_search": "በላቲን ፊደል የተጻፈ ፍለጋ ውጤቶች",
+    "shot_library": "የተወዳጆች ዝርዝር",
+    "shot_reader-dark": "ያው አንባቢ በጨለማ ገጽታ",
+    "feat_offline_title": "ያለ ኢንተርኔት ይሰራል።",
+    "feat_offline_body": "አንዴ የከፈቱት መዝሙር በአውቶቡስ ላይም ሆነ ኔትወርክ በሌለበት ቦታ ይነበባል።",
+    "feat_favorites_title": "ተወዳጆች።",
+    "feat_favorites_body": "በየሳምንቱ የሚዘምሯቸው መዝሙሮች በአንድ ዝርዝር፣ ከመነሻ ገጹ በሁለት ንክኪ።",
+    "feat_typefaces_title": "ሦስት የግዕዝ ቅርጸ ቁምፊዎች።",
+    "feat_typefaces_body": "የብርሃንና የጨለማ ገጽታ። ገጹ በአማርኛ ወይም በእንግሊዝኛ፣ እንደ ምርጫዎ።",
+    "feat_search_title": "እንደሚጽፉት ይፈልጉ።",
+    "feat_search_body": "በግዕዝም በላቲንም ፊደል ይሰራል፣ ልክ እንደ ድረ ገጹ።",
+    "feat_free_title": "ነጻ፣ መለያ አያስፈልግም።",
+    "feat_free_body": "የሚመዘገቡት ነገር የለም። የሚከፍሉት የለም።",
+    "noApp": "ድረ ገጹን ይመርጣሉ? በማንኛውም ስልክ ይሰራል፤ ተወዳጆችዎን በአሳሽዎ ውስጥ ያስቀምጣል፣ እዚያም መለያ አያስፈልግም።",
+    "homeSubAll": "iPhone & Android app"
   }
 }

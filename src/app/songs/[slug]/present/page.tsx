@@ -18,6 +18,8 @@ export async function generateMetadata({
     title: song ? `${song.title} — ${song.artist.name}` : undefined,
     robots: { index: false, follow: true },
     alternates: { canonical: `/songs/${slug}` },
+    // Full-screen projector view: no Smart App Banner across the top.
+    itunes: null,
   };
 }
 

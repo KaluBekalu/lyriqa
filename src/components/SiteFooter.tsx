@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { AppStoreBadges } from "@/components/AppStoreBadges";
 
 export async function SiteFooter() {
   const t = await getTranslations("footer");
@@ -11,6 +12,7 @@ export async function SiteFooter() {
           <div>
             <p className="font-serif text-xl font-bold">{t("brand")}</p>
             <p className="mt-1 text-sm text-paper/60">{t("subtitle")}</p>
+            <AppStoreBadges placement="footer" className="mt-5" />
           </div>
           <p className="flex gap-5 text-sm">
             <Link href="/contribute" className="text-gold hover:text-paper">{t("contribute")}</Link>

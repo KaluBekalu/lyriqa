@@ -11,9 +11,13 @@ export const EVENTS = {
   songPresented: "song_presented",
   songPrinted: "song_printed",
   contributionSubmitted: "contribution_submitted",
+  appStoreClicked: "app_store_clicked",
 } as const;
 
 export type EventName = (typeof EVENTS)[keyof typeof EVENTS];
+
+export type AppStore = "ios" | "android";
+export type AppStorePlacement = "footer" | "home" | "app_page" | "get";
 
 export type EventProps = {
   [EVENTS.songViewed]: { slug: string; artist: string; language: string; lyrics_visible: boolean };
@@ -24,4 +28,7 @@ export type EventProps = {
   [EVENTS.songPresented]: { slug: string };
   [EVENTS.songPrinted]: { slug: string };
   [EVENTS.contributionSubmitted]: { kind: "new" | "correction" | "album" | "album_correction" };
+  /** Website only: a store link was followed. `placement` is where on the site;
+   *  "get" is the /get short link, captured server-side. */
+  [EVENTS.appStoreClicked]: { store: AppStore; placement: AppStorePlacement };
 };

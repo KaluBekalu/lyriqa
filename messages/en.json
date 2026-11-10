@@ -751,7 +751,11 @@
     "songDesc": "Lyrics for \"{title}\" by {artist}",
     "albumDesc": "Album \"{title}\" by {artist}",
     "artistDesc": "{name} — all songs and albums",
-    "categoryDesc": "{count, plural, =0 {No songs yet} one {# song} other {# songs}} in the {name} theme ({group}) — mezmur lyrics on Lyriqa"
+    "categoryDesc": "{count, plural, =0 {No songs yet} one {# song} other {# songs}} in the {name} theme ({group}) — mezmur lyrics on Lyriqa",
+    "appTitle": "Lyriqa for iPhone",
+    "appDesc": "Mezmur lyrics offline on iPhone: favorites, three Ethiopic typefaces, Amharic or English interface. Free.",
+    "appTitleAll": "The Lyriqa app",
+    "appDescAll": "Mezmur lyrics offline on iPhone and Android: favorites, three Ethiopic typefaces, Amharic or English interface. Free."
   },
   "songFields": {
     "artist": "Singer / Choir",
@@ -831,5 +835,33 @@
   },
   "trackList": {
     "hasVideo": "Has a video"
+  },
+  "app": {
+    "badgeIos": "Download on the App Store",
+    "badgeAndroid": "Get it on Google Play",
+    "homeTitle": "Lyriqa on your phone",
+    "homeSub": "iPhone app",
+    "homeLead": "The same library, no signal needed.",
+    "homeBody": "Songs you open stay on your phone. Favorites, three Ethiopic typefaces, Amharic or English. Free, no account.",
+    "homeMore": "More about the app →",
+    "headingIos": "Lyriqa for iPhone",
+    "headingAll": "The Lyriqa app",
+    "lead": "Mezmur lyrics in Amharic, Tigrinya and Afaan Oromoo, readable without a signal.",
+    "shot_reader-light": "A song open in the reader, light theme, with the Amharic title and transliteration",
+    "shot_search": "Search results for a query typed in Latin letters",
+    "shot_library": "The favorites list",
+    "shot_reader-dark": "The same reader in dark theme",
+    "feat_offline_title": "Works offline.",
+    "feat_offline_body": "Any song you've opened once stays readable on the bus, in a church basement, anywhere the network drops.",
+    "feat_favorites_title": "Favorites.",
+    "feat_favorites_body": "The songs you sing every week in one list, two taps from the home screen.",
+    "feat_typefaces_title": "Three Ethiopic typefaces.",
+    "feat_typefaces_body": "Light and dark themes. Interface in Amharic or English, your choice.",
+    "feat_search_title": "Search the way you type.",
+    "feat_search_body": "Ge'ez or Latin letters both work, same as on the website.",
+    "feat_free_title": "Free, no account.",
+    "feat_free_body": "Nothing to sign up for. Nothing to pay.",
+    "noApp": "Prefer the website? It works on any phone and keeps your favorites in the browser, so you don't need an account there either.",
+    "homeSubAll": "iPhone & Android app"
   }
 }
