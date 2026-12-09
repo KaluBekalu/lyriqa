@@ -1,7 +1,8 @@
 // Sample catalog for development/demo. All lyric bodies are ORIGINAL
 // hymn-style placeholder texts written for this project — they are not
-// copies of real recorded mezmur lyrics. Real content arrives through
-// the contribution flow.
+// copies of real recorded mezmur lyrics. Artist and choir names are invented
+// (nature words, not people) and do not refer to real singers or choirs.
+// Real content arrives through the contribution flow.
 
 type SeedSong = {
   slug: string;
@@ -59,11 +60,11 @@ export const CATEGORY_GROUPS = [
 
 export const ARTISTS: SeedArtist[] = [
   {
-    slug: "dawit-alemu",
-    name: "ዳዊት አለሙ",
-    nameLatin: "Dawit Alemu",
+    slug: "nigat-terara",
+    name: "ንጋት ተራራ",
+    nameLatin: "Nigat Terara",
     type: "SINGER",
-    bio: "ዘማሪ ዳዊት አለሙ ከ1998 ጀምሮ በምስጋናና በአምልኮ መዝሙሮች የሚታወቅ ዘማሪ ነው።",
+    bio: "ዘማሪ ንጋት ተራራ ከ1998 ጀምሮ በምስጋናና በአምልኮ መዝሙሮች የሚታወቅ ዘማሪ ነው።",
     albums: [
       {
         slug: "misgana-new",
@@ -295,11 +296,11 @@ export const ARTISTS: SeedArtist[] = [
     ],
   },
   {
-    slug: "ruth-tesfaye",
-    name: "ሩት ተስፋዬ",
-    nameLatin: "Ruth Tesfaye",
+    slug: "tsedey-wenz",
+    name: "ጸደይ ወንዝ",
+    nameLatin: "Tsedey Wenz",
     type: "SINGER",
-    bio: "ዘማሪት ሩት ተስፋዬ በአምልኮ መዝሙሮቿ የምትታወቅ ናት።",
+    bio: "ዘማሪት ጸደይ ወንዝ በአምልኮ መዝሙሮቿ የምትታወቅ ናት።",
     albums: [
       {
         slug: "eyulign-ruth",
@@ -403,9 +404,9 @@ export const ARTISTS: SeedArtist[] = [
     ],
   },
   {
-    slug: "mekane-yesus-choir",
-    name: "የመካነ ኢየሱስ መዘምራን",
-    nameLatin: "Mekane Yesus Choir",
+    slug: "weyra-zaf-choir",
+    name: "የወይራ ዛፍ መዘምራን",
+    nameLatin: "Weyra Zaf Choir",
     type: "CHOIR",
     bio: "ከ1985 ጀምሮ የሚያገለግል የቤተ ክርስቲያን መዘምራን ቡድን።",
     albums: [
@@ -541,9 +542,9 @@ export const ARTISTS: SeedArtist[] = [
     ],
   },
   {
-    slug: "samuel-negash",
-    name: "ሳሙኤል ነጋሽ",
-    nameLatin: "Samuel Negash",
+    slug: "warka-meda",
+    name: "ዋርካ ሜዳ",
+    nameLatin: "Warka Meda",
     type: "SINGER",
     albums: [
       {
@@ -647,9 +648,9 @@ export const ARTISTS: SeedArtist[] = [
     ],
   },
   {
-    slug: "hiwot-girma",
-    name: "ሕይወት ግርማ",
-    nameLatin: "Hiwot Girma",
+    slug: "adey-korebta",
+    name: "አደይ ኮረብታ",
+    nameLatin: "Adey Korebta",
     type: "SINGER",
     albums: [
       {
@@ -724,9 +725,9 @@ export const ARTISTS: SeedArtist[] = [
     ],
   },
   {
-    slug: "yonas-haile",
-    name: "ዮናስ ኃይሌ",
-    nameLatin: "Yonas Haile",
+    slug: "tila-sheleko",
+    name: "ጥላ ሸለቆ",
+    nameLatin: "Tila Sheleko",
     type: "SINGER",
     albums: [
       {
@@ -800,9 +801,9 @@ export const ARTISTS: SeedArtist[] = [
     ],
   },
   {
-    slug: "selam-bahta",
-    name: "ሰላም ባህታ",
-    nameLatin: "Selam Bahta",
+    slug: "wegahta-ruba",
+    name: "ወጋሕታ ሩባ",
+    nameLatin: "Wegahta Ruba",
     type: "SINGER",
     bio: "ብትግርኛ ቋንቋ እትዝምር ዘማሪት።",
     albums: [
@@ -937,9 +938,9 @@ export const ARTISTS: SeedArtist[] = [
     ],
   },
   {
-    slug: "gammachuu-taaddasaa",
-    name: "ጋመቹ ታደሰ",
-    nameLatin: "Gammachuu Taaddasaa",
+    slug: "bishaan-tulluu",
+    name: "ቢሻን ቱሉ",
+    nameLatin: "Bishaan Tulluu",
     type: "SINGER",
     bio: "Weellisaa faarfannaa Afaan Oromoo.",
     albums: [
@@ -1074,9 +1075,9 @@ Abbaa koo samii irraa`,
     ],
   },
   {
-    slug: "addis-hiwot-choir",
-    name: "የአዲስ ሕይወት መዘምራን",
-    nameLatin: "Addis Hiwot Choir",
+    slug: "minch-dar-choir",
+    name: "የምንጭ ዳር መዘምራን",
+    nameLatin: "Minch Dar Choir",
     type: "CHOIR",
     albums: [
       {
@@ -1150,9 +1151,9 @@ Abbaa koo samii irraa`,
     ],
   },
   {
-    slug: "meron-abebe",
-    name: "ሜሮን አበበ",
-    nameLatin: "Meron Abebe",
+    slug: "teza-hayk",
+    name: "ጤዛ ሐይቅ",
+    nameLatin: "Teza Hayk",
     type: "SINGER",
     albums: [
       {
@@ -1257,9 +1258,9 @@ Abbaa koo samii irraa`,
     ],
   },
   {
-    slug: "biniam-tesfa",
-    name: "ቢንያም ተስፋ",
-    nameLatin: "Biniam Tesfa",
+    slug: "demena-gara",
+    name: "ደመና ጋራ",
+    nameLatin: "Demena Gara",
     type: "SINGER",
     albums: [],
     looseSongs: [
