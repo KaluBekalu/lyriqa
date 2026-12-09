@@ -19,7 +19,7 @@ describe("buildNewSongData", () => {
   it("builds slugs and search text", () => {
     const d = buildNewSongData({
       title: "እዩልኝ",
-      artistName: "ሩት ተስፋዬ",
+      artistName: "ጸደይ ወንዝ",
       albumTitle: null,
       language: "am",
       body: "መስመር አንድ\nመስመር ሁለት",

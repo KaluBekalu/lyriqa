@@ -32,7 +32,7 @@ test("capture screenshots", async ({ page }) => {
   await page.waitForTimeout(600);
   await page.screenshot({ path: `${OUT}/05-admin.png`, fullPage: true });
 
-  await page.goto("/artists/dawit-alemu");
+  await page.goto("/artists/nigat-terara");
   await page.waitForTimeout(600);
   await page.screenshot({ path: `${OUT}/06-artist.png`, fullPage: true });
 });
